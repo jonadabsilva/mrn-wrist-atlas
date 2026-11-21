@@ -1,0 +1,35 @@
+# Citation of the MR Neurography Atlas of the Wrist.
+# The article is in preparation: journal, year, volume, pages and DOI will be added; one author's full name will be added.
+cff-version: 1.2.0
+message: "If you use this atlas, please cite the article it accompanies."
+type: dataset
+title: "MR Neurography Atlas of the Wrist"
+version: "1.0"
+repository-code: "https://github.com/jonadabsilva/mrn-wrist-atlas"
+url: "https://jonadabsilva.github.io/mrn-wrist-atlas/"
+authors: &authors
+  - family-names: "dos Santos Silva"
+    given-names: "Jonadab"
+  - family-names: "Cerqueira"
+    given-names: "Beatriz Villar"
+  - family-names: "Schreiner"
+    given-names: "Cláudia Abib"
+  - family-names: "Mendonça"
+    given-names: "Silvana Machado"
+  - family-names: "Zubair"
+    given-names: "Adeel S."
+  - name: "Flavia"
+  - family-names: "Lopes"
+    given-names: "Fernanda Cristina Rueda"
+  - family-names: "Acioly"
+    given-names: "Marcus André"
+preferred-citation:
+  type: article
+  title: "Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know"
+  authors: *authors
+  status: in-preparation
+  # year: TO BE ADDED
+  # volume: TO BE ADDED
+  # start: TO BE ADDED
+  # end: TO BE ADDED
+  # doi: TO BE ADDED

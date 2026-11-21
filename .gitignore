@@ -1,0 +1,18 @@
+# private: the table from internal codes to public names, and the private build settings
+tools/private_*
+# working material that is not part of the published repository
+BRIEF_ATLAS.md
+REPORT.md
+AUTHORS_TODO.md
+source/
+shots/
+.work/
+docs/data.building/
+__pycache__/
+*.pyc
+node_modules/
+*.tgz
+.DS_Store
+BRIEF_VIEWER2.md
+REPORT_VIEWER2.md
+.work/

@@ -1,0 +1,218 @@
+/* The 3D reconstruction (three.js r128): structures by group, the tractography of the nerves, the plane of the
+   current slice, the linked cursor, and clicks that select a structure and bring the slices to its level. */
+"use strict";
+(function () {
+const A = window.Atlas, S = A.S, $ = A.$;
+const T = A.T3 = {r: null, canvas: null, host: null, built: null, objs: [], plane: null, failed: false};
+const MEDIAN = 'median nerve (outlines)';
+const SOFT = ['skin', 'fat', 'retinaculum or fascia', 'joint and sheath'];
+/* FA 0.2 to 0.6 as blue, cyan, green, yellow, red; gray without a value */
+const facol = (f) => { if (f < 0) return [0.5, 0.5, 0.5]; const t = Math.max(0, Math.min(1, (f - 0.2) / 0.4)), st = [[0.19, 0.28, 0.75], [0.12, 0.72, 0.86], [0.35, 0.86, 0.36], [0.98, 0.84, 0.18], [0.90, 0.22, 0.14]], x = t * 4, i = Math.min(3, Math.floor(x)), u = x - i; return st[i].map((a, j) => a + (st[i + 1][j] - a) * u); };
+
+T.init = function () {
+  if (T.r) return true;
+  if (T.failed || !window.THREE) { T.failed = true; return false; }
+  const THREE = window.THREE, c = T.canvas = document.createElement('canvas'); c.className = 'three';
+  try { T.r = new THREE.WebGLRenderer({canvas: c, antialias: true}); } catch (e) { T.failed = true; return false; }
+  T.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  T.sc = new THREE.Scene(); T.sc.background = new THREE.Color(0x0b0c0e);
+  T.cam = new THREE.PerspectiveCamera(32, 1, 1, 3000); T.sc.add(T.cam);
+  T.sc.add(new THREE.AmbientLight(0xffffff, 0.62)); const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(0.4, 0.6, 1); T.cam.add(dl);
+  T.ctl = new THREE.OrbitControls(T.cam, c); T.ctl.addEventListener('change', T.render); T.ctl.addEventListener('start', () => { T.moved = true; });
+  T.ray = new THREE.Raycaster(); T.ray.params.Line.threshold = 0.7;
+  let down = null;
+  c.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; A.setActive(T.host ? T.host.i : 0); });
+  c.addEventListener('pointermove', (e) => {
+    if (e.buttons || e.pointerType === 'touch') { A.tip(''); return; }
+    const h = T.hit(e);
+    A.tip(h && S.names && !A.secret() ? h.object.userData.tip : '', e);
+    let cur = null;
+    if (h && S.cur) { const p = S.cur.fromScene([h.point.x, h.point.y, h.point.z]); if (Math.abs(p[2] - S.n) <= 0.5) cur = {x: p[0], y: p[1], src: '3d', side: 'A', n: S.n}; }
+    if (cur || S.cursor) { S.cursor = cur; A.emit('cursor'); }
+  });
+  c.addEventListener('pointerleave', () => { A.tip(''); if (S.cursor) { S.cursor = null; A.emit('cursor'); } });
+  c.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0 || A.secret()) return;
+    const h = T.hit(e); if (!h || !S.cur) return;
+    const p = S.cur.fromScene([h.point.x, h.point.y, h.point.z]);
+    A.setSlice(Math.round(p[2])); A.select(h.object.userData.sname || null);
+  });
+  c.addEventListener('contextmenu', (e) => e.preventDefault());
+  if (window.ResizeObserver) new ResizeObserver(() => T.size()).observe(c);
+  return true;
+};
+T.render = function () { if (T.r && T.host) T.r.render(T.sc, T.cam); };
+T.size = function () {
+  if (!T.r || !T.host) return; const w = T.host.host3d.clientWidth, h = T.host.host3d.clientHeight; if (!w || !h) return;
+  const was = T.cam.aspect; T.r.setSize(w, h, false); T.cam.aspect = w / h; T.cam.updateProjectionMatrix();
+  if (T.built && T.lastView && !T.moved && Math.abs(was - w / h) > 0.05) T.view(T.lastView); else T.render();
+};
+/* put the 3D canvas into a viewport (or take it out) */
+T.mount = function (vp) {
+  if (!vp) { if (T.canvas && T.canvas.parentNode) T.canvas.parentNode.removeChild(T.canvas); T.host = null; return; }
+  T.host = vp;
+  if (!T.init()) { vp.note.textContent = 'The 3D reconstruction needs WebGL, which this browser did not provide.'; return; }
+  if (T.canvas.parentNode !== vp.host3d) vp.host3d.appendChild(T.canvas);
+  T.controls(vp);
+  const C = S.cur; if (!C) return;
+  if (!C.meshes) { vp.note.textContent = C.meshState === 3 ? 'The 3D reconstruction could not be loaded.' : 'Loading the 3D reconstruction…'; C.loadMeshes(); T.clear(); }
+  else if (T.built !== C) T.build(C); else { T.legend(); T.size(); }
+};
+/* the controls of the 3D viewport, in one row: buttons on a computer, three short menus on a small screen */
+T.controls = function (vp) {
+  const C = S.cur, fib = C && C.meta.has3d && C.meta.has3d.fibres, sm = A.compact();
+  const opt = (v, long, short) => '<option value="' + v + '">' + (sm ? short : long) + '</option>';
+  vp.extra.innerHTML = (sm ? '<select class="mini" data-k="view" title="View from" aria-label="View from">' + opt('palmar', '', 'Palm') + opt('radial', '', 'Thumb') + opt('dorsal', '', 'Back') + '</select>'
+      : '<button class="mini" data-v="palmar" title="View from the palm">Palm</button><button class="mini" data-v="radial" title="View from the thumb side">Thumb side</button><button class="mini" data-v="dorsal" title="View from the back of the hand">Back</button>') +
+    (fib ? '<select class="mini" data-k="nerve" title="How the median nerve is drawn" aria-label="How the median nerve is drawn">' + opt('fib', 'Nerve: streamlines', 'Fibres') + opt('tube', 'Nerve: tube (FA)', 'Tube') + opt('both', 'Nerve: both', 'Both') + '</select>' : '') +
+    '<select class="mini" data-k="plane" title="Plane of the current slice" aria-label="Plane of the current slice">' + opt('image', 'Slice: image', 'Slice') + opt('frame', 'Slice: frame', 'Frame') + opt('off', 'Slice: off', 'None') + '</select>';
+  vp.extra.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => T.view(b.dataset.v)));
+  const vs = vp.extra.querySelector('[data-k=view]'); if (vs) { vs.value = T.lastView || 'palmar'; vs.addEventListener('change', () => T.view(vs.value)); }
+  const ns = vp.extra.querySelector('[data-k=nerve]'), ps = vp.extra.querySelector('[data-k=plane]');
+  if (sm) for (const sel of vp.extra.querySelectorAll('select')) { const fit = () => A.fitSelect(sel, '11.5px Arial, Helvetica, sans-serif', 19); sel.addEventListener('change', fit); setTimeout(fit, 0); }
+  if (ns) { ns.value = S.nerve3d; ns.addEventListener('change', () => { S.nerve3d = ns.value; T.visibility(); T.legend(); }); }
+  ps.value = S.plane3d; ps.addEventListener('change', () => { S.plane3d = ps.value; T.planeChanged(); });
+};
+T.legend = function () {
+  if (!T.host) return; const C = S.cur, m = C && C.meshes; if (!m) return;
+  const sw = (c, t) => '<span class="sw" style="color:' + c + '">' + t + '</span>';
+  let h = '';
+  if (m.fibres && S.nerve3d !== 'tube') h += 'Streamlines by direction: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
+  if (!m.fibres || S.nerve3d !== 'fib') h += 'Nerve tube by FA: ' + sw('#4a62d8', '0.2') + ' ' + sw('#1eb8db', '0.3') + ' ' + sw('#59db5c', '0.4') + ' ' + sw('#fad62e', '0.5') + ' ' + sw('#f04a34', '0.6') + ', gray: no value or outline not confirmed. ';
+  if (C.meta.mirrored) h += 'Left wrist: the slices are mirrored, the 3D view is not. ';
+  T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
+};
+T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } T.grp = null; T.built = null; T.objs = []; T.plane = null; T.render(); };
+
+T.build = function (C) {
+  const THREE = window.THREE, m = C.meshes; if (!T.r || !m) return;
+  T.clear(); const G = T.grp = new THREE.Group(); T.sc.add(G); T.built = C; const U = m.unit;
+  const pos = (s) => { const a = new Int16Array(A.b64(s).buffer), f = new Float32Array(a.length); for (let i = 0; i < a.length; i++) f[i] = a[i] * U; return f; };
+  const add = (o, sname, tip, group, kind) => { o.userData = {sname: sname, tip: tip, group: group, kind: kind || 'surface'}; G.add(o); T.objs.push(o); return o; };
+  const sname = (n) => n === 'median nerve trunk' ? MEDIAN : (n.indexOf('thenar motor branch') === 0 ? (Object.keys(C.byName).find((k) => k.indexOf('thenar motor branch') === 0) || n) : n);
+  for (const s of m.structures) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos(s.pos), 3));
+    g.setIndex(new THREE.BufferAttribute(s.wide ? new Uint32Array(A.b64(s.idx).buffer) : new Uint16Array(A.b64(s.idx).buffer), 1)); g.computeVertexNormals();
+    const op = s.opacity === undefined ? 1 : s.opacity;
+    const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: A.colour(C, s.name), side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1}));
+    o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.label(s.name), s.group);
+  }
+  /* median nerve as a tube through its outlines, coloured by the FA of each level */
+  const n = m.nerve, ng = new THREE.BufferGeometry(), np = pos(n.pos), nc = new Float32Array(np.length);
+  for (let i = 0; i < n.fa.length; i++) { const c = n.accepted[i] ? facol(n.fa[i]) : [0.5, 0.5, 0.5]; for (let a = 0; a < n.ring; a++) nc.set(c, 3 * (i * n.ring + a)); }
+  ng.setAttribute('position', new THREE.BufferAttribute(np, 3)); ng.setAttribute('color', new THREE.BufferAttribute(nc, 3)); ng.setIndex(new THREE.BufferAttribute(new Uint16Array(A.b64(n.idx).buffer), 1)); ng.computeVertexNormals();
+  const tube = new THREE.Mesh(ng, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92}));
+  tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines, coloured by FA', 'nerve', 'tube');
+  /* streamlines, coloured by direction as in standard tractography displays */
+  const ax = [m.radial, m.palmar, m.distal];
+  const lines = (t, kind, tipOf) => {
+    const p = pos(t.pos), tb = t.tube ? A.b64(t.tube) : null, groups = {};
+    for (let s = 0; s < t.start.length - 1; s++) for (let i = t.start[s]; i < t.start[s + 1] - 1; i++) {
+      const k = tb ? tb[i + 1] : 0, g = groups[k] || (groups[k] = {seg: [], col: []}), d = [p[3 * i + 3] - p[3 * i], p[3 * i + 4] - p[3 * i + 1], p[3 * i + 5] - p[3 * i + 2]], len = Math.hypot(d[0], d[1], d[2]) || 1;
+      const c = ax.map((a) => Math.abs((a[0] * d[0] + a[1] * d[1] + a[2] * d[2]) / len)), mx = Math.max(c[0], c[1], c[2]) || 1, cc = c.map((v) => 0.15 + 0.85 * v / mx);
+      g.seg.push(p[3 * i], p[3 * i + 1], p[3 * i + 2], p[3 * i + 3], p[3 * i + 4], p[3 * i + 5]); g.col.push(cc[0], cc[1], cc[2], cc[0], cc[1], cc[2]);
+    }
+    for (const k in groups) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(groups[k].seg), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(groups[k].col), 3));
+      const o = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true})); o.renderOrder = 3;
+      const nm = (t.names && t.names[k]) || (t.names && t.names[0]) || 'nerve';
+      add(o, sname(nm), tipOf(nm), 'nerve', kind);
+    }
+  };
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  if (m.fibres) lines(m.fibres, 'fib', (nm) => cap(nm === 'median nerve trunk' ? 'median nerve' : nm) + ': streamlines (' + m.fibres.shown + ' of ' + m.fibres.of + ' shown)');
+  if (m.tmb) lines(m.tmb, 'fib', (nm) => cap(nm));
+  if (m.ufibres) lines(m.ufibres, 'line', (nm) => cap(nm) + ': streamlines');
+  if (m.ofibres) lines(m.ofibres, 'line', (nm) => cap(nm) + ': streamlines');
+  /* centre and size of the reconstruction, for the camera */
+  const bb = new THREE.Box3().setFromObject(G), ext = (ax3) => { let lo = 1e9, hi = -1e9; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const q = x * ax3[0] + y * ax3[1] + z * ax3[2]; if (q < lo) lo = q; if (q > hi) hi = q; } return hi - lo; };
+  T.centre = bb.getCenter(new THREE.Vector3()); T.extent = [ext(m.distal), Math.max(ext(m.radial), ext(m.palmar))];
+  /* plane of the current slice, linked cursor, highlight of the selection */
+  const b = C.meta.box, x0 = Math.max(0, b[0] - 8), y0 = Math.max(0, b[1] - 8), x1 = Math.min(C.t.w, b[2] + 8), y1 = Math.min(C.t.h, b[3] + 8);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+  pg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([x0 / C.t.w, 1 - y0 / C.t.h, x1 / C.t.w, 1 - y0 / C.t.h, x1 / C.t.w, 1 - y1 / C.t.h, x0 / C.t.w, 1 - y1 / C.t.h]), 2)); pg.setIndex([0, 1, 2, 0, 2, 3]);
+  const cv = document.createElement('canvas'); cv.width = C.t.w; cv.height = C.t.h; const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  const pm = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide, alphaTest: 0.05, depthWrite: true})); pm.renderOrder = 2;
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+  const frame = new THREE.LineLoop(fg, new THREE.LineBasicMaterial({color: 0xffe27a, transparent: true, opacity: 0.9})); frame.renderOrder = 7;
+  G.add(pm); G.add(frame); T.plane = {mesh: pm, frame: frame, cv: cv, tex: tex, box: [x0, y0, x1, y1]};
+  T.cursor = new THREE.Mesh(new THREE.SphereGeometry(1.3, 14, 10), new THREE.MeshBasicMaterial({color: 0xffe27a, depthTest: false, transparent: true})); T.cursor.renderOrder = 9; T.cursor.visible = false; G.add(T.cursor);
+  T.hl = new THREE.Group(); G.add(T.hl);
+  T.moved = false; T.visibility(); T.setSlice(); T.select(); T.legend(); T.size(); T.view('palmar');
+};
+/* which objects are drawn: groups and structures switched off in the list, and the way the median nerve is drawn */
+T.visibility = function () {
+  const C = T.built; if (!C) return; const fib = !!C.meshes.fibres;
+  for (const o of T.objs) {
+    const u = o.userData; let v = !S.hiddenGroups.has(u.group) && !S.hidden3d.has(u.sname);
+    if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube';
+    if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both'; o.material.opacity = both ? 0.3 : 0.92; o.material.depthWrite = !both; }
+    if (u.sname === S.sel && u.kind === 'surface') v = true;
+    o.visible = v;
+  }
+  T.render();
+};
+T.hit = function (e) {
+  if (!T.r || !T.objs.length) return null; const r = T.canvas.getBoundingClientRect();
+  T.ray.setFromCamera(new window.THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), T.cam);
+  const hs = T.ray.intersectObjects(T.objs.filter((o) => o.visible), false);
+  return hs.find((h) => SOFT.indexOf(h.object.userData.group) < 0 && !(h.object.material.opacity < 0.5)) || hs[0] || null;
+};
+T.view = function (k) {
+  const C = T.built; if (!C) return; const m = C.meshes, v = k === 'radial' ? m.radial : k === 'dorsal' ? m.palmar.map((x) => -x) : m.palmar, c = T.centre, asp = T.cam.aspect || 1;
+  /* far enough to see the whole reconstruction: its length along the hand sets the height, its width the breadth */
+  const d = Math.max(T.extent[0] * 0.56, T.extent[1] * 0.56 / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * 0.5;
+  T.lastView = k; T.cam.up.set(m.distal[0], m.distal[1], m.distal[2]); T.cam.position.set(c.x + v[0] * d, c.y + v[1] * d, c.z + v[2] * d); T.ctl.target.copy(c); T.ctl.update(); T.render();
+};
+/* move the plane to the current slice and paint the slice on it */
+T.setSlice = function () {
+  const C = T.built, P = T.plane; if (!C || !P) return; const [x0, y0, x1, y1] = P.box, n = S.n;
+  const pts = [C.toScene(x0, y0, n), C.toScene(x1, y0, n), C.toScene(x1, y1, n), C.toScene(x0, y1, n)];
+  for (const g of [P.mesh.geometry, P.frame.geometry]) { const a = g.attributes.position; pts.forEach((p, i) => a.setXYZ(i, p[0], p[1], p[2])); a.needsUpdate = true; g.computeBoundingSphere(); }
+  T.planeChanged();
+};
+T.planeChanged = function () {
+  const C = T.built, P = T.plane; if (!C || !P) return;
+  P.frame.visible = S.plane3d !== 'off'; let ok = false;
+  if (S.plane3d === 'image' && !A.secret()) {
+    const key = T.planeKey(C), tc = C.tileCanvas(key, S.n), mask = C.bodyMask(S.n);
+    if (tc && mask) {
+      const g = P.cv.getContext('2d', {willReadFrequently: true}); g.clearRect(0, 0, P.cv.width, P.cv.height); g.drawImage(tc, 0, 0);
+      const d = g.getImageData(0, 0, P.cv.width, P.cv.height), p = d.data; for (let i = 0; i < mask.length; i++) p[4 * i + 3] = mask[i] ? 255 : 0;
+      g.putImageData(d, 0, 0); P.tex.needsUpdate = true; ok = true;
+    }
+  }
+  P.mesh.visible = ok; T.render();
+};
+T.setCursor = function () {
+  const C = T.built; if (!C || !T.cursor) return; const c = S.cursor;
+  if (c && c.src !== '3d' && c.side === 'A') { const p = C.toScene(c.x, c.y, S.n); T.cursor.position.set(p[0], p[1], p[2]); T.cursor.visible = true; } else T.cursor.visible = false;
+  T.render();
+};
+/* the selected structure: a bright copy that shows through whatever covers it */
+T.select = function () {
+  const THREE = window.THREE, C = T.built; if (!C || !T.hl) return;
+  while (T.hl.children.length) { const o = T.hl.children.pop(); o.material.dispose(); }
+  const name = A.secret() ? null : S.sel;
+  if (name) for (const o of T.objs) {
+    if (o.userData.sname !== name) continue;
+    if (o.userData.kind === 'tube' && C.meshes.fibres && S.nerve3d === 'fib') continue;
+    if (o.userData.kind === 'fib' && S.nerve3d === 'tube') continue;
+    const c = o.isMesh ? new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.34, depthTest: false, depthWrite: false, side: THREE.DoubleSide}))
+                       : new THREE.LineSegments(o.geometry, new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false}));
+    c.renderOrder = 20; T.hl.add(c);
+  }
+  T.visibility();
+};
+A.on('meshes', (C) => { if (C === S.cur && T.host) T.mount(T.host); });
+A.on('slice', () => T.setSlice());
+A.on('cursor', () => T.setCursor());
+A.on('select', () => T.select());
+A.on('labels', (C) => { if (C === S.cur) T.planeChanged(); });
+A.on('draw', () => { if (T.host && T.plane && S.plane3d === 'image') T.planeLazy(); });
+/* repaint the plane when the window of the image changed */
+let lastKey = '';
+T.planeLazy = function () { const C = T.built; if (!C) return; const key = T.planeKey(C), wl = A.wl(key), sig = C.id + key + S.n + '|' + wl.c + '|' + wl.w + '|' + wl.inv + (A.secret() ? 's' : '') + (C.img[key] ? 1 : 0); if (sig !== lastKey) { lastKey = sig; T.planeChanged(); } };
+/* the sequence painted on the plane: that of the active viewport, else the first sequence on screen */
+T.planeKey = function (C) { const a = S.vps[S.active]; if (A.isSeq(a) && C.has(a) && A.visibleVps().includes(S.active)) return a; return S.vps.find((k, i) => A.visibleVps().includes(i) && A.isSeq(k) && C.has(k)) || 'T1'; };
+})();
