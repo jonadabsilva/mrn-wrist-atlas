@@ -1,0 +1,2318 @@
+{
+ "_about": "All teaching text of the atlas. Edit the wording here; the viewer reads this file when it starts. Keep the keys and the names of structures unchanged.",
+ "title": "MR Neurography Atlas of the Wrist",
+ "subtitle": "The median nerve in carpal tunnel syndrome",
+ "notice": "Teaching tool. Not for diagnosis.",
+ "article": {
+  "title": "Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know",
+  "note": "Shown in the article: {figures}"
+ },
+ "welcome": {
+  "title": "MR Neurography Atlas of the Wrist",
+  "text": [
+   "A teaching atlas that accompanies the review article “Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know”.",
+   "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist.",
+   "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Big 5 and the pitfalls.",
+   "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
+  ]
+ },
+ "sequences": {
+  "T1": {
+   "name": "T1-TSE",
+   "short": "T1",
+   "long": "T1-weighted turbo spin echo",
+   "acq": "Axial 2D, 0.31 × 0.31 × 2.5 mm",
+   "shows": "Fat is bright. Nerves have low to intermediate signal and are about isointense to muscle, so the nerve is seen indirectly, outlined by the bright fat around it.",
+   "why": "The sequence of choice for the thenar muscles: loss of volume and fatty replacement, which fat-suppressed sequences do not show. It also shows the flexor retinaculum and the bony landmarks of the measurement levels."
+  },
+  "T2FS": {
+   "name": "T2-FS-TSE",
+   "short": "T2-FS",
+   "long": "Fat-suppressed T2-weighted turbo spin echo",
+   "acq": "Axial 2D, 0.38 × 0.38 × 2.5 mm",
+   "shows": "Fluid-sensitive, with high in-plane resolution. With the fat suppressed, a normal nerve is isointense to slightly hyperintense to muscle; an affected nerve is moderately to markedly hyperintense.",
+   "why": "Nerve caliber, signal intensity and fascicular pattern. It is a 2D acquisition: because of its slice thickness it is not suited to multiplanar reformation."
+  },
+  "PD": {
+   "name": "3D SPACE-FS-PD",
+   "short": "PD-FS",
+   "long": "Three-dimensional proton density-weighted turbo spin echo (SPACE) with fat suppression",
+   "acq": "Coronal 3D, 0.45 × 0.45 × 0.55 mm, shown here reformatted in the axial plane",
+   "shows": "High-resolution isotropic images with good contrast between the nerves and the surrounding tissues.",
+   "why": "Nerve boundaries, course and length of an abnormal segment. The volume can be reformatted in any plane after the examination."
+  },
+  "STIR": {
+   "name": "3D T2-SPACE-STIR",
+   "short": "STIR",
+   "long": "Three-dimensional T2-weighted turbo spin echo (SPACE) with short tau inversion recovery",
+   "acq": "Coronal 3D, 0.63 × 0.63 × 0.60 mm, shown here reformatted in the axial plane",
+   "shows": "Homogeneous fat suppression and high sensitivity to water. A normal nerve is slightly hyperintense to normal muscle; a damaged nerve is moderately to markedly hyperintense, similar to adjacent veins.",
+   "why": "Nerve signal along its course, and denervated muscle, which becomes bright."
+  },
+  "PSIF": {
+   "name": "3D DW-PSIF",
+   "short": "PSIF",
+   "long": "Three-dimensional diffusion-weighted reversed fast imaging with steady-state precession",
+   "acq": "Coronal 3D, 0.70 mm isotropic, shown here reformatted in the axial plane",
+   "shows": "Heavily T2-weighted and nerve-selective: nerves are bright and adjacent vessels are dark. Small vessels (less than 3 to 5 mm) can remain bright.",
+   "why": "The course of the nerve and its small branches, including the thenar motor branch."
+  },
+  "b800": {
+   "name": "DWI b = 800",
+   "short": "b800",
+   "long": "Diffusion-weighted image at b = 800 s/mm², from the DTI acquisition",
+   "acq": "Axial 2D echo-planar, 1.11 × 1.11 × 3.5 mm, shown here on the grid of the anatomical images",
+   "shows": "The nerve is bright at b = 800 s/mm². Echo-planar images are distorted, so they do not overlie the turbo spin echo images exactly.",
+   "why": "The image on which regions of interest for FA and MD should be drawn."
+  },
+  "FA": {
+   "name": "FA map",
+   "short": "FA",
+   "long": "Fractional anisotropy, from DTI",
+   "acq": "Computed from the DTI acquisition; brighter is higher",
+   "shows": "How strongly diffusion follows a single direction: 0 when water moves equally in all directions, 1 when it moves along one axis only. Outside the wrist the map shows noise.",
+   "why": "Quantitative. Pooled normal FA of the median nerve in asymptomatic adults: 0.58 (95% CI: 0.56-0.59); FA is lower in carpal tunnel syndrome (Rojoa et al., 2021)."
+  },
+  "MD": {
+   "name": "MD map",
+   "short": "MD",
+   "long": "Mean diffusivity, from DTI",
+   "acq": "Computed from the DTI acquisition; brighter is higher",
+   "shows": "The average amount of diffusion over all directions.",
+   "why": "Quantitative. Pooled normal MD of the median nerve in asymptomatic adults: 1.138 × 10⁻³ mm²/s (95% CI: 1.101-1.174); MD is higher in carpal tunnel syndrome (Rojoa et al., 2021)."
+  }
+ },
+ "signal_columns": [
+  [
+   "T1",
+   "T1-TSE"
+  ],
+  [
+   "T2FS",
+   "T2-FS-TSE"
+  ],
+  [
+   "PD",
+   "3D SPACE-FS-PD"
+  ],
+  [
+   "STIR",
+   "3D T2-SPACE-STIR"
+  ],
+  [
+   "PSIF",
+   "3D DW-PSIF"
+  ],
+  [
+   "DTI",
+   "DTI"
+  ]
+ ],
+ "tissues": {
+  "nerve": {
+   "name": "Nerve",
+   "signal": {
+    "T1": {
+     "t": "Low to intermediate signal, about isointense to muscle. The nerve is seen indirectly, outlined by the bright fat around it.",
+     "src": "article"
+    },
+    "T2FS": {
+     "t": "Isointense to slightly hyperintense to muscle. An affected nerve is moderately to markedly hyperintense.",
+     "src": "article"
+    },
+    "PD": {
+     "t": "Good contrast between the nerve and the surrounding tissues.",
+     "src": "article"
+    },
+    "STIR": {
+     "t": "A normal nerve is slightly hyperintense to normal muscle. A damaged nerve is moderately to markedly hyperintense, similar to adjacent veins.",
+     "src": "article"
+    },
+    "PSIF": {
+     "t": "Bright, with adjacent vessels dark (nerve-selective contrast).",
+     "src": "article"
+    },
+    "DTI": {
+     "t": "Bright at b = 800 s/mm². Pooled values of asymptomatic adults: FA 0.58, MD 1.138 × 10⁻³ mm²/s; in carpal tunnel syndrome FA is lower and MD is higher (Rojoa et al., 2021).",
+     "src": "article"
+    }
+   }
+  },
+  "muscle": {
+   "name": "Muscle",
+   "signal": {
+    "T1": {
+     "t": "Intermediate signal; nerves are about isointense to it. Fatty replacement is seen directly as bright fat within the muscle.",
+     "src": "article"
+    },
+    "T2FS": {
+     "t": "The reference of the nerve-to-muscle signal ratio. Edema of denervated thenar muscles is sought on this sequence.",
+     "src": "article"
+    },
+    "STIR": {
+     "t": "Normal muscle is slightly darker than a normal nerve. Denervated muscle is bright; the signal returns to normal if reinnervation occurs.",
+     "src": "article"
+    }
+   }
+  },
+  "fat": {
+   "name": "Fat",
+   "signal": {
+    "T1": {
+     "t": "Bright.",
+     "src": "article"
+    },
+    "T2FS": {
+     "t": "Suppressed. Spectral fat saturation can fail at the periphery of the wrist and leave subcutaneous fat bright.",
+     "src": "article"
+    },
+    "PD": {
+     "t": "Suppressed (spectral fat suppression).",
+     "src": "article"
+    },
+    "STIR": {
+     "t": "Suppressed homogeneously (inversion recovery); unsuppressed fat of T2-FS-TSE is darker here.",
+     "src": "article"
+    },
+    "PSIF": {
+     "t": "Suppressed (water excitation).",
+     "src": "article"
+    },
+    "DTI": {
+     "t": "Suppressed (spectral fat suppression).",
+     "src": "article"
+    }
+   }
+  },
+  "tendon": {
+   "name": "Tendon",
+   "signal": {
+    "T1": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "T2FS": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "PD": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "STIR": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "PSIF": {
+     "t": "Dark.",
+     "src": "atlas"
+    }
+   }
+  },
+  "fibrous": {
+   "name": "Retinaculum, ligament and fascia",
+   "signal": {
+    "T1": {
+     "t": "Low signal: the flexor retinaculum is a low-signal band between its bony attachments.",
+     "src": "article"
+    },
+    "T2FS": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "PD": {
+     "t": "Dark.",
+     "src": "atlas"
+    },
+    "STIR": {
+     "t": "Dark.",
+     "src": "atlas"
+    }
+   }
+  },
+  "bone": {
+   "name": "Bone",
+   "signal": {
+    "T1": {
+     "t": "The marrow is bright, like fat; the cortex is dark.",
+     "src": "atlas"
+    },
+    "T2FS": {
+     "t": "The marrow is dark (suppressed fat); the cortex is dark.",
+     "src": "atlas"
+    },
+    "PD": {
+     "t": "The marrow is dark (suppressed fat); the cortex is dark.",
+     "src": "atlas"
+    },
+    "STIR": {
+     "t": "The marrow is dark (suppressed fat); the cortex is dark.",
+     "src": "atlas"
+    },
+    "PSIF": {
+     "t": "Dark.",
+     "src": "atlas"
+    }
+   }
+  },
+  "vessel": {
+   "name": "Artery and vein",
+   "signal": {
+    "T2FS": {
+     "t": "Pulsation artifacts of vessels can be mistaken for nerve hyperintensity; correlate with the 3D sequences.",
+     "src": "article"
+    },
+    "STIR": {
+     "t": "Veins are bright: a damaged nerve is as bright as the veins beside it.",
+     "src": "article"
+    },
+    "PSIF": {
+     "t": "Dark (vascular suppression). Small vessels, less than 3 to 5 mm, can remain bright.",
+     "src": "article"
+    }
+   }
+  },
+  "sheath": {
+   "name": "Tendon sheath and joint lining",
+   "signal": {
+    "T2FS": {
+     "t": "Fluid in the flexor tendon sheaths is sought on this sequence.",
+     "src": "article"
+    },
+    "STIR": {
+     "t": "Thickened flexor tendon sheaths and the deep palmar bursa show high signal when inflamed.",
+     "src": "article"
+    }
+   }
+  },
+  "skin": {
+   "name": "Skin",
+   "signal": {}
+  }
+ },
+ "groups": {
+  "nerve": "Nerves",
+  "flexor tendon": "Flexor tendons",
+  "retinaculum or fascia": "Retinacula and aponeurosis",
+  "bone": "Bones",
+  "muscle": "Muscles",
+  "extensor tendon": "Extensor tendons",
+  "artery": "Arteries",
+  "vein": "Veins",
+  "ligament": "Ligaments",
+  "joint and sheath": "Joints and sheaths",
+  "fat": "Fat",
+  "skin": "Skin"
+ },
+ "limit_note": "It can be too thin to see on these images; where it is not seen, the label shows where anatomy places it.",
+ "atlas_note": "† Not in the article: seen on the images of this atlas; to be confirmed by the authors.",
+ "structures": {
+  "radius": {
+   "label": "Radius",
+   "short": "Rad",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#e8d8b0",
+   "what": "Forearm bone on the radial (thumb) side. Its distal end carries the joint surface for the scaphoid and the lunate and, on its ulnar side, the notch for the head of the ulna."
+  },
+  "ulna": {
+   "label": "Ulna",
+   "short": "Uln",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#b9d3ee",
+   "what": "Forearm bone on the ulnar (little finger) side. Its head meets the radius at the distal radioulnar joint, the reference level proximal to the carpal tunnel."
+  },
+  "scaphoid": {
+   "label": "Scaphoid",
+   "short": "S",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f2b8a8",
+   "what": "Bone of the proximal carpal row on the radial side. Its tubercle is a radial attachment of the flexor retinaculum."
+  },
+  "lunate": {
+   "label": "Lunate",
+   "short": "L",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#c5e0b4",
+   "what": "Middle bone of the proximal carpal row, between the scaphoid and the triquetrum."
+  },
+  "triquetrum": {
+   "label": "Triquetrum",
+   "short": "Tq",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#d7c1e8",
+   "what": "Bone of the proximal carpal row on the ulnar side. The pisiform lies on its palmar surface."
+  },
+  "pisiform": {
+   "label": "Pisiform",
+   "short": "P",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f5d78e",
+   "what": "Small bone on the palmar surface of the triquetrum, within the tendon of flexor carpi ulnaris. It marks the inlet of the carpal tunnel and is the zero level of the distances in this atlas."
+  },
+  "capitate": {
+   "label": "Capitate",
+   "short": "C",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#a8dcd1",
+   "what": "Largest carpal bone, in the middle of the distal row. It lies in the floor of the carpal tunnel."
+  },
+  "hamate": {
+   "label": "Hamate",
+   "short": "H",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#e9b7cf",
+   "what": "Bone of the distal carpal row on the ulnar side. Its hook projects toward the palm and gives the ulnar attachment of the flexor retinaculum; the level of the hook is the outlet of the carpal tunnel."
+  },
+  "trapezoid": {
+   "label": "Trapezoid",
+   "short": "Td",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f5d78e",
+   "what": "Bone of the distal carpal row between the trapezium and the capitate, at the base of the second metacarpal."
+  },
+  "trapezium": {
+   "label": "Trapezium",
+   "short": "Tm",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#d7c1e8",
+   "what": "Bone of the distal carpal row on the radial side, at the base of the thumb. Its tubercle gives the radial attachment of the flexor retinaculum at the outlet of the carpal tunnel."
+  },
+  "metacarpal 1": {
+   "label": "Metacarpal 1 (thumb)",
+   "short": "M1",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#b9d3ee",
+   "what": "Metacarpal bone of the thumb."
+  },
+  "proximal phalanx 1": {
+   "label": "Proximal phalanx 1 (thumb)",
+   "short": "PP1",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f0c39a",
+   "what": "First bone of the thumb, beyond the metacarpophalangeal joint."
+  },
+  "metacarpal 2": {
+   "label": "Metacarpal 2 (index finger)",
+   "short": "M2",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#e8d8b0",
+   "what": "Metacarpal bone of the index finger."
+  },
+  "proximal phalanx 2": {
+   "label": "Proximal phalanx 2 (index finger)",
+   "short": "PP2",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#b9d3ee",
+   "what": "First bone of the index finger, beyond the metacarpophalangeal joint."
+  },
+  "metacarpal 3": {
+   "label": "Metacarpal 3 (middle finger)",
+   "short": "M3",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f2b8a8",
+   "what": "Metacarpal bone of the middle finger."
+  },
+  "proximal phalanx 3": {
+   "label": "Proximal phalanx 3 (middle finger)",
+   "short": "PP3",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#c5e0b4",
+   "what": "First bone of the middle finger, beyond the metacarpophalangeal joint."
+  },
+  "metacarpal 4": {
+   "label": "Metacarpal 4 (ring finger)",
+   "short": "M4",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#c5e0b4",
+   "what": "Metacarpal bone of the ring finger."
+  },
+  "proximal phalanx 4": {
+   "label": "Proximal phalanx 4 (ring finger)",
+   "short": "PP4",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#d7c1e8",
+   "what": "First bone of the ring finger, beyond the metacarpophalangeal joint."
+  },
+  "metacarpal 5": {
+   "label": "Metacarpal 5 (little finger)",
+   "short": "M5",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f0c39a",
+   "what": "Metacarpal bone of the little finger."
+  },
+  "proximal phalanx 5": {
+   "label": "Proximal phalanx 5 (little finger)",
+   "short": "PP5",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#b9d3ee",
+   "what": "First bone of the little finger, beyond the metacarpophalangeal joint."
+  },
+  "distal phalanx 1": {
+   "label": "Distal phalanx of the thumb",
+   "short": "DP1",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#c5e0b4",
+   "what": "End bone of the thumb."
+  },
+  "radial sesamoid of the thumb": {
+   "label": "Radial sesamoid of the thumb",
+   "short": "Ses",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#f2b8a8",
+   "what": "Small bone in the palmar plate of the metacarpophalangeal joint of the thumb, on its radial side.",
+   "limit": true
+  },
+  "ulnar sesamoid of the thumb": {
+   "label": "Ulnar sesamoid of the thumb",
+   "short": "Ses",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#e9b7cf",
+   "what": "Small bone in the palmar plate of the metacarpophalangeal joint of the thumb, on its ulnar side.",
+   "limit": true
+  },
+  "flexor digitorum superficialis, index finger": {
+   "label": "Flexor digitorum superficialis tendon, index finger",
+   "short": "FDS2",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#ffab91",
+   "what": "Tendon of flexor digitorum superficialis to the index finger. One of the nine flexor tendons that cross the carpal tunnel with the median nerve; the superficialis tendons lie palmar to the profundus tendons."
+  },
+  "flexor digitorum profundus, index finger": {
+   "label": "Flexor digitorum profundus tendon, index finger",
+   "short": "FDP2",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#e64a19",
+   "what": "Tendon of flexor digitorum profundus to the index finger. One of the nine flexor tendons of the carpal tunnel; the profundus tendons lie dorsal to the superficialis tendons."
+  },
+  "flexor digitorum superficialis, middle finger": {
+   "label": "Flexor digitorum superficialis tendon, middle finger",
+   "short": "FDS3",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#ffe082",
+   "what": "Tendon of flexor digitorum superficialis to the middle finger. One of the nine flexor tendons that cross the carpal tunnel with the median nerve; the superficialis tendons lie palmar to the profundus tendons."
+  },
+  "flexor digitorum profundus, middle finger": {
+   "label": "Flexor digitorum profundus tendon, middle finger",
+   "short": "FDP3",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#ffa000",
+   "what": "Tendon of flexor digitorum profundus to the middle finger. One of the nine flexor tendons of the carpal tunnel; the profundus tendons lie dorsal to the superficialis tendons."
+  },
+  "flexor digitorum superficialis, ring finger": {
+   "label": "Flexor digitorum superficialis tendon, ring finger",
+   "short": "FDS4",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#a5d6a7",
+   "what": "Tendon of flexor digitorum superficialis to the ring finger. One of the nine flexor tendons that cross the carpal tunnel with the median nerve; the superficialis tendons lie palmar to the profundus tendons."
+  },
+  "flexor digitorum profundus, ring finger": {
+   "label": "Flexor digitorum profundus tendon, ring finger",
+   "short": "FDP4",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#2e7d32",
+   "what": "Tendon of flexor digitorum profundus to the ring finger. One of the nine flexor tendons of the carpal tunnel; the profundus tendons lie dorsal to the superficialis tendons."
+  },
+  "flexor digitorum superficialis, little finger": {
+   "label": "Flexor digitorum superficialis tendon, little finger",
+   "short": "FDS5",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#90caf9",
+   "what": "Tendon of flexor digitorum superficialis to the little finger. One of the nine flexor tendons that cross the carpal tunnel with the median nerve; the superficialis tendons lie palmar to the profundus tendons."
+  },
+  "flexor digitorum profundus, little finger": {
+   "label": "Flexor digitorum profundus tendon, little finger",
+   "short": "FDP5",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#1565c0",
+   "what": "Tendon of flexor digitorum profundus to the little finger. One of the nine flexor tendons of the carpal tunnel; the profundus tendons lie dorsal to the superficialis tendons."
+  },
+  "flexor pollicis longus": {
+   "label": "Flexor pollicis longus tendon",
+   "short": "FPL",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#9c27b0",
+   "what": "Tendon of the long flexor of the thumb. It crosses the carpal tunnel on its radial side, next to the median nerve."
+  },
+  "flexor carpi radialis": {
+   "label": "Flexor carpi radialis tendon",
+   "short": "FCR",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#00acc1",
+   "what": "Tendon of flexor carpi radialis. It runs on the radial side in its own compartment beside the trapezium, outside the carpal tunnel."
+  },
+  "flexor carpi ulnaris": {
+   "label": "Flexor carpi ulnaris tendon",
+   "short": "FCU",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#8d6e63",
+   "what": "Tendon of flexor carpi ulnaris on the ulnar side of the wrist. It attaches to the pisiform."
+  },
+  "palmaris longus": {
+   "label": "Palmaris longus tendon",
+   "short": "PL",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#c0ca33",
+   "what": "Thin tendon in the midline, superficial to the flexor retinaculum; it continues into the palmar aponeurosis. It is absent in some people."
+  },
+  "extensor carpi ulnaris": {
+   "label": "Extensor carpi ulnaris tendon",
+   "short": "ECU",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#b71c1c",
+   "what": "Tendon of the sixth extensor compartment, in a groove on the dorsal side of the head of the ulna."
+  },
+  "extensor digiti minimi": {
+   "label": "Extensor digiti minimi tendon",
+   "short": "EDM",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#ff8a65",
+   "what": "Tendon of the fifth extensor compartment, over the distal radioulnar joint, to the little finger."
+  },
+  "extensor digitorum, little finger": {
+   "label": "Extensor digitorum tendon, little finger",
+   "short": "ED5",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#4db6ac",
+   "what": "Tendon of extensor digitorum to the little finger, in the fourth extensor compartment."
+  },
+  "extensor digitorum, ring finger": {
+   "label": "Extensor digitorum tendon, ring finger",
+   "short": "ED4",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#26a69a",
+   "what": "Tendon of extensor digitorum to the ring finger, in the fourth extensor compartment."
+  },
+  "extensor digitorum, middle finger": {
+   "label": "Extensor digitorum tendon, middle finger",
+   "short": "ED3",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#00897b",
+   "what": "Tendon of extensor digitorum to the middle finger, in the fourth extensor compartment."
+  },
+  "extensor digitorum, index finger": {
+   "label": "Extensor digitorum tendon, index finger",
+   "short": "ED2",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#00695c",
+   "what": "Tendon of extensor digitorum to the index finger, in the fourth extensor compartment."
+  },
+  "extensor indicis": {
+   "label": "Extensor indicis tendon",
+   "short": "EI",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#80cbc4",
+   "what": "Tendon of extensor indicis to the index finger, in the fourth extensor compartment with extensor digitorum. It is absent in a few people."
+  },
+  "extensor pollicis longus": {
+   "label": "Extensor pollicis longus tendon",
+   "short": "EPL",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#ba68c8",
+   "what": "Tendon of the long extensor of the thumb, in the third extensor compartment; it turns around the dorsal tubercle of the radius."
+  },
+  "extensor carpi radialis brevis": {
+   "label": "Extensor carpi radialis brevis tendon",
+   "short": "ECRB",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#7986cb",
+   "what": "Tendon of the second extensor compartment, to the base of the third metacarpal."
+  },
+  "extensor carpi radialis longus": {
+   "label": "Extensor carpi radialis longus tendon",
+   "short": "ECRL",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#3949ab",
+   "what": "Tendon of the second extensor compartment, to the base of the second metacarpal."
+  },
+  "abductor pollicis longus": {
+   "label": "Abductor pollicis longus tendon",
+   "short": "APL",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#f06292",
+   "what": "Tendon of the first extensor compartment, on the radial side of the wrist, with extensor pollicis brevis."
+  },
+  "extensor pollicis brevis": {
+   "label": "Extensor pollicis brevis tendon",
+   "short": "EPB",
+   "group": "extensor tendon",
+   "tissue": "tendon",
+   "colour": "#ec407a",
+   "what": "Tendon of the first extensor compartment, on the radial side of the wrist, with abductor pollicis longus."
+  },
+  "median nerve (outlines)": {
+   "label": "Median nerve",
+   "short": "MN",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ffd21f",
+   "what": "The nerve of the carpal tunnel. It runs beneath the flexor retinaculum, palmar to the flexor tendons, and divides distal to the retinaculum. In this atlas it is the outline drawn at each axial level, inside which the cross-sectional area, the flattening ratio, FA and MD are measured."
+  },
+  "ulnar nerve": {
+   "label": "Ulnar nerve",
+   "short": "UN",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ffe082",
+   "what": "Runs with the ulnar artery on the ulnar side of the wrist, superficial to the flexor retinaculum and radial to the pisiform, outside the carpal tunnel."
+  },
+  "superficial branch of the ulnar nerve": {
+   "label": "Superficial branch of the ulnar nerve",
+   "short": "UNs",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ffcc80",
+   "what": "Sensory branch that the ulnar nerve gives off near the pisiform; it continues into the palm toward the little and ring fingers.",
+   "limit": true
+  },
+  "deep branch of the ulnar nerve": {
+   "label": "Deep branch of the ulnar nerve",
+   "short": "UNd",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ffab40",
+   "what": "Motor branch that the ulnar nerve gives off near the pisiform; it turns around the hook of the hamate into the deep palm.",
+   "limit": true
+  },
+  "common palmar digital nerve 4": {
+   "label": "Common palmar digital nerve 4",
+   "short": "CDN4",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ffcc80",
+   "what": "Branch of the superficial ulnar nerve toward the space between the ring and little fingers.",
+   "limit": true
+  },
+  "superficial branch of the radial nerve": {
+   "label": "Superficial branch of the radial nerve",
+   "short": "SRN",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff59d",
+   "what": "Sensory nerve under the skin on the radial and dorsal side of the wrist.",
+   "limit": true
+  },
+  "posterior interosseous nerve (terminal part)": {
+   "label": "Posterior interosseous nerve (terminal part)",
+   "short": "PIN",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff9c4",
+   "what": "End of the posterior interosseous nerve on the dorsal surface of the radius, in the floor of the fourth extensor compartment.",
+   "limit": true
+  },
+  "radial division of the median nerve": {
+   "label": "Radial division of the median nerve",
+   "short": "RD",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff176",
+   "what": "Radial part of the median nerve after it divides distal to the flexor retinaculum. The thenar motor branch leaves the nerve at its radial border."
+  },
+  "common palmar digital nerve 2": {
+   "label": "Common palmar digital nerve 2",
+   "short": "CDN2",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff176",
+   "what": "Branch of the median nerve toward the space between the index and middle fingers."
+  },
+  "common palmar digital nerve 3": {
+   "label": "Common palmar digital nerve 3",
+   "short": "CDN3",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff176",
+   "what": "Branch of the median nerve toward the space between the middle and ring fingers."
+  },
+  "thenar motor branch (origin seen, course inferred)": {
+   "label": "Thenar motor branch",
+   "short": "TMB",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#ff7043",
+   "what": "Motor branch of the median nerve to the thenar muscles, the “million-dollar nerve”. Its course in relation to the flexor retinaculum varies: extraligamentous, subligamentous or transligamentous. In this atlas it was not tracked. Its origin is taken from the images where they show it, and its course from there into the thenar muscles is drawn after the typical anatomy, because the images do not resolve it."
+  },
+  "ulnar artery": {
+   "label": "Ulnar artery",
+   "short": "UA",
+   "group": "artery",
+   "tissue": "vessel",
+   "colour": "#e53935",
+   "what": "Runs with the ulnar nerve on the ulnar side of the wrist, superficial to the flexor retinaculum. It continues as the superficial palmar arch."
+  },
+  "radial artery": {
+   "label": "Radial artery",
+   "short": "RA",
+   "group": "artery",
+   "tissue": "vessel",
+   "colour": "#c62828",
+   "what": "Artery on the radial side of the wrist. It turns dorsally around the base of the thumb and continues as the deep palmar arch."
+  },
+  "superficial palmar arch": {
+   "label": "Superficial palmar arch",
+   "short": "SPA",
+   "group": "artery",
+   "tissue": "vessel",
+   "colour": "#ef5350",
+   "what": "Arterial arch in the palm, superficial to the flexor tendons, fed mainly by the ulnar artery."
+  },
+  "deep palmar arch": {
+   "label": "Deep palmar arch",
+   "short": "DPA",
+   "group": "artery",
+   "tissue": "vessel",
+   "colour": "#d32f2f",
+   "what": "Arterial arch on the bases of the metacarpals, deep to the flexor tendons, fed mainly by the radial artery.",
+   "limit": true
+  },
+  "superficial veins": {
+   "label": "Superficial veins",
+   "short": "V",
+   "group": "vein",
+   "tissue": "vessel",
+   "colour": "#5c6bc0",
+   "what": "Veins under the skin, most of them on the dorsal side. On STIR a damaged nerve is as bright as the veins beside it, so a vessel has to be told apart from the nerve."
+  },
+  "pronator quadratus": {
+   "label": "Pronator quadratus",
+   "short": "PQ",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#c62828",
+   "what": "Flat muscle on the palmar surface of the distal radius and ulna, deep to the flexor tendons."
+  },
+  "muscle bellies of the forearm flexors": {
+   "label": "Muscle bellies of the forearm flexors",
+   "short": "Flex",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ad1457",
+   "what": "Distal ends of the flexor muscles of the forearm, proximal to the wrist."
+  },
+  "muscle bellies of the forearm extensors": {
+   "label": "Muscle bellies of the forearm extensors",
+   "short": "Ext",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#6a1b9a",
+   "what": "Distal ends of the extensor muscles of the forearm, proximal to the wrist."
+  },
+  "abductor pollicis brevis": {
+   "label": "Abductor pollicis brevis",
+   "short": "APB",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#d84315",
+   "what": "The most superficial thenar muscle. The thenar muscles are supplied by the median nerve: look here for loss of volume and fatty replacement on T1-TSE and for increased signal on STIR."
+  },
+  "flexor pollicis brevis": {
+   "label": "Flexor pollicis brevis",
+   "short": "FPB",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ef6c00",
+   "what": "Thenar muscle beside abductor pollicis brevis, arising from the flexor retinaculum and the trapezium. The thenar muscles are supplied by the median nerve: look here for loss of volume and fatty replacement on T1-TSE and for increased signal on STIR."
+  },
+  "opponens pollicis": {
+   "label": "Opponens pollicis",
+   "short": "OP",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#bf360c",
+   "what": "Thenar muscle deep to abductor pollicis brevis, on the first metacarpal. The thenar muscles are supplied by the median nerve: look here for loss of volume and fatty replacement on T1-TSE and for increased signal on STIR."
+  },
+  "adductor pollicis": {
+   "label": "Adductor pollicis",
+   "short": "AdP",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#e57373",
+   "what": "Deep muscle of the first web space, from the capitate and the third metacarpal to the thumb."
+  },
+  "abductor digiti minimi": {
+   "label": "Abductor digiti minimi",
+   "short": "ADM",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#f06292",
+   "what": "Hypothenar muscle on the ulnar border of the hand, arising from the pisiform."
+  },
+  "flexor digiti minimi brevis": {
+   "label": "Flexor digiti minimi brevis",
+   "short": "FDM",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ba68c8",
+   "what": "Hypothenar muscle arising from the hook of the hamate and the flexor retinaculum."
+  },
+  "opponens digiti minimi": {
+   "label": "Opponens digiti minimi",
+   "short": "ODM",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ff8a65",
+   "what": "Hypothenar muscle deep to the other two, on the fifth metacarpal."
+  },
+  "dorsal interosseous 1": {
+   "label": "Dorsal interosseous 1",
+   "short": "DI1",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ffb74d",
+   "what": "Muscle between the first and second metacarpals."
+  },
+  "dorsal interosseous 2": {
+   "label": "Dorsal interosseous 2",
+   "short": "DI2",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#a1887f",
+   "what": "Muscle between the second and third metacarpals."
+  },
+  "dorsal interosseous 3": {
+   "label": "Dorsal interosseous 3",
+   "short": "DI3",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#e53935",
+   "what": "Muscle between the third and fourth metacarpals."
+  },
+  "dorsal interosseous 4": {
+   "label": "Dorsal interosseous 4",
+   "short": "DI4",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#d81b60",
+   "what": "Muscle between the fourth and fifth metacarpals."
+  },
+  "palmar interosseous 1": {
+   "label": "Palmar interosseous 1",
+   "short": "PI1",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#8e24aa",
+   "what": "Small muscle on the palmar side of the second metacarpal."
+  },
+  "palmar interosseous 2": {
+   "label": "Palmar interosseous 2",
+   "short": "PI2",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#f4511e",
+   "what": "Small muscle on the palmar side of the fourth metacarpal."
+  },
+  "palmar interosseous 3": {
+   "label": "Palmar interosseous 3",
+   "short": "PI3",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#fb8c00",
+   "what": "Small muscle on the palmar side of the fifth metacarpal."
+  },
+  "lumbrical 1": {
+   "label": "Lumbrical 1",
+   "short": "Lu1",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#8d6e63",
+   "what": "Small muscle that arises from the flexor digitorum profundus tendons in the palm and runs to the index finger."
+  },
+  "lumbrical 2": {
+   "label": "Lumbrical 2",
+   "short": "Lu2",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ef9a9a",
+   "what": "Small muscle that arises from the flexor digitorum profundus tendons in the palm and runs to the middle finger."
+  },
+  "lumbrical 3": {
+   "label": "Lumbrical 3",
+   "short": "Lu3",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#f48fb1",
+   "what": "Small muscle that arises from the flexor digitorum profundus tendons in the palm and runs to the ring finger."
+  },
+  "lumbrical 4": {
+   "label": "Lumbrical 4",
+   "short": "Lu4",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ce93d8",
+   "what": "Small muscle that arises from the flexor digitorum profundus tendons in the palm and runs to the little finger."
+  },
+  "flexor pollicis longus (muscle belly)": {
+   "label": "Flexor pollicis longus, muscle belly",
+   "short": "FPL m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#6a1b9a",
+   "what": "Distal end of the muscle belly of flexor pollicis longus in the forearm, proximal to its tendon."
+  },
+  "flexor carpi ulnaris (muscle belly)": {
+   "label": "Flexor carpi ulnaris, muscle belly",
+   "short": "FCU m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#d84315",
+   "what": "Distal end of the muscle belly of flexor carpi ulnaris in the forearm, proximal to its tendon."
+  },
+  "flexor digitorum superficialis (muscle belly)": {
+   "label": "Flexor digitorum superficialis, muscle belly",
+   "short": "FDS m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ad1457",
+   "what": "Distal end of the muscle belly of flexor digitorum superficialis in the forearm, proximal to its tendon."
+  },
+  "flexor digitorum profundus (muscle belly)": {
+   "label": "Flexor digitorum profundus, muscle belly",
+   "short": "FDP m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#c62828",
+   "what": "Distal end of the muscle belly of flexor digitorum profundus in the forearm, proximal to its tendon."
+  },
+  "extensor digitorum (muscle belly)": {
+   "label": "Extensor digitorum, muscle belly",
+   "short": "ED m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ef6c00",
+   "what": "Distal end of the muscle belly of extensor digitorum in the forearm, proximal to its tendon."
+  },
+  "extensor pollicis brevis (muscle belly)": {
+   "label": "Extensor pollicis brevis, muscle belly",
+   "short": "EPB m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#bf360c",
+   "what": "Distal end of the muscle belly of extensor pollicis brevis in the forearm, proximal to its tendon."
+  },
+  "extensor pollicis longus (muscle belly)": {
+   "label": "Extensor pollicis longus, muscle belly",
+   "short": "EPL m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#e57373",
+   "what": "Distal end of the muscle belly of extensor pollicis longus in the forearm, proximal to its tendon."
+  },
+  "extensor indicis (muscle belly)": {
+   "label": "Extensor indicis, muscle belly",
+   "short": "EI m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#f06292",
+   "what": "Distal end of the muscle belly of extensor indicis in the forearm, proximal to its tendon."
+  },
+  "extensor digiti minimi (muscle belly)": {
+   "label": "Extensor digiti minimi, muscle belly",
+   "short": "EDM m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ba68c8",
+   "what": "Distal end of the muscle belly of extensor digiti minimi in the forearm, proximal to its tendon."
+  },
+  "abductor pollicis longus (muscle belly)": {
+   "label": "Abductor pollicis longus, muscle belly",
+   "short": "APL m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ff8a65",
+   "what": "Distal end of the muscle belly of abductor pollicis longus in the forearm, proximal to its tendon."
+  },
+  "palmaris brevis": {
+   "label": "Palmaris brevis",
+   "short": "PB",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#e57373",
+   "what": "Thin muscle under the skin of the hypothenar eminence, superficial to the ulnar artery and nerve.",
+   "limit": true
+  },
+  "flexor retinaculum (transverse carpal ligament)": {
+   "label": "Flexor retinaculum (transverse carpal ligament)",
+   "short": "FR",
+   "group": "retinaculum or fascia",
+   "tissue": "fibrous",
+   "colour": "#4f8fe8",
+   "what": "Fibrous band that roofs the carpal tunnel on its palmar side, between the pisiform and the hook of the hamate on the ulnar side and the scaphoid and the trapezium on the radial side. Palmar bowing of more than 2 mm, measured from the line joining the hook of the hamate and the tubercle of the trapezium, is considered abnormal (Jarvik et al., 2004)."
+  },
+  "extensor retinaculum": {
+   "label": "Extensor retinaculum",
+   "short": "ER",
+   "group": "retinaculum or fascia",
+   "tissue": "fibrous",
+   "colour": "#64b5f6",
+   "what": "Fibrous band on the dorsal side of the wrist that holds the extensor tendons in their six compartments."
+  },
+  "palmar aponeurosis": {
+   "label": "Palmar aponeurosis",
+   "short": "PA",
+   "group": "retinaculum or fascia",
+   "tissue": "fibrous",
+   "colour": "#90caf9",
+   "what": "Fibrous sheet under the skin of the palm, continuous with palmaris longus and superficial to the flexor retinaculum."
+  },
+  "triangular fibrocartilage complex": {
+   "label": "Triangular fibrocartilage complex",
+   "short": "TFCC",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#26c6da",
+   "what": "Fibrocartilage and ligaments between the head of the ulna and the ulnar side of the carpus, at the distal radioulnar joint."
+  },
+  "scapholunate ligament": {
+   "label": "Scapholunate ligament",
+   "short": "SL",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#26c6da",
+   "what": "Ligament between the scaphoid and the lunate.",
+   "limit": true
+  },
+  "lunotriquetral ligament": {
+   "label": "Lunotriquetral ligament",
+   "short": "LT",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#26c6da",
+   "what": "Ligament between the lunate and the triquetrum.",
+   "limit": true
+  },
+  "pisohamate ligament": {
+   "label": "Pisohamate ligament",
+   "short": "PH",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#26c6da",
+   "what": "Ligament from the pisiform to the hook of the hamate.",
+   "limit": true
+  },
+  "palmar radiocarpal ligaments": {
+   "label": "Palmar radiocarpal ligaments",
+   "short": "PRC",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#4dd0e1",
+   "what": "Ligaments from the palmar rim of the radius to the carpal bones, in the floor of the carpal tunnel.",
+   "limit": true
+  },
+  "dorsal radiocarpal ligament": {
+   "label": "Dorsal radiocarpal ligament",
+   "short": "DRC",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#4dd0e1",
+   "what": "Ligament from the dorsal rim of the radius to the ulnar side of the carpus.",
+   "limit": true
+  },
+  "skin": {
+   "label": "Skin",
+   "short": "Skin",
+   "group": "skin",
+   "tissue": "skin",
+   "colour": "#d9b9a3",
+   "what": "The surface of the wrist and hand. Tissue close to a surface coil appears brighter than the same tissue farther from it; this intensity gradient is not pathology."
+  },
+  "subcutaneous fat": {
+   "label": "Subcutaneous fat",
+   "short": "Fat",
+   "group": "fat",
+   "tissue": "fat",
+   "colour": "#fff3c4",
+   "what": "Fat under the skin. Spectral fat suppression can fail at the periphery of the wrist and leave it bright on T2-FS-TSE; this should not be reported as edema or fluid."
+  },
+  "deep fat": {
+   "label": "Deep fat",
+   "short": "Fat",
+   "group": "fat",
+   "tissue": "fat",
+   "colour": "#ffe9a0",
+   "what": "Fat between the deep structures. On T1-TSE the bright fat around a nerve outlines it."
+  },
+  "joint capsules and synovium of the wrist and carpometacarpal joints": {
+   "label": "Joint capsules and synovium",
+   "short": "Jt",
+   "group": "joint and sheath",
+   "tissue": "sheath",
+   "colour": "#80deea",
+   "what": "Capsules and synovial lining of the wrist and carpometacarpal joints."
+  },
+  "synovial sheaths of the flexor tendons": {
+   "label": "Synovial sheaths of the flexor tendons",
+   "short": "Sh",
+   "group": "joint and sheath",
+   "tissue": "sheath",
+   "colour": "#b2ebf2",
+   "what": "Sheaths around the flexor tendons in the carpal tunnel. Thickening of the sheaths with high signal on STIR is presumably due to tenosynovitis and can accompany carpal tunnel syndrome (Jarvik et al., 2004)."
+  },
+  "synovial sheaths of the extensor tendons": {
+   "label": "Synovial sheaths of the extensor tendons",
+   "short": "Sh",
+   "group": "joint and sheath",
+   "tissue": "sheath",
+   "colour": "#b3e5fc",
+   "what": "Sheaths around the extensor tendons beneath the extensor retinaculum."
+  },
+  "palmar (volar) plates of the metacarpophalangeal joints": {
+   "label": "Palmar plates of the metacarpophalangeal joints",
+   "short": "PP",
+   "group": "joint and sheath",
+   "tissue": "fibrous",
+   "colour": "#4dd0e1",
+   "what": "Fibrocartilage plates on the palmar side of the metacarpophalangeal joints."
+  },
+  "collateral ligaments of the metacarpophalangeal joints": {
+   "label": "Collateral ligaments of the metacarpophalangeal joints",
+   "short": "CL",
+   "group": "joint and sheath",
+   "tissue": "fibrous",
+   "colour": "#26c6da",
+   "what": "Ligaments on both sides of the metacarpophalangeal joints."
+  },
+  "extensor hoods (dorsal digital expansions with sagittal bands)": {
+   "label": "Extensor hoods",
+   "short": "EH",
+   "group": "joint and sheath",
+   "tissue": "fibrous",
+   "colour": "#80cbc4",
+   "what": "Fibrous expansions that hold the extensor tendons over the metacarpophalangeal joints."
+  },
+  "extensor carpi ulnaris (muscle belly)": {
+   "label": "Extensor carpi ulnaris, muscle belly",
+   "short": "ECU m",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#d81b60",
+   "what": "Distal end of the muscle belly of extensor carpi ulnaris in the forearm, on the dorsal side of the ulna, proximal to its tendon."
+  },
+  "radial division of the median nerve, branch to the thumb": {
+   "label": "Radial division of the median nerve, branch to the thumb",
+   "short": "RD th",
+   "group": "nerve",
+   "tissue": "nerve",
+   "colour": "#fff176",
+   "what": "Branch of the radial division of the median nerve toward the thumb (the common origin of its palmar digital nerves). Drawn from anatomy where it is too thin to follow on the images."
+  }
+ },
+ "scopes": [
+  {
+   "id": "tunnel",
+   "name": "Carpal tunnel contents",
+   "names": [
+    "median nerve (outlines)",
+    "flexor digitorum superficialis, index finger",
+    "flexor digitorum superficialis, middle finger",
+    "flexor digitorum superficialis, ring finger",
+    "flexor digitorum superficialis, little finger",
+    "flexor digitorum profundus, index finger",
+    "flexor digitorum profundus, middle finger",
+    "flexor digitorum profundus, ring finger",
+    "flexor digitorum profundus, little finger",
+    "flexor pollicis longus"
+   ]
+  },
+  {
+   "id": "tendons",
+   "name": "Tendons",
+   "groups": [
+    "flexor tendon",
+    "extensor tendon"
+   ]
+  },
+  {
+   "id": "neurovascular",
+   "name": "Nerves and vessels",
+   "groups": [
+    "nerve",
+    "artery",
+    "vein"
+   ]
+  },
+  {
+   "id": "bones",
+   "name": "Bones",
+   "groups": [
+    "bone"
+   ]
+  },
+  {
+   "id": "muscles",
+   "name": "Muscles",
+   "groups": [
+    "muscle"
+   ]
+  },
+  {
+   "id": "all",
+   "name": "Everything",
+   "groups": [
+    "bone",
+    "flexor tendon",
+    "extensor tendon",
+    "nerve",
+    "artery",
+    "vein",
+    "muscle",
+    "retinaculum or fascia",
+    "ligament"
+   ]
+  }
+ ],
+ "quiz": {
+  "min_area_name_mm2": 2.5,
+  "min_area_find_mm2": 4,
+  "tolerance_mm": 1.5,
+  "intro": "Commit to an answer before you see the label. The score is kept only until you close the page.",
+  "name_prompt": "Which structure is outlined?",
+  "find_prompt": "Click on: {name}"
+ },
+ "tours": [
+  {
+   "id": "sequences",
+   "title": "The sequences",
+   "case": "article1",
+   "intro": "What each sequence of the protocol shows and why it is there, on one slice at the inlet of the carpal tunnel.",
+   "steps": [
+    {
+     "title": "T1-TSE",
+     "layout": "1x2",
+     "views": [
+      "T1",
+      "map"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "T1-weighted turbo spin echo. Fat is bright; the nerve has low to intermediate signal and is about isointense to muscle, so it is seen indirectly, outlined by the fat around it. T1-TSE is the sequence of choice for the thenar muscles: loss of volume and fatty replacement, which fat-suppressed sequences do not show."
+    },
+    {
+     "title": "T2-FS-TSE",
+     "layout": "1x2",
+     "views": [
+      "T2FS",
+      "T1"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "Fat-suppressed T2-weighted turbo spin echo is fluid-sensitive and has high in-plane resolution. Suppressing the fat keeps it from masking changes in nerve signal. Read nerve caliber, signal intensity and the fascicular pattern here; because of its slice thickness this 2D acquisition is not suited to reformation in other planes."
+    },
+    {
+     "title": "3D SPACE-FS-PD",
+     "layout": "1x2",
+     "views": [
+      "PD",
+      "T2FS"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "A 3D turbo spin echo sequence with isotropic voxels and good contrast between the nerves and the surrounding tissues. It was acquired in the coronal plane and is shown here reformatted in the axial plane. It shows the boundaries of the nerve, its course and the length of an abnormal segment, and it helps in surgical planning."
+    },
+    {
+     "title": "3D T2-SPACE-STIR",
+     "layout": "1x2",
+     "views": [
+      "STIR",
+      "T2FS"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "Inversion recovery suppresses fat homogeneously and is sensitive to water content. A normal nerve is slightly hyperintense to normal muscle; a damaged nerve is moderately to markedly hyperintense, similar to adjacent veins. STIR is also the sequence on which denervated muscle becomes bright."
+    },
+    {
+     "title": "3D DW-PSIF",
+     "layout": "1x2",
+     "views": [
+      "PSIF",
+      "T2FS"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "A heavily T2-weighted steady-state sequence with diffusion weighting and good vascular suppression: nerves are bright and adjacent vessels are dark. It is used to follow the course of a nerve and its small branches, including the thenar motor branch. Small vessels, less than 3 to 5 mm, can remain bright."
+    },
+    {
+     "title": "Diffusion tensor imaging",
+     "layout": "1x3",
+     "views": [
+      "b800",
+      "FA",
+      "MD"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "line",
+     "select": "median nerve (outlines)",
+     "text": "On the image at b = 800 s/mm² the nerve is bright. Fractional anisotropy (FA) expresses how strongly diffusion follows a single direction, from 0 to 1; mean diffusivity (MD) is the average diffusion over all directions. In carpal tunnel syndrome FA is lower and MD is higher than in asymptomatic adults (pooled values: FA 0.58, MD 1.138 × 10⁻³ mm²/s; Rojoa et al., 2021). In this wrist, at this level, FA is {FA@pisiform} and MD is {MD@pisiform} × 10⁻³ mm²/s."
+    },
+    {
+     "title": "Reading them together",
+     "layout": "2x3",
+     "views": [
+      "T1",
+      "T2FS",
+      "PD",
+      "STIR",
+      "PSIF",
+      "map"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "All sequences are shown on one slice grid, so the same point can be compared on each of them: move the pointer over one image and the cursor follows in the others. When the full protocol is not available, axial T1-weighted and fat-suppressed T2-weighted images still allow assessment of nerve caliber, nerve signal, the flexor retinaculum and the thenar muscles."
+    }
+   ]
+  },
+  {
+   "id": "levels",
+   "title": "The carpal tunnel, level by level",
+   "case": "article1",
+   "intro": "The standard measurement levels from proximal to distal: distal radioulnar joint, pisiform, hook of the hamate, and the distal edge of the retinaculum.",
+   "steps": [
+    {
+     "title": "Distal radioulnar joint",
+     "layout": "2x2",
+     "views": [
+      "T1",
+      "T2FS",
+      "map",
+      "3d"
+     ],
+     "at": {
+      "landmark": "druj"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "Proximal to the carpal tunnel, the head of the ulna meets the radius. The median nerve lies among the flexor tendons. This level is the reference for nerve caliber proximal to the compression. In this wrist the outlined area of the nerve is {area@druj} mm² here."
+    },
+    {
+     "title": "Pisiform: the inlet",
+     "layout": "2x2",
+     "views": [
+      "T1",
+      "T2FS",
+      "map",
+      "3d"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "The pisiform marks the inlet of the carpal tunnel, where the flexor retinaculum begins to roof the nine flexor tendons and the median nerve. When the nerve is compressed it often appears enlarged at this level (Dong et al., 2012). In this wrist the outlined area is {area@pisiform} mm²."
+    },
+    {
+     "title": "Hook of the hamate: the outlet",
+     "layout": "2x2",
+     "views": [
+      "T1",
+      "T2FS",
+      "map",
+      "3d"
+     ],
+     "at": {
+      "landmark": "hamate"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "text": "At the hook of the hamate, the outlet of the carpal tunnel, the retinaculum spans from the hook to the trapezium. A compressed nerve is often flattened here, with palmar bowing of the retinaculum (Dong et al., 2012). In this wrist the outlined area is {area@hamate} mm² and the flattening ratio is {flattening@hamate}."
+    },
+    {
+     "title": "Distal edge of the retinaculum",
+     "layout": "2x2",
+     "views": [
+      "T1",
+      "T2FS",
+      "map",
+      "3d"
+     ],
+     "at": {
+      "landmark": "retinaculum_end",
+      "offset": 1
+     },
+     "labels": "off",
+     "select": "radial division of the median nerve",
+     "text": "Beyond the distal edge of the flexor retinaculum the nerve leaves the tunnel and divides into its branches; the thenar motor branch leaves the nerve at its radial border. If the nerve is compressed right at the exit of the tunnel, it is expected to widen more distally (Ng et al., 2021). In this wrist the nerve is enlarged proximal and distal to the retinaculum: follow the area on the chart of the Nerve panel.",
+     "panel": "nerve"
+    },
+    {
+     "title": "The tunnel in 3D",
+     "layout": "1x2",
+     "views": [
+      "3d",
+      "T1"
+     ],
+     "at": {
+      "landmark": "hamate"
+     },
+     "labels": "off",
+     "select": "flexor retinaculum (transverse carpal ligament)",
+     "view3d": "palmar",
+     "text": "The 3D reconstruction shows the retinaculum over the nerve and the tendons, with the plane of the current slice. Turn the scene by dragging, and click a structure to name it and to bring the slices to its level. The 3D shapes are smooth surfaces fitted to the labels; the streamlines display the diffusion measurements along the nerves and are not an independent tracing of their course."
+    }
+   ]
+  },
+  {
+   "id": "big5",
+   "title": "The Big 5",
+   "case": "article1",
+   "intro": "The five features of the article, read on Patient 1: caliber, signal, fascicles, thenar motor branch, surrounding structures.",
+   "steps": [
+    {
+     "title": "1. Nerve caliber",
+     "layout": "1x2",
+     "views": [
+      "T2FS",
+      "T1"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "panel": "nerve",
+     "text": "A normal median nerve does not change caliber abruptly along its course. In this wrist the outlined cross-sectional area is {area@druj} mm² at the distal radioulnar joint, {area@pisiform} mm² at the pisiform and {area@hamate} mm² at the hook of the hamate, where the flattening ratio is {flattening@hamate}. Reported thresholds depend on the level of measurement: a CSA of at least 10.9 mm² at the pisiform (Vo et al., 2023), or greater than 15 mm² proximal to the tunnel (Ng et al., 2020)."
+    },
+    {
+     "title": "2. Signal intensity",
+     "layout": "1x2",
+     "views": [
+      "T2FS",
+      "STIR"
+     ],
+     "at": {
+      "landmark": "hamate"
+     },
+     "labels": "off",
+     "select": "median nerve (outlines)",
+     "panel": "nerve",
+     "text": "On fluid-sensitive sequences a normal nerve is isointense to slightly hyperintense to muscle; an affected nerve is moderately to markedly hyperintense. The signal can change along the nerve as the triple B sign: bright proximal to the compression, dark at the compression site, bright again distally (Chhabra et al., 2018). In this wrist the nerve-to-muscle signal ratio on T2-FS-TSE is {T2@pisiform} at the pisiform and {T2@hamate} at the hook of the hamate. Scroll along the nerve and compare."
+    },
+    {
+     "title": "3. Fascicles",
+     "layout": "1x2",
+     "views": [
+      "T2FS",
+      "PSIF"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": null,
+     "focus": {
+      "structure": "median nerve (outlines)",
+      "zoom": 3.2
+     },
+     "text": "Three aspects of the fascicles are assessed: uniformity, trophism and continuity. In a normal nerve the fascicles are similar in size and signal and are evenly distributed. At 3 T, individual fascicles are at the limit of the in-plane resolution, so the assessment is restricted to the pattern as a whole."
+    },
+    {
+     "title": "4. Thenar motor branch",
+     "layout": "1x2",
+     "views": [
+      "3d",
+      "PSIF"
+     ],
+     "at": {
+      "landmark": "retinaculum_end",
+      "offset": 1
+     },
+     "labels": "off",
+     "select": "thenar motor branch (origin seen, course inferred)",
+     "view3d": "palmar",
+     "text": "The motor branch of the median nerve to the thenar muscles. Its course is extraligamentous in 75.2%, subligamentous in 13.5% and transligamentous in 11.3% of hands (pooled prevalence; Henry et al., 2015), and a course through or beneath the retinaculum may predispose to injury during carpal tunnel release. It is sought on 3D DW-PSIF and T2-FS-TSE at the outlet of the tunnel. In this wrist the branch was not tracked: its origin was identified on the images 25.5 mm distal to the pisiform, distal to the retinaculum, and its course from there is drawn after the typical extraligamentous anatomy."
+    },
+    {
+     "title": "5. Surrounding structures",
+     "layout": "1x3",
+     "views": [
+      "T1",
+      "T2FS",
+      "map"
+     ],
+     "at": {
+      "landmark": "hamate"
+     },
+     "labels": "off",
+     "select": "flexor retinaculum (transverse carpal ligament)",
+     "text": "Thenar muscles: T1-TSE shows loss of volume and fatty replacement, and denervated muscle is bright on STIR. Flexor retinaculum: palmar bowing is the distance from the line joining the tip of the hook of the hamate and the tubercle of the trapezium to the retinaculum; more than 2 mm is considered abnormal (Jarvik et al., 2004). Flexor tendon sheaths: thickening with high signal on STIR suggests inflammation."
+    }
+   ]
+  },
+  {
+   "id": "pitfalls",
+   "title": "Pitfalls",
+   "case": "article1",
+   "intro": "Three appearances that mimic disease: incomplete fat suppression, the coil-related intensity gradient, and vessels beside the nerve.",
+   "steps": [
+    {
+     "title": "Incomplete fat suppression",
+     "layout": "1x3",
+     "views": [
+      "T1",
+      "T2FS",
+      "STIR"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": null,
+     "text": "Spectral fat saturation is sensitive to magnetic field nonuniformity and can fail at the periphery of the wrist, leaving subcutaneous fat bright on T2-FS-TSE. Here the fat at the ulnar border (on the right of the image) stays bright. It is recognized because it has the distribution of fat on T1-TSE and is darker on STIR. It should not be reported as edema or fluid."
+    },
+    {
+     "title": "Coil-related intensity gradient",
+     "layout": "1x2",
+     "views": [
+      "T1",
+      "PD"
+     ],
+     "at": {
+      "landmark": "hamate"
+     },
+     "labels": "off",
+     "select": null,
+     "text": "The sensitivity of a surface coil produces a smooth intensity gradient across the wrist: tissue close to the coil appears brighter than the same tissue farther from it. Compare one tissue, for example muscle or fat, on both sides of the wrist before calling a difference in signal. A smooth change that crosses tissue borders is the coil, not edema."
+    },
+    {
+     "title": "Vessels beside the nerve",
+     "layout": "1x3",
+     "views": [
+      "T2FS",
+      "STIR",
+      "PSIF"
+     ],
+     "at": {
+      "landmark": "pisiform"
+     },
+     "labels": "off",
+     "select": "ulnar artery",
+     "text": "Vessels run beside the nerves, as the ulnar artery does beside the ulnar nerve here. On STIR a damaged nerve is as bright as adjacent veins, and pulsation artifacts on T2-FS-TSE can be mistaken for nerve hyperintensity, so findings should be correlated with the 3D sequences. 3D DW-PSIF suppresses vessels, but small ones, less than 3 to 5 mm, can remain bright: follow the structure through the slices to see whether it is a nerve."
+    }
+   ]
+  }
+ ],
+ "reference": [
+  {
+   "id": "protocol",
+   "title": "Protocol (Table 1)",
+   "blocks": [
+    {
+     "p": "MR neurography protocol used for the examples of the article and for this atlas (3 T, Prisma fit, Siemens Healthineers). No contrast agent was given. Values are those recorded in the image headers; the voxel size is that of the reconstructed images."
+    },
+    {
+     "table": {
+      "head": [
+       "Sequence",
+       "Acquisition",
+       "TR (ms)",
+       "TE (ms)",
+       "Voxel size (mm)",
+       "Additional parameters"
+      ],
+      "rows": [
+       [
+        "T1-TSE",
+        "Axial 2D turbo spin echo",
+        "591",
+        "8.7",
+        "0.31 × 0.31 × 2.5",
+        "Slice spacing 3.5 mm"
+       ],
+       [
+        "T2-FS-TSE",
+        "Axial 2D turbo spin echo",
+        "7460",
+        "51",
+        "0.38 × 0.38 × 2.5",
+        "Spectral fat suppression; slice spacing 3.5 mm"
+       ],
+       [
+        "3D SPACE-FS-PD",
+        "Coronal 3D turbo spin echo",
+        "1100",
+        "40",
+        "0.45 × 0.45 × 0.55",
+        "Spectral fat suppression"
+       ],
+       [
+        "3D T2-SPACE-STIR",
+        "Coronal 3D turbo spin echo",
+        "3000",
+        "202-204",
+        "0.63 × 0.63 × 0.60",
+        "Inversion time 220 ms"
+       ],
+       [
+        "3D DW-PSIF",
+        "Coronal 3D steady-state gradient echo",
+        "13.2",
+        "4.7",
+        "0.70 × 0.70 × 0.70",
+        "Water excitation; flip angle 30°"
+       ],
+       [
+        "DTI",
+        "Axial 2D single-shot echo-planar",
+        "5700-5800",
+        "90-92",
+        "1.11 × 1.11 × 3.5",
+        "Spectral fat suppression; 10 directions, four averages at b = 800 s/mm²; b = 50 and 800 s/mm²; slice spacing 4.2 mm"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "In the atlas every sequence is shown on one grid of 40 axial slices 3.5 mm apart with a pixel of 0.31 mm, so that all viewports show the same slice. The 3D sequences and the diffusion images are therefore reformatted, and they are less sharp here than in their plane of acquisition."
+    }
+   ]
+  },
+  {
+   "id": "sequences",
+   "title": "What each sequence is for (Table 2)",
+   "blocks": [
+    {
+     "table": {
+      "head": [
+       "Sequence",
+       "Strengths",
+       "Primary indications"
+      ],
+      "rows": [
+       [
+        "T1-TSE",
+        "Depicts fat and muscle bulk",
+        "Thenar muscle atrophy and fatty replacement"
+       ],
+       [
+        "Contrast-enhanced T1",
+        "Shows blood-nerve barrier breakdown",
+        "Suspected neoplasm, infection or inflammatory lesion; postoperative scar"
+       ],
+       [
+        "T2-FS-TSE",
+        "Fluid-sensitive, high in-plane resolution",
+        "Nerve caliber, signal intensity and fascicular pattern"
+       ],
+       [
+        "3D T2-SPACE-STIR",
+        "Homogeneous fat suppression, isotropic voxels",
+        "Nerve signal along its course; muscle denervation"
+       ],
+       [
+        "3D SPACE-FS-PD",
+        "Isotropic voxels, multiplanar reformats",
+        "Nerve boundaries, course and length of abnormality"
+       ],
+       [
+        "3D DW-PSIF",
+        "Nerve-selective contrast, vascular suppression",
+        "Nerve course and small branches, including the thenar motor branch"
+       ],
+       [
+        "DTI",
+        "Quantitative",
+        "Fractional anisotropy and mean diffusivity"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Contrast-enhanced imaging is not used routinely in carpal tunnel syndrome and is not part of this atlas: no contrast agent was given. It is reserved for a suspected mass lesion, infection, inflammatory conditions, systemic peripheral nerve disorders and postoperative scar."
+    },
+    {
+     "p": "When the full protocol is not available, axial T1-weighted and fat-suppressed T2-weighted images still allow assessment of nerve caliber, nerve signal, the flexor retinaculum and the thenar muscles."
+    }
+   ]
+  },
+  {
+   "id": "signal",
+   "title": "Signal of each tissue",
+   "blocks": [
+    {
+     "p": "How each tissue looks on each sequence. Statements without a mark are from the article. Statements marked † are not in the article: they describe what is seen on the images of this atlas and are to be confirmed by the authors."
+    },
+    {
+     "signal_table": true
+    }
+   ]
+  },
+  {
+   "id": "big5",
+   "title": "The Big 5 checklist",
+   "blocks": [
+    {
+     "p": "Five features for reading MR neurography in suspected carpal tunnel syndrome."
+    },
+    {
+     "list": [
+      "1. Nerve caliber and abrupt changes in caliber. Measure the cross-sectional area (CSA) at the distal radioulnar joint, the pisiform and the hook of the hamate. A normal nerve does not change caliber abruptly; a compressed nerve can be swollen proximal or distal to the compression (hourglass configuration). Reported thresholds depend on the level: CSA of at least 10.9 mm² at the pisiform (sensitivity 97.4%, specificity 80%) and a difference of at least 2.3 mm² between the carpal tunnel and the distal radioulnar joint (Vo et al., 2023); CSA greater than 15 mm² proximal to the tunnel (sensitivity 85.5%, specificity 100%), and greater than 19 mm² as a marker of severe disease (Ng et al., 2020). Flattening ratio: maximum transverse diameter divided by maximum anteroposterior diameter.",
+      "2. Sudden alterations in signal intensity. A normal nerve is isointense to muscle on T1-weighted images and isointense to slightly hyperintense on fluid-sensitive sequences; an affected nerve is moderately to markedly hyperintense, and the length of the abnormal segment correlates with the severity of neuropathy (G. K. Thawait et al., 2012). Triple B sign: bright, black, bright along the course (Chhabra et al., 2018). Visual grading is subjective; the nerve-to-muscle signal ratio and T2 mapping are quantitative alternatives.",
+      "3. Fascicle characteristics. Uniformity, trophism and continuity. In a normal nerve the fascicles are similar in size and signal and evenly distributed. At 3 T individual fascicles are at the limit of the in-plane resolution, so the pattern is assessed as a whole.",
+      "4. Course of the thenar motor branch. Extraligamentous in 75.2%, subligamentous in 13.5%, transligamentous in 11.3% (pooled prevalence; Henry et al., 2015); the Lanz classification adds accessory branches and high division of the nerve (Lanz, 1977). The branch is sought on 3D DW-PSIF and T2-FS-TSE; its mean diameter was larger in patients with carpal tunnel syndrome than in healthy individuals (1.27 ± 0.21 mm versus 0.87 ± 0.16 mm; Dos Santos Silva et al., 2021).",
+      "5. Surrounding structures. Thenar muscles: loss of volume and fatty replacement on T1-weighted images (grade 0 to 4), increased signal on STIR when denervated. Flexor retinaculum: palmar bowing of more than 2 mm is considered abnormal (Jarvik et al., 2004). Flexor tendon sheaths and deep palmar bursa: thickening and high signal on STIR."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "title": "Structured report (Table 3)",
+   "blocks": [
+    {
+     "p": "Suggested structured report for MR neurography in carpal tunnel syndrome."
+    },
+    {
+     "table": {
+      "head": [
+       "Section",
+       "Items"
+      ],
+      "rows": [
+       [
+        "Technique",
+        "Sequences performed, field strength, coil"
+       ],
+       [
+        "Median nerve",
+        "CSA at the DRUJ, pisiform and hamate (mm²); ΔCSA (carpal tunnel minus DRUJ, mm²); flattening ratio at the hamate; signal intensity (normal / mildly / moderately / markedly hyperintense); triple B sign (present / absent)"
+       ],
+       [
+        "Thenar motor branch",
+        "Visualized (yes / no); course (extraligamentous / subligamentous / transligamentous); accessory branches (present / absent)"
+       ],
+       [
+        "Thenar muscles",
+        "Volume (normal / reduced); fatty infiltration grade (0-4); denervation edema (present / absent)"
+       ],
+       [
+        "Flexor retinaculum",
+        "Palmar bowing (mm)"
+       ],
+       [
+        "Associated findings",
+        "Tenosynovitis (present / absent); mass lesion (present / absent, describe); other"
+       ],
+       [
+        "Impression",
+        "Findings consistent with CTS (yes / no); severity (mild / moderate / severe); notes for surgical planning"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "abbreviations",
+   "title": "Abbreviations",
+   "blocks": [
+    {
+     "defs": [
+      [
+       "ADC",
+       "apparent diffusion coefficient"
+      ],
+      [
+       "CDN",
+       "common digital nerve"
+      ],
+      [
+       "CSA",
+       "cross-sectional area"
+      ],
+      [
+       "CTS",
+       "carpal tunnel syndrome"
+      ],
+      [
+       "DRUJ",
+       "distal radioulnar joint"
+      ],
+      [
+       "DTI",
+       "diffusion tensor imaging"
+      ],
+      [
+       "DW-PSIF",
+       "diffusion-weighted reversed fast imaging with steady-state precession"
+      ],
+      [
+       "FA",
+       "fractional anisotropy"
+      ],
+      [
+       "FR",
+       "flexor retinaculum"
+      ],
+      [
+       "FS",
+       "fat-suppressed"
+      ],
+      [
+       "MD",
+       "mean diffusivity"
+      ],
+      [
+       "MIP",
+       "maximum intensity projection"
+      ],
+      [
+       "MN",
+       "median nerve"
+      ],
+      [
+       "MRN",
+       "magnetic resonance neurography"
+      ],
+      [
+       "PD",
+       "proton density"
+      ],
+      [
+       "RD",
+       "radial division of the median nerve"
+      ],
+      [
+       "SPACE",
+       "sampling perfection with application-optimized contrasts using different flip angle evolutions"
+      ],
+      [
+       "STIR",
+       "short tau inversion recovery"
+      ],
+      [
+       "TMB",
+       "thenar motor branch"
+      ],
+      [
+       "TSE",
+       "turbo spin echo"
+      ],
+      [
+       "T1-w, T2-w",
+       "T1-weighted, T2-weighted"
+      ]
+     ]
+    },
+    {
+     "p": "The short names written on the anatomy map, for example FDS2 for the flexor digitorum superficialis tendon of the index finger, are listed with their full names under Structures, in the panel on the right."
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "How the atlas was made, and its limits",
+   "blocks": [
+    {
+     "h": "What it holds"
+    },
+    {
+     "p": "{n_exams} MR neurography examinations of {n_wrists} wrists of {n_patients} patients with carpal tunnel syndrome, examined at 3 T with the protocol of Table 1. Several patients were examined more than once: the case list gives the examination number and the months since the first examination of that patient. All examinations are from patients with carpal tunnel syndrome. The atlas holds no examination of a healthy wrist, so it shows no normal reference. It gives no clinical information about the patients, such as symptoms, electrodiagnostic results or treatment between examinations."
+    },
+    {
+     "h": "Images"
+    },
+    {
+     "p": "Each sequence was aligned with the axial T1-TSE images and resampled on one grid of 40 axial slices 3.5 mm apart. Distances are given from the level of the pisiform, positive toward the fingers. Left wrists are shown mirrored on the slices, so that the radial (thumb) side is on the left and the palm at the top in every case; the 3D reconstruction is not mirrored. Unlike the figures of the article, the images of the atlas are shown without the correction of residual fat signal, so that the pitfalls remain visible."
+    },
+    {
+     "h": "Labels"
+    },
+    {
+     "p": "The labels come from a semi-automated reconstruction that combined the sequences. The anatomy of one wrist (Patient 1, examination 1) was segmented and corrected, carried to the other examinations by registration, and then corrected against the images of each examination, structure by structure. The labels have not been verified structure by structure by a radiologist. Expect errors, above all in small structures and at both ends of the field of view."
+    },
+    {
+     "h": "Seen on the images, or drawn from anatomy"
+    },
+    {
+     "p": "Bones, tendons, muscles, the median and ulnar nerves, the radial and ulnar arteries and the retinacula are seen on the images. Other structures are at the limit of the resolution and can be too thin to see: the branches of the ulnar nerve, the common palmar digital nerve 4, the superficial branch of the radial nerve, the end of the posterior interosseous nerve, the deep palmar arch, the scapholunate, lunotriquetral, pisohamate and radiocarpal ligaments, palmaris brevis and the sesamoid bones of the thumb. Where such a structure is not seen, its label shows where anatomy places it; these structures carry a note in their description. The thenar motor branch was not tracked: its origin is taken from the images where they show it, and its course from there is drawn after the typical anatomy."
+    },
+    {
+     "h": "Median nerve"
+    },
+    {
+     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 3 the outlines are those of the article; in the other examinations they are semi-automated. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the outline was left out: the nerve is then not labelled on the slice, it has no value on the chart, and it is gray in 3D. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
+    },
+    {
+     "h": "Landmarks"
+    },
+    {
+     "p": "The levels of the pisiform and of the hook of the hamate were set for each examination. The level of the distal radioulnar joint (the slice on which the head of the ulna is largest) and the extent of the flexor retinaculum are taken from the labels."
+    },
+    {
+     "h": "3D reconstruction and tractography"
+    },
+    {
+     "p": "Every structure is drawn as a smooth surface fitted to its labels, because a surface taken straight from the voxels shows steps that are not anatomy; a 3D shape can therefore differ slightly from the labels on the slices. The streamlines were computed inside the labels of the nerves after the diffusion images had been aligned with the anatomical images. They display the diffusion measurements along the nerve and are not an independent tracing of its course, and their number and thickness carry no information on the number of axons."
+    },
+    {
+     "h": "Not for diagnosis"
+    },
+    {
+     "p": "This atlas is a teaching tool. It is not a medical device and must not be used for diagnosis or to plan treatment. The data are de-identified: names, dates, places and codes were removed, and the files are packed so that the images are not opened outside the viewer."
+    }
+   ]
+  },
+  {
+   "id": "cite",
+   "title": "How to cite",
+   "blocks": [
+    {
+     "p": "Please cite the article that this atlas accompanies:"
+    },
+    {
+     "p": "dos Santos Silva J, Cerqueira BV, Schreiner CA, Mendonça SM, Zubair AS, Flavia, Lopes FCR, Acioly MA. Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know. Article in preparation."
+    },
+    {
+     "p": "and the atlas itself:"
+    },
+    {
+     "p": "MR Neurography Atlas of the Wrist, version 1.0. https://github.com/jonadabsilva/mrn-wrist-atlas"
+    },
+    {
+     "h": "References cited in the atlas"
+    },
+    {
+     "list": [
+      "Andreisek, G., Kilgus, M., Burg, D., Saupe, N., Crook, D. W., Meyer, V., Marincek, B., & Weishaupt, D. (2005). MRI of the Intrinsic Muscles of the Hand: Spectrum of Imaging Findings and Clinical Correlation. American Journal of Roentgenology, 185(4), 930–939. https://doi.org/10.2214/AJR.04.1644",
+      "Chhabra, A., Madhuranthakam, A. J., & Andreisek, G. (2018). Magnetic resonance neurography: Current perspectives and literature review. European Radiology, 28(2), 698–707. https://doi.org/10.1007/s00330-017-4976-8",
+      "Chhabra, A., Subhawong, T. K., Bizzell, C., Flammang, A., & Soldatos, T. (2011). 3T MR neurography using three-dimensional diffusion-weighted PSIF: Technical issues and advantages. Skeletal Radiology, 40(10), 1355–1360. https://doi.org/10.1007/s00256-011-1162-y",
+      "Delfaut, E. M., Beltran, J., Johnson, G., Rousseau, J., Marchandise, X., & Cotten, A. (1999). Fat suppression in MR imaging: Techniques and pitfalls. RadioGraphics, 19(2), 373–382. https://doi.org/10.1148/radiographics.19.2.g99mr03373",
+      "Dong, Q., Jacobson, J. A., Jamadar, D. A., Gandikota, G., Brandon, C., Morag, Y., Fessell, D. P., & Kim, S.-M. (2012). Entrapment neuropathies in the upper and lower limbs: Anatomy and MRI features. Radiology Research and Practice, 2012, 230679. https://doi.org/10.1155/2012/230679",
+      "Dos Santos Silva, J., de Barros, L. F. P., de Freitas Souza, R., Mendonça, S. M., Costa, F. M., Landeiro, J. A., Lopes, F. C. R., & Acioly, M. A. (2021). “Million dollar nerve” magnetic resonance neurography: First normal and pathological findings. European Radiology. https://doi.org/10.1007/s00330-021-08213-0",
+      "Henry, B. M., Zwinczewska, H., Roy, J., Vikse, J., Ramakrishnan, P. K., Walocha, J. A., & Tomaszewski, K. A. (2015). The Prevalence of Anatomical Variations of the Median Nerve in the Carpal Tunnel: A Systematic Review and Meta-Analysis. PLOS ONE, 10(8), e0136477. https://doi.org/10.1371/journal.pone.0136477",
+      "Jarvik, J. G., Yuen, E., & Kliot, M. (2004). Diagnosis of carpal tunnel syndrome: Electrodiagnostic and MR imaging evaluation. Neuroimaging Clinics of North America, 14(1), 93–102. https://doi.org/10.1016/j.nic.2004.02.002",
+      "Krishnan, P., Mishra, R., Jena, M., & Das, A. (2013). Transligamentous thenar branch of the median nerve: The million dollar nerve. Neurology India, 61(3), 311–312. https://doi.org/10.4103/0028-3886.115078",
+      "Lanz, U. (1977). Anatomical variations of the median nerve in the carpal tunnel. The Journal of Hand Surgery, 2(1), 44–53. https://doi.org/10.1016/S0363-5023(77)80009-9",
+      "Ng, A. W. H., Griffith, J. F., & Ng, I. S. H. (2021). MRI of carpal tunnel syndrome: Before and after carpal tunnel release. Clinical Radiology, 76(12), 940.e29-940.e35. https://doi.org/10.1016/j.crad.2021.07.015",
+      "Ng, A. W. H., Griffith, J. F., Tong, C. S. L., Law, E. K. C., Tse, W. L., Wong, C. W. Y., & Ho, P. C. (2020). MRI criteria for diagnosis and predicting severity of carpal tunnel syndrome. Skeletal Radiology, 49(3), 397–405. https://doi.org/10.1007/s00256-019-03291-0",
+      "Rojoa, D., Raheman, F., Rassam, J., & Wade, R. G. (2021). Meta-analysis of the normal diffusion tensor imaging values of the median nerve and how they change in carpal tunnel syndrome. Scientific Reports, 11(1), 20935. https://doi.org/10.1038/s41598-021-00353-z",
+      "Thawait, G. K., Subhawong, T. K., Thawait, S. K., Andreisek, G., Belzberg, A. J., Eng, J., Carrino, J. A., & Chhabra, A. (2012). Magnetic resonance neurography of median neuropathies proximal to the carpal tunnel. Skeletal Radiology, 41(6), 623–632. https://doi.org/10.1007/s00256-012-1380-y",
+      "Thawait, S. K., Chaudhry, V., Thawait, G. K., Wang, K. C., Belzberg, A., Carrino, J. A., & Chhabra, A. (2011). High-Resolution MR Neurography of Diffuse Peripheral Nerve Lesions. American Journal of Neuroradiology, 32(8), 1365–1372. https://doi.org/10.3174/ajnr.A2257",
+      "Vo, N. Q., Nguyen, D. D., Hoang, N. T., Ngo, D. H. A., Nguyen, T. H. D., Trong, B. L., Le, N. T. N., & Thanh, T. N. (2023). Magnetic resonance imaging as a first-choice imaging modality in carpal tunnel syndrome: New evidence. Acta Radiologica, 64(2), 675–683. https://doi.org/10.1177/02841851221094227"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence",
+   "title": "Licence",
+   "blocks": [
+    {
+     "p": "The code of the viewer is released under the MIT licence."
+    },
+    {
+     "p": "The images and reconstructions are proposed for release under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International licence (CC BY-NC-ND 4.0). This is a proposal that the authors have still to confirm."
+    },
+    {
+     "p": "The 3D view uses three.js (MIT licence, © three.js authors); its licence file is in the vendor folder."
+    }
+   ]
+  }
+ ],
+ "help": {
+  "title": "Help",
+  "intro": "The images open as on a workstation: four sequences side by side, linked by Sync. The active viewport has a blue frame; the series bar loads another series, the anatomy map or the 3D reconstruction into it.",
+  "sections": [
+   {
+    "title": "Mouse",
+    "rows": [
+     [
+      "Wheel",
+      "Previous or next slice"
+     ],
+     [
+      "Drag",
+      "The tool chosen in the toolbar: scroll, W/L (window and level), pan, zoom or measure"
+     ],
+     [
+      "Right drag, or Ctrl + drag",
+      "Window and level, whatever the tool: left and right change the contrast (window width), up and down the brightness (level)"
+     ],
+     [
+      "Middle button drag",
+      "Pan"
+     ],
+     [
+      "Ctrl + wheel",
+      "Zoom at the pointer"
+     ],
+     [
+      "Point",
+      "Name the structure under the pointer"
+     ],
+     [
+      "Click",
+      "Select a structure: it is highlighted in every viewport and in 3D"
+     ],
+     [
+      "Double click",
+      "Enlarge the viewport, and return"
+     ],
+     [
+      "Series bar",
+      "Click a series to load it into the active viewport, or drag it onto any viewport"
+     ],
+     [
+      "Measure",
+      "Click the two ends of a distance, or drag from one to the other; the length is given in mm. Reset removes the measurements"
+     ],
+     [
+      "3D: drag, wheel, right drag",
+      "Turn, zoom, move"
+     ],
+     [
+      "3D: click",
+      "Select the structure and bring the slices to that level"
+     ]
+    ]
+   },
+   {
+    "title": "Touch",
+    "rows": [
+     [
+      "Drag with one finger",
+      "Scroll through the slices, or the tool chosen in the toolbar: W/L, Pan or Zoom"
+     ],
+     [
+      "Two fingers",
+      "Zoom and pan"
+     ],
+     [
+      "Tap",
+      "Select a structure: its name is written on the image. The button below the images (Panel, or the name of the structure) opens its description"
+     ],
+     [
+      "Double tap",
+      "Enlarge the viewport, and return"
+     ],
+     [
+      "Series bar",
+      "Tap a series to load it into the active viewport"
+     ],
+     [
+      "W/L",
+      "Drag left and right for contrast, up and down for brightness, or use the Brightness and Contrast sliders, the presets and Invert below the images"
+     ],
+     [
+      "Labels",
+      "Show or hide the labels on the images; outlines or filled under More"
+     ],
+     [
+      "More",
+      "Examination, ways of working, measuring, labels, the panel, reference pages and this help"
+     ]
+    ]
+   },
+   {
+    "title": "On the images",
+    "rows": [
+     [
+      "Top left",
+      "The series shown; tap or click it to choose another"
+     ],
+     [
+      "Top right",
+      "The examination; on a small screen “Pt 1 · R · ex 2” is patient 1, right wrist, examination 2"
+     ],
+     [
+      "Bottom left",
+      "Image number (“Im 14/40”) and distance from the level of the pisiform, positive toward the fingers, with the landmark when the slice is one (pisiform, hamate, DRUJ)"
+     ],
+     [
+      "Bottom right",
+      "Window width (W) and level (L) of the sequence, “inv” when the grey scale is inverted, and the zoom"
+     ],
+     [
+      "Edges",
+      "Orientation: palmar, dorsal, radial, ulnar; on a small screen P, D, R, U"
+     ],
+     [
+      "Blue frame",
+      "The active viewport: the series bar, the Brightness and Contrast sliders, Invert and the keys act on it"
+     ],
+     [
+      "Sync",
+      "On: slice, zoom, pan and pointer are linked in every viewport. Off: each viewport scrolls, zooms and pans on its own. Window and level always belong to the sequence, in every viewport that shows it"
+     ],
+     [
+      "Window presets",
+      "Default: as acquired. Narrow: more contrast. Wide: less contrast. Invert: white becomes black"
+     ],
+     [
+      "Under the slider",
+      "Landmarks, a click goes there: DRUJ (D, distal radioulnar joint), Pisiform (Pis, P), Hamate (Ham, H, hook of the hamate) and Edge (E, distal edge of the flexor retinaculum)"
+     ],
+     [
+      "Cine",
+      "Plays through the slices, forward and back, until pressed again"
+     ]
+    ]
+   },
+   {
+    "title": "Keyboard",
+    "rows": [
+     [
+      "↑ →  /  ↓ ←",
+      "Next slice (toward the fingers) / previous slice"
+     ],
+     [
+      "Page Up, Page Down",
+      "Five slices"
+     ],
+     [
+      "Home, End",
+      "First and last slice"
+     ],
+     [
+      "1 to 8",
+      "Sequence of the active viewport"
+     ],
+     [
+      "M",
+      "Anatomy map in the active viewport"
+     ],
+     [
+      "D",
+      "3D reconstruction in the active viewport"
+     ],
+     [
+      "L",
+      "Labels: on demand, outlines, filled"
+     ],
+     [
+      "[  ]",
+      "Opacity of the filled labels"
+     ],
+     [
+      "N",
+      "Name under the pointer on or off"
+     ],
+     [
+      "O",
+      "Outline of the median nerve on or off"
+     ],
+     [
+      "S, W, P, Z, E",
+      "Tool: scroll, window and level, pan, zoom, measure"
+     ],
+     [
+      "Y",
+      "Sync on or off"
+     ],
+     [
+      "I",
+      "Invert the grey scale of the active viewport's sequence"
+     ],
+     [
+      "V",
+      "Cine on or off"
+     ],
+     [
+      "+  −",
+      "Zoom in, zoom out"
+     ],
+     [
+      "R",
+      "Reset window, zoom, pan and measurements"
+     ],
+     [
+      "Enter",
+      "Enlarge the active viewport, and return"
+     ],
+     [
+      "Esc",
+      "Cancel a measurement, return from an enlarged viewport, or clear the selection"
+     ],
+     [
+      "T",
+      "Test yourself"
+     ],
+     [
+      "G",
+      "Guided tours"
+     ],
+     [
+      "C",
+      "Cases"
+     ],
+     [
+      "?",
+      "This help"
+     ],
+     [
+      "In a test: 1 to 4, Space",
+      "Choose an answer, next question"
+     ],
+     [
+      "In a tour: Space, Backspace",
+      "Next step, previous step"
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noimageindex">
+<meta name="description" content="A teaching atlas of MR neurography of the wrist: the median nerve in carpal tunnel syndrome, with labelled sequences, an anatomy map and a 3D reconstruction.">
+<title>MR Neurography Atlas of the Wrist</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><h1 id="title">MR Neurography Atlas of the Wrist</h1><div class="sub"><span id="subtitle"></span> <span id="notice"></span></div></div>
+  <button class="btn case" id="casebtn" title="Choose an examination (C)"><span id="caselabel">Loading…</span></button>
+  <div class="grow"></div>
+  <div class="seg" role="group" aria-label="Way of working" id="modes">
+    <button class="btn" data-mode="explore" aria-pressed="true" title="Scroll, point and click freely">Explore</button>
+    <button class="btn" data-mode="demand" aria-pressed="false" title="Every label stays hidden until you point or click">Labels on demand</button>
+    <button class="btn" data-mode="test" aria-pressed="false" title="Name or find structures (T)">Test yourself</button>
+    <button class="btn" data-mode="tour" aria-pressed="false" title="Guided tours (G)">Tours</button>
+  </div>
+  <button class="btn" id="b-ref" title="Protocol, sequences, signal, Big 5, report, methods and limits">Reference</button>
+  <button class="btn" id="b-help" title="Mouse, touch and keyboard (?)">Help</button>
+  <button class="btn" id="b-side" title="Show or hide the panel" aria-pressed="true">Panel</button>
+</header>
+<div id="bars">
+<div id="toolbar">
+  <span class="tl desk-only">Layout</span>
+  <div class="seg desk-only" role="group" aria-label="Layout" id="layouts">
+    <button class="btn" data-layout="1x1" aria-pressed="false">1×1</button><button class="btn" data-layout="1x2" aria-pressed="false">1×2</button><button class="btn" data-layout="1x3" aria-pressed="false">1×3</button><button class="btn" data-layout="2x2" aria-pressed="false">2×2</button><button class="btn" data-layout="2x3" aria-pressed="false">2×3</button>
+  </div>
+  <button class="btn" id="b-sync" aria-pressed="true" title="Sync: slice, zoom, pan and pointer linked in every viewport (Y)">Sync</button>
+  <span class="tl desk-only">Drag</span>
+  <div class="seg" role="group" aria-label="What dragging does" id="tools">
+    <button class="btn" data-tool="scroll" aria-pressed="false" title="Drag up and down: scroll the slices (S)">Scroll</button><button class="btn" data-tool="window" aria-pressed="false" title="Drag: window and level, left and right for contrast, up and down for brightness (W). Right-drag or Ctrl-drag also windows.">W/L</button><button class="btn" data-tool="pan" aria-pressed="false" title="Drag: move the image (P)">Pan</button><button class="btn" data-tool="zoom" aria-pressed="false" title="Drag up and down: zoom (Z)">Zoom</button><button class="btn" data-tool="measure" id="t-measure" aria-pressed="false" title="Measure a distance: click two points, or drag (E)">Measure</button>
+  </div>
+  <button class="btn" id="b-reset" title="Reset window, zoom, pan and measurements (R)">Reset</button>
+  <select class="btn compact-only" id="layoutsel" aria-label="Layout" title="Layout"><option value="1x1">1×1</option><option value="1x2">1×2</option><option value="1x3">1×3</option><option value="2x2">2×2</option><option value="2x3">2×3</option></select>
+  <span class="tl desk-only">Labels</span>
+  <div class="seg" role="group" aria-label="Labels on the images" id="labelmodes">
+    <button class="btn" data-labels="off" aria-pressed="false" title="No labels on the images: point or click to ask (L)">On demand</button><button class="btn" data-labels="line" aria-pressed="false" title="Outline of every structure (L)">Outlines</button><button class="btn" data-labels="fill" aria-pressed="false" title="Every structure filled in its colour (L)">Filled</button>
+  </div>
+  <button class="btn compact-only" id="b-labels" aria-pressed="false" title="Labels on the images: show or hide (L)">Labels</button>
+  <label class="tog" id="opacitytog" title="Opacity of the filled labels ([ and ])">Opacity <input type="range" id="opacity" min="0.1" max="1" step="0.05" value="0.45" aria-label="Opacity of the filled labels"></label>
+  <label class="tog" id="namestog" title="Name the structure under the pointer (N)"><input type="checkbox" id="names" checked> Names on pointing</label>
+  <label class="tog" id="nervetog" title="Outline of the median nerve at each level (O)"><input type="checkbox" id="nerveoutline"> Nerve outline</label>
+  <button class="btn compact-only" id="b-more" aria-expanded="false" aria-controls="more" title="More controls">More</button>
+</div>
+<div id="more" hidden role="menu" aria-label="More controls">
+  <div class="mh">Examination</div><div class="mrow" data-slot="case"></div>
+  <div class="mh">Way of working</div><div class="mrow" data-slot="modes"></div>
+  <div class="mh">Tools</div><div class="mrow" data-slot="tools"></div>
+  <div class="mh">Labels</div><div class="mrow" data-slot="labels"></div>
+  <div class="mh">Panel and pages</div><div class="mrow" data-slot="pages"></div>
+</div>
+<div id="seriesbar">
+  <span class="tl desk-only">Series</span>
+  <div id="series" role="group" aria-label="Series: a tap loads it into the active viewport; on a computer it can also be dragged onto a viewport"></div>
+  <div id="wlbar" role="group" aria-label="Window and level of the active viewport">
+    <span class="tl desk-only" id="wlname">W/L</span>
+    <label class="tog" title="Brightness of the sequence of the active viewport (level)">Brightness <input type="range" id="bright" min="-100" max="100" step="1" value="0" aria-label="Brightness"></label>
+    <label class="tog" title="Contrast of the sequence of the active viewport (window width)">Contrast <input type="range" id="contrast" min="-60" max="150" step="1" value="0" aria-label="Contrast"></label>
+    <div class="seg" role="group" aria-label="Window presets"><button class="btn" data-wl="default" title="Window and level as acquired">Default</button><button class="btn" data-wl="narrow" title="Narrow window: more contrast">Narrow</button><button class="btn" data-wl="wide" title="Wide window: less contrast">Wide</button></div>
+    <button class="btn" id="b-invert" aria-pressed="false" title="Invert the grey scale (I)">Invert</button>
+  </div>
+</div>
+</div>
+<div id="fail" hidden role="alert"></div>
+<main id="main">
+  <section id="stage" aria-label="Images">
+    <div id="grid"></div>
+    <div id="slicebar">
+      <button class="btn" id="prev" aria-label="Previous slice" title="Previous slice">◀</button>
+      <div id="sliderwrap"><input type="range" id="slider" min="0" max="39" step="1" value="0" aria-label="Slice"><div id="marks"></div></div>
+      <button class="btn" id="next" aria-label="Next slice" title="Next slice">▶</button>
+      <button class="btn" id="b-cine" aria-pressed="false" title="Cine: play through the slices, and stop (V)">Cine</button>
+      <span id="slicelabel"></span>
+      <button class="btn compact-only" id="b-drawer" aria-expanded="false" title="Panel: structure, structures, nerve, cases">Panel</button>
+    </div>
+  </section>
+  <aside id="side" aria-label="Panel">
+    <div id="teach" hidden></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="structure" aria-selected="true">Structure</button>
+      <button class="tab" role="tab" data-tab="list" aria-selected="false">Structures</button>
+      <button class="tab" role="tab" data-tab="nerve" aria-selected="false">Nerve</button>
+      <button class="tab" role="tab" data-tab="cases" aria-selected="false">Cases</button>
+      <button class="tab compact-only" id="b-sideclose" aria-label="Close the panel" title="Close the panel">Close</button>
+    </div>
+    <div class="pane" id="p-structure"></div>
+    <div class="pane" id="p-list" hidden></div>
+    <div class="pane" id="p-nerve" hidden></div>
+    <div class="pane" id="p-cases" hidden></div>
+  </aside>
+</main>
+<div id="tip" role="tooltip"></div>
+<div id="modal" hidden><div id="modalbox" role="dialog" aria-modal="true" aria-labelledby="modaltitle"><div id="modalhead"><h2 id="modaltitle"></h2><button class="btn" id="modalclose">Close</button></div><div id="modalbody"></div></div></div>
+<noscript>This atlas needs JavaScript.</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="key.js"></script>
+<script src="js/core.js"></script>
+<script src="js/view2d.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/teach.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
