@@ -422,8 +422,9 @@ def main():
         if pid in seen:
             die('two examinations would get the public name ' + pid)
         seen.add(pid)
-        label = 'Patient %d, %s wrist, examination %d' % (pn, 'right' if side == 'R' else 'left', ex) + (' (%d months later)' % mo if mo else '')
-        pubs[w] = {'id': pid, 'label': label, 'patient': pn, 'side': side, 'examination': ex, 'months': mo, 'group': M.get('group') or 'CTS',
+        postop = any(part[v] == part[w] and metas[v]['side'] == M['side'] and int(metas[v]['examination']) < ex for v in metas)   # a later examination of the same wrist was after carpal tunnel release
+        label = 'Patient %d, %s wrist, examination %d' % (pn, 'right' if side == 'R' else 'left', ex) + (' (%d months later)' % mo if mo else '') + (', after carpal tunnel release' if postop else '')
+        pubs[w] = {'id': pid, 'label': label, 'patient': pn, 'side': side, 'examination': ex, 'months': mo, 'group': M.get('group') or 'CTS', 'postop': postop,
                    'article': ({'patient': article[w].get('patient'), 'figures': article[w].get('figures')} if w in article else None)}
     codes = sorted(pubs, key=lambda w: (pubs[w]['patient'], pubs[w]['side'] != 'R', pubs[w]['examination']))
     key = None; kept = None if a.new_key else read_key()

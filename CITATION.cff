@@ -25,7 +25,7 @@ authors: &authors
     given-names: "Marcus André"
 preferred-citation:
   type: article
-  title: "Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know"
+  title: "Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas"
   authors: *authors
   status: in-preparation
   # year: TO BE ADDED

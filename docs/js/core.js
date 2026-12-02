@@ -78,6 +78,29 @@ A.fetchData = async function (rel, kind) {
   if (kind === 'json') return JSON.parse(new TextDecoder().decode(pt));
   return new Blob([pt], {type: kind === 'png' ? 'image/png' : 'image/jpeg'});
 };
+/* label sheet decoded byte for byte (8-bit grayscale PNG). Drawing it on a canvas lets the browser apply colour
+   management: Safari treats an untagged gray PNG as gamma 2.2 and converts it, which changes the structure ids of
+   many pixels (stray dots outside a structure, holes inside it). Reading the PNG here keeps every id exact. */
+async function grayPNG(blob) {
+  const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const w = v.getUint32(16), h = v.getUint32(20);
+  if (b[24] !== 8 || b[25] !== 0 || b[28] !== 0) throw new Error('Label image: unexpected PNG format');
+  const parts = []; let p = 8;
+  while (p < b.length) { const n = v.getUint32(p), type = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]); if (type === 'IDAT') parts.push(b.subarray(p + 8, p + 8 + n)); if (type === 'IEND') break; p += 12 + n; }
+  const raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const out = new Uint8Array(w * h);
+  for (let y = 0, s = 0; y < h; y++) {
+    const f = raw[s++], o = y * w;
+    for (let x = 0; x < w; x++, s++) {
+      const a = x ? out[o + x - 1] : 0, up = y ? out[o - w + x] : 0, c = x && y ? out[o - w + x - 1] : 0, r = raw[s];
+      let val;
+      if (f === 0) val = r; else if (f === 1) val = r + a; else if (f === 2) val = r + up; else if (f === 3) val = r + ((a + up) >> 1);
+      else { const pp = a + up - c, pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - c); val = r + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c); }
+      out[o + x] = val & 255;
+    }
+  }
+  return {width: w, height: h, data: out};
+}
 async function bitmap(blob) {
   try { return await createImageBitmap(blob, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}); }
   catch (e) { return createImageBitmap(blob); }
@@ -242,15 +265,12 @@ Case.prototype.labels = function () {
   if (this.lab) return this.lab;
   if (!this.labState) {
     this.labState = 1;
-    A.fetchData(this.id + '/labels', 'png').then(bitmap).then((bmp) => {
-      const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
-      const g = cv.getContext('2d', {willReadFrequently: true}); g.drawImage(bmp, 0, 0);
-      const d = g.getImageData(0, 0, cv.width, cv.height).data, out = new Uint8Array(cv.width * cv.height);
-      for (let i = 0, j = 0; i < out.length; i++, j += 4) out[i] = d[j];
+    A.fetchData(this.id + '/labels', 'png').then(grayPNG).then((img) => {
+      const out = img.data, cv = {width: img.width, height: img.height};
       const t = this.t, areas = {}, W = cv.width; let bad = 0;
       for (let y = 0, i = 0; y < cv.height; y++) { const row = Math.floor(y / t.h) * t.cols; for (let x = 0; x < W; x++, i++) { const id = out[i]; if (!id) continue; if (!this.names[id]) { bad++; out[i] = 0; continue; } (areas[id] || (areas[id] = new Float32Array(this.nz)))[row + Math.floor(x / t.w)]++; } }
       if (bad) console.warn('Label image: ' + bad + ' pixels without a known structure were ignored.');
-      this.lab = {w: W, h: cv.height, d: out}; this.areas = areas; this.labState = 2; cv.width = cv.height = 0;
+      this.lab = {w: W, h: cv.height, d: out}; this.areas = areas; this.labState = 2;
       A.emit('labels', this); A.redraw();
     }).catch((e) => { this.labState = 3; A.fail(e); });
   }

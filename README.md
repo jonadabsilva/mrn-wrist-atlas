@@ -1,7 +1,7 @@
 # MR Neurography Atlas of the Wrist
 
 A teaching atlas of MR neurography of the wrist that accompanies the review article
-"Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know".
+"Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas".
 It lets a reader who has never seen these sequences scroll through them as on a PACS workstation, with every
 structure labelled, an anatomy map of each slice and a 3D reconstruction of the same wrist.
 
@@ -34,14 +34,14 @@ radiologist.
   3D and opens its description (what it is, how it looks on each sequence).
 - **Look first, then confirm.** "Labels on demand" hides everything until the reader points or clicks.
   "Test yourself" outlines a structure and offers four names, or names a structure to be clicked; the score is kept
-  in memory only. Four guided tours: the sequences, the carpal tunnel level by level, the Big 5, and the pitfalls.
+  in memory only. Four guided tours: the sequences, the carpal tunnel level by level, the Five Keys, and the pitfalls.
 - **3D reconstruction.** Structures by group, the tractography of the nerves, the plane of the current slice, and a
   click that selects a structure and brings the slices to its level.
 - **The nerve along its course.** Cross-sectional area, flattening ratio, FA and MD against the distance from the
   pisiform; a click goes to that level.
 - **Two examinations of one wrist side by side**, at the same distance from the pisiform.
 - **Reference pages** taken from the article: protocol (Table 1), what each sequence is for (Table 2), signal of
-  each tissue, the Big 5 checklist, the structured report (Table 3), abbreviations, how the atlas was made and its
+  each tissue, the Five Keys checklist, the structured report (Table 3), abbreviations, how the atlas was made and its
   limits, how to cite, licence.
 
 ## How to open it

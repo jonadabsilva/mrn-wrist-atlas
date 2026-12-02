@@ -170,10 +170,10 @@ function casesPanel() {
   else if (sib.length) h += '<div class="row"><span class="small muted">Same wrist, side by side:</span>' + sib.map((s) => '<button class="btn" data-cmp="' + s.id + '">Compare with examination ' + s.examination + '</button>').join('') + '</div>';
   for (const p of pats) {
     h += '<div class="case-p">Patient ' + p + '</div>';
-    for (const c of S.index.filter((x) => x.patient === p)) h += '<div class="case-r' + (C && c.id === C.id ? ' cur' : '') + '" data-id="' + c.id + '" tabindex="0" role="button"><span class="nm">' + (c.side === 'R' ? 'Right' : 'Left') + ' wrist, examination ' + c.examination + (c.months ? ' <span class="muted">(' + c.months + ' months later)</span>' : '') +
+    for (const c of S.index.filter((x) => x.patient === p)) h += '<div class="case-r' + (C && c.id === C.id ? ' cur' : '') + '" data-id="' + c.id + '" tabindex="0" role="button"><span class="nm">' + (c.side === 'R' ? 'Right' : 'Left') + ' wrist, examination ' + c.examination + (c.months ? ' <span class="muted">(' + c.months + ' months later)</span>' : '')  + (c.postop ? ' <span class="muted">· after carpal tunnel release</span>' : '') +
       (c.article ? '<span class="art">' + esc(S.content.article.note.replace('{figures}', c.article.figures)) + '</span>' : '') + '</span>' + (c.sequences.indexOf('FA') < 0 ? '<span class="small muted">no DTI maps</span>' : '') + '</div>';
   }
-  h += '<p class="small muted">Examinations are numbered for each patient; the months are counted from her or his first examination. The atlas gives no clinical information about the patients.</p>';
+  h += '<p class="small muted">Examinations are numbered for each patient; the months are counted from her or his first examination. A later examination of the same wrist was made after carpal tunnel release; the atlas gives no other clinical information about the patients.</p>';
   box.innerHTML = h;
   box.querySelectorAll('.case-r').forEach((r) => { const go = () => A.openCase(r.dataset.id); r.addEventListener('click', go); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); }); });
   box.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => A.compare(b.dataset.cmp)));

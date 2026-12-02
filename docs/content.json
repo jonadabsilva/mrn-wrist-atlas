@@ -4,15 +4,15 @@
  "subtitle": "The median nerve in carpal tunnel syndrome",
  "notice": "Teaching tool. Not for diagnosis.",
  "article": {
-  "title": "Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know",
+  "title": "Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas",
   "note": "Shown in the article: {figures}"
  },
  "welcome": {
   "title": "MR Neurography Atlas of the Wrist",
   "text": [
-   "A teaching atlas that accompanies the review article “Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know”.",
+   "A teaching atlas that accompanies the review article “Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas”.",
    "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist.",
-   "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Big 5 and the pitfalls.",
+   "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
    "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
   ]
  },
@@ -1517,7 +1517,7 @@
   },
   {
    "id": "big5",
-   "title": "The Big 5",
+   "title": "The Five Keys",
    "case": "article1",
    "intro": "The five features of the article, read on Patient 1: caliber, signal, fascicles, thenar motor branch, surrounding structures.",
    "steps": [
@@ -1802,7 +1802,7 @@
   },
   {
    "id": "big5",
-   "title": "The Big 5 checklist",
+   "title": "The Five Keys checklist",
    "blocks": [
     {
      "p": "Five features for reading MR neurography in suspected carpal tunnel syndrome."
@@ -1976,13 +1976,13 @@
      "h": "Images"
     },
     {
-     "p": "Each sequence was aligned with the axial T1-TSE images and resampled on one grid of 40 axial slices 3.5 mm apart. Distances are given from the level of the pisiform, positive toward the fingers. Left wrists are shown mirrored on the slices, so that the radial (thumb) side is on the left and the palm at the top in every case; the 3D reconstruction is not mirrored. Unlike the figures of the article, the images of the atlas are shown without the correction of residual fat signal, so that the pitfalls remain visible."
+     "p": "Each sequence was aligned with the axial T1-TSE images (rigid registration, then a deformable match of the tissues) and resampled on one grid of 40 axial slices 3.5 mm apart. T1-TSE and T2-FS-TSE are 2.5-mm slices; the 3D sequences (PD-FS, STIR, DW-PSIF) are shown as the mean over the same 2.5 mm, so that every sequence shows the same section and a structure that runs obliquely looks the same on all of them. Distances are given from the level of the pisiform, positive toward the fingers. Left wrists are shown mirrored on the slices, so that the radial (thumb) side is on the left and the palm at the top in every case; the 3D reconstruction is not mirrored. Unlike the figures of the article, the images of the atlas are shown without the correction of residual fat signal, so that the pitfalls remain visible."
     },
     {
      "h": "Labels"
     },
     {
-     "p": "The labels come from a semi-automated reconstruction that combined the sequences. The anatomy of one wrist (Patient 1, examination 1) was segmented and corrected, carried to the other examinations by registration, and then corrected against the images of each examination, structure by structure. The labels have not been verified structure by structure by a radiologist. Expect errors, above all in small structures and at both ends of the field of view."
+     "p": "The labels come from a semi-automated reconstruction that combined the sequences. The anatomy of one wrist (Patient 1, examination 1) was segmented and corrected, carried to the other examinations by registration, and then corrected against the images of each examination, structure by structure. Last, the border of every structure except the median nerve was refitted to the edges of the images on each slice, by up to 1 mm. The labels have not been verified structure by structure by a radiologist. Expect errors, above all in small structures and at both ends of the field of view."
     },
     {
      "h": "Seen on the images, or drawn from anatomy"
@@ -1994,7 +1994,7 @@
      "h": "Median nerve"
     },
     {
-     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 3 the outlines are those of the article; in the other examinations they are semi-automated. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the outline was left out: the nerve is then not labelled on the slice, it has no value on the chart, and it is gray in 3D. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
+     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 5 the outlines are those of the article; in the other examinations they are semi-automated. The cross-sectional area depends on where the border of the nerve is drawn: an automatic fit to the signal of the nerve-selective sequences gave an area more than 30% different from these outlines at most levels, mostly larger. Read the values as an illustration of the method, not as reference values. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the outline was left out: the nerve is then not labelled on the slice, it has no value on the chart, and it is gray in 3D. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
     },
     {
      "h": "Landmarks"
@@ -2024,7 +2024,7 @@
      "p": "Please cite the article that this atlas accompanies:"
     },
     {
-     "p": "dos Santos Silva J, Cerqueira BV, Schreiner CA, Mendonça SM, Zubair AS, Flavia, Lopes FCR, Acioly MA. Magnetic Resonance Neurography of the Median Nerve in Carpal Tunnel Syndrome: What Neuroradiologists Should Know. Article in preparation."
+     "p": "dos Santos Silva J, Cerqueira BV, Schreiner CA, Mendonça SM, Zubair AS, Flavia, Lopes FCR, Acioly MA. Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas. Article in preparation."
     },
     {
      "p": "and the atlas itself:"
