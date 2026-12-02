@@ -353,9 +353,9 @@ P.wheel = function (e) {
 };
 
 /* ------------------------------------------------------------------ the grid of viewports */
-A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3]};
+A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3], '2x4': [2, 4]};
 A.visibleVps = function () { if (S.enlarged >= 0) return [S.enlarged]; const [r, c] = A.layouts[S.layout]; return Array.from({length: r * c}, (v, i) => i); };
-A.buildGrid = function () { const grid = $('grid'); for (let i = 0; i < 6; i++) { const v = new Viewport(i); VP.push(v); grid.append(v.root); } };
+A.buildGrid = function () { const grid = $('grid'); for (let i = 0; i < 8; i++) { const v = new Viewport(i); VP.push(v); grid.append(v.root); } };
 A.layoutGrid = function () {
   const grid = $('grid'), vis = A.visibleVps();
   let [r, c] = S.enlarged >= 0 ? [1, 1] : A.layouts[S.layout];

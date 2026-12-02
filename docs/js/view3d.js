@@ -3,7 +3,7 @@
 "use strict";
 (function () {
 const A = window.Atlas, S = A.S, $ = A.$;
-const T = A.T3 = {r: null, canvas: null, host: null, built: null, objs: [], plane: null, failed: false};
+const T = A.T3 = {r: null, canvas: null, host: null, built: null, objs: [], lineNames: new Set(), plane: null, failed: false};
 const MEDIAN = 'median nerve (outlines)';
 const SOFT = ['skin', 'fat', 'retinaculum or fascia', 'joint and sheath'];
 /* FA 0.2 to 0.6 as blue, cyan, green, yellow, red; gray without a value */
@@ -21,7 +21,7 @@ T.init = function () {
   T.ctl = new THREE.OrbitControls(T.cam, c); T.ctl.addEventListener('change', T.render); T.ctl.addEventListener('start', () => { T.moved = true; });
   T.ray = new THREE.Raycaster(); T.ray.params.Line.threshold = 0.7;
   let down = null;
-  c.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; A.setActive(T.host ? T.host.i : 0); });
+  c.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; A.setActive(T.host ? T.host.i : 0); if (S.panel !== 'list' && !A.secret()) A.showPanel('list'); });     /* the side panel shows what can be shown or hidden in 3D */
   c.addEventListener('pointermove', (e) => {
     if (e.buttons || e.pointerType === 'touch') { A.tip(''); return; }
     const h = T.hit(e);
@@ -124,6 +124,7 @@ T.build = function (C) {
   if (m.tmb) lines(m.tmb, 'fib', (nm) => cap(nm));
   if (m.ufibres) lines(m.ufibres, 'line', (nm) => cap(nm) + ': streamlines');
   if (m.ofibres) lines(m.ofibres, 'line', (nm) => cap(nm) + ': streamlines');
+  T.lineNames = new Set(T.objs.filter((o) => o.userData.kind === 'fib' || o.userData.kind === 'line').map((o) => o.userData.sname));
   /* centre and size of the reconstruction, for the camera */
   const bb = new THREE.Box3().setFromObject(G), ext = (ax3) => { let lo = 1e9, hi = -1e9; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const q = x * ax3[0] + y * ax3[1] + z * ax3[2]; if (q < lo) lo = q; if (q > hi) hi = q; } return hi - lo; };
   T.centre = bb.getCenter(new THREE.Vector3()); T.extent = [ext(m.distal), Math.max(ext(m.radial), ext(m.palmar))];
@@ -146,6 +147,7 @@ T.visibility = function () {
   for (const o of T.objs) {
     const u = o.userData; let v = !S.hiddenGroups.has(u.group) && !S.hidden3d.has(u.sname);
     if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube';
+    if (S.tractOnly && u.group === 'nerve' && (u.kind === 'surface' || u.kind === 'tube') && T.lineNames.has(u.sname)) v = false;     /* preset: a nerve with streamlines is drawn as tractography only */
     if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both'; o.material.opacity = both ? 0.3 : 0.92; o.material.depthWrite = !both; }
     if (u.sname === S.sel && u.kind === 'surface') v = true;
     o.visible = v;

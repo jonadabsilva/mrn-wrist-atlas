@@ -233,3 +233,8 @@ body.compact #modal{padding:8px}
   body.compact #side{width:min(330px, 42vw); height:auto; border-top:0; border-left:1px solid var(--line)}
   body.compact #more{top:42px}
 }
+/* 3D presets and families of groups in the structure list (round 8) */
+.presets, .fams{display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 8px}
+.presets .grp-h{flex-basis:100%}
+.presets .btn.mini, .fams .btn.mini{font-size:11.5px; padding:3px 7px}
+.fams .btn.mini[aria-pressed="false"]{opacity:.55}
