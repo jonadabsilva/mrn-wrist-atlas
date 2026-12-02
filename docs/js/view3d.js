@@ -100,7 +100,7 @@ T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => {
    bluish-white articular cartilage where they face another bone. The fibres are drawn from the shape of each structure (its local long axis):
    illustrative, not measured. Plain: one flat colour per structure (as before), muscles translucent. */
 const LOOK = {
-  muscle: {col: [0.66, 0.2, 0.17], mix: 0.12, wave: 2.0, bump: 0.32, shine: 18, spec: 0.16, opaque: true},
+  muscle: {col: [0.8, 0.38, 0.38], mix: 0.08, wave: 0.9, bump: 0.35, shine: 22, spec: 0.12, opaque: true, sheen: 0.2},
   'flexor tendon': {col: [0.94, 0.92, 0.87], mix: 0.16, wave: 0.8, bump: 0.18, shine: 60, spec: 0.5},
   'extensor tendon': {col: [0.94, 0.92, 0.87], mix: 0.16, wave: 0.8, bump: 0.18, shine: 60, spec: 0.5},
   ligament: {col: [0.88, 0.88, 0.84], mix: 0.12, wave: 0.9, bump: 0.2, shine: 40, spec: 0.4},
@@ -108,7 +108,8 @@ const LOOK = {
   nerve: {col: [0.98, 0.86, 0.32], mix: 0.25, wave: 1.0, bump: 0.22, shine: 30, spec: 0.3},
   artery: {col: [0.8, 0.12, 0.12], mix: 0.2, wave: 0, bump: 0, shine: 70, spec: 0.6},
   vein: {col: [0.26, 0.33, 0.72], mix: 0.2, wave: 0, bump: 0, shine: 70, spec: 0.6},
-  bone: {col: [0.92, 0.88, 0.78], mix: 0.06, wave: 0, bump: 0, shine: 22, spec: 0.2, grain: 1}
+  bone: {col: [0.92, 0.88, 0.78], mix: 0.06, wave: 0, bump: 0, shine: 22, spec: 0.2, grain: 1},
+  skin: {col: [0.86, 0.68, 0.58], mix: 0.0, wave: 0, bump: 0, shine: 12, spec: 0.12, grain: 2, opacity: 0.32}
 };
 S.look = S.look || 'anat';
 T.material = function (C, s) {
@@ -116,35 +117,41 @@ T.material = function (C, s) {
   if (S.look !== 'anat' || !L) return new THREE.MeshLambertMaterial({color: base, side: THREE.DoubleSide, transparent: op0 < 1, opacity: op0, depthWrite: op0 >= 1});
   const col = new THREE.Color(L.col[0], L.col[1], L.col[2]).lerp(base, L.mix), op = L.opaque ? 1 : L.opacity !== undefined ? Math.min(L.opacity, Math.max(op0, 0.5)) : op0;
   const mat = new THREE.MeshPhongMaterial({color: col, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, shininess: L.shine, specular: new THREE.Color(L.spec, L.spec, L.spec)});
-  const has = !!s.attr, tend = s.group === 'muscle', art = s.group === 'bone';
+  const has = !!s.attr, tend = s.group === 'muscle', art = s.group === 'bone', skin = s.group === 'skin';
   mat.onBeforeCompile = (sh) => {
+    const dd = (C.meshes && C.meshes.distal) || [0, 0, 1]; sh.uniforms.uDist = {value: new THREE.Vector3(dd[0], dd[1], dd[2])};
     sh.uniforms.uWave = {value: L.wave}; sh.uniforms.uBump = {value: has ? L.bump : 0}; sh.uniforms.uGrain = {value: L.grain || 0};
-    sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\n') + 'varying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying vec3 vObj;\n' +
+    sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\nattribute float ao;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\nfloat ao = 1.0;\n') + 'varying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 fd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0);
         vec3 e1 = cross(fd, normalize(objectNormal)); e1 = length(e1) > 1e-3 ? normalize(e1) : vec3(1.0, 0.0, 0.0);
-        vE1 = normalize(normalMatrix * e1); vU = dot(position, e1); vAlong = dot(position, fd); vAux = aux; vObj = position;`);
-    sh.fragmentShader = 'uniform float uWave;\nuniform float uBump;\nuniform float uGrain;\nvarying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying vec3 vObj;\n' +
+        vE1 = normalize(normalMatrix * e1); vU = dot(position, e1); vAlong = dot(position, fd); vAux = aux; vAo = ao; vObj = position;`);
+    sh.fragmentShader = 'uniform vec3 uDist;\nuniform float uWave;\nuniform float uBump;\nuniform float uGrain;\nvarying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
       'float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
       'float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           float wv = uWave > 0.0 ? uWave : 1.0;
-          float u = vU + 0.12 * wv * sin(vAlong * 0.18 + vU * 0.6) + 0.15 * wv * vnoise(vec3(vU * 0.9 / wv, vAlong * 0.08, 0.0));
+          float u = vU + 0.15 * wv * vnoise(vec3(vU * 0.5 / wv, vAlong * 0.05, 0.0));
           float ph = 6.2832 * u / wv, st = 0.5 + 0.5 * sin(ph);
-          float aa = clamp(1.5 - 3.0 * fwidth(u) / wv, 0.0, 1.0);          /* fibres fade where they would be finer than the pixels */
+          float aa = clamp(2.0 - 2.5 * fwidth(u) / wv, 0.25, 1.0);         /* fibres fade (not below a quarter) where they would be finer than the pixels */
           float amp = uWave > 0.0 ? aa : 0.0;
-          diffuseColor.rgb *= 1.0 + amp * 0.22 * (st - 0.5);
-          ${tend ? 'float td = smoothstep(0.15, 0.85, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.89, 0.83), td * 0.85);' : ''}
+          float fine = 0.5 + 0.5 * sin(6.2832 * u / (wv * 0.37));
+          diffuseColor.rgb *= 1.0 + amp * (0.34 * (st - 0.5) + 0.12 * (fine - 0.5));
+          ${tend ? 'float td = smoothstep(0.35, 0.95, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.9, 0.86), td * 0.8);' : ''}
           ${art ? 'float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.88, 0.93), ca * 0.8);' : ''}
-          if (uGrain > 0.0) diffuseColor.rgb *= 0.9 + 0.1 * vnoise(vObj * 1.6) + 0.05 * vnoise(vObj * 5.0);`)
+          if (uGrain > 0.5 && uGrain < 1.5) diffuseColor.rgb *= 0.9 + 0.1 * vnoise(vObj * 1.6) + 0.05 * vnoise(vObj * 5.0);
+          ${skin ? 'float pore = vnoise(vObj * 9.0); float crease = smoothstep(0.92, 1.0, abs(sin(dot(vObj, uDist) * 0.9 + 1.7 * vnoise(vObj * 0.3)))); diffuseColor.rgb *= 0.93 + 0.07 * pore - 0.12 * crease; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.55, 0.78), 0.45 * smoothstep(0.2, 0.9, vAux));' : ''}
+          diffuseColor.rgb *= mix(0.42, 1.0, vAo);`)
+        .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `${L.sheen ? 'vec3 vd = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normal, vd)), 3.0); outgoingLight += ' + L.sheen.toFixed(2) + ' * fr * vec3(1.0, 0.92, 0.9);' : ''}
+          gl_FragColor = vec4( outgoingLight, diffuseColor.a );`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           if (uBump > 0.0) { normal = normalize(normal - uBump * amp * cos(ph) * vE1 * faceDirection); }`)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-          ${tend ? 'material.specularColor *= 1.0 + 2.5 * smoothstep(0.15, 0.85, vAux);' : ''}${art ? 'material.specularColor *= 1.0 + 2.0 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 70.0, smoothstep(0.25, 0.9, vAux));' : ''}`);
+          ${tend ? 'material.specularColor *= 1.0 + 2.0 * smoothstep(0.35, 0.95, vAux);' : ''}${art ? 'material.specularColor *= 1.0 + 2.0 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 70.0, smoothstep(0.25, 0.9, vAux));' : ''}`);
   };
   mat.extensions = {derivatives: true};
-  mat.customProgramCacheKey = () => 'look|' + s.group + '|' + has;
+  mat.customProgramCacheKey = () => 'look10|' + s.group + '|' + has;
   return mat;
 };
 T.build = function (C) {
@@ -157,9 +164,9 @@ T.build = function (C) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos(s.pos), 3));
     g.setIndex(new THREE.BufferAttribute(s.wide ? new Uint32Array(A.b64(s.idx).buffer) : new Uint16Array(A.b64(s.idx).buffer), 1)); g.computeVertexNormals();
     if (s.attr) {                      /* fibre direction and tendinous or articular share per vertex (int8 x 4) */
-      const a = new Int8Array(A.b64(s.attr).buffer), nv = a.length / 4, fd = new Float32Array(nv * 3), ax = new Float32Array(nv);
-      for (let i = 0; i < nv; i++) { fd[3 * i] = a[4 * i] / 127; fd[3 * i + 1] = a[4 * i + 1] / 127; fd[3 * i + 2] = a[4 * i + 2] / 127; ax[i] = a[4 * i + 3] / 127; }
-      g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1));
+      const B = (m.look && m.look.attr_bytes) || 4, a = new Int8Array(A.b64(s.attr).buffer), nv = a.length / B, fd = new Float32Array(nv * 3), ax = new Float32Array(nv), ao = new Float32Array(nv);
+      for (let i = 0; i < nv; i++) { fd[3 * i] = a[B * i] / 127; fd[3 * i + 1] = a[B * i + 1] / 127; fd[3 * i + 2] = a[B * i + 2] / 127; ax[i] = a[B * i + 3] / 127; ao[i] = B > 4 ? a[B * i + 4] / 127 : 1; }
+      g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1)); g.setAttribute('ao', new THREE.BufferAttribute(ao, 1));
     }
     const mat = T.material(C, s), op = mat.opacity;
     const o = new THREE.Mesh(g, mat);
