@@ -95,7 +95,7 @@ P.tileAt = function (e) {
   const C = A.caseOf(this.side()), r = this.root.getBoundingClientRect(), X = this.xf(C);
   return {C: C, px: e.clientX - r.left, py: e.clientY - r.top, x: (e.clientX - r.left - X.ox) / X.s, y: (e.clientY - r.top - X.oy) / X.s};
 };
-P.nameAt = function (p) { const id = p.C.idAt(A.sliceOf(p.C, this.i), p.x, p.y); return id ? p.C.names[id] : null; };
+P.nameAt = function (p) { const k = this.kind(), id = p.C.idAt(A.sliceOf(p.C, this.i), p.x, p.y, k === 'map' ? null : k); return id ? p.C.names[id] : null; };
 
 /* ------------------------------------------------------------------ drawing */
 function shown(vp, s) {            /* is this structure drawn as a label in this viewport now? */
@@ -107,7 +107,7 @@ P.draw = function () {
   const k = this.kind(), C = A.caseOf(this.side());
   this.root.classList.toggle('is3d', k === '3d'); this.root.classList.toggle('active', S.active === this.i);
   if (!C || k === '3d' || !this.size()) return;
-  const g = this.g, d = dpr(), n = A.sliceOf(C, this.i), X = this.xf(C), I = C.sliceInfo(n), t = C.t, map = k === 'map';
+  const g = this.g, d = dpr(), n = A.sliceOf(C, this.i), X = this.xf(C), I = C.sliceInfo(n, k === 'map' ? null : k), t = C.t, map = k === 'map';
   g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.fillStyle = map ? BG : '#000'; g.fillRect(0, 0, this.w, this.h);
   let msg = '';
   if (!map) {
@@ -128,8 +128,11 @@ P.draw = function () {
     /* outline of the median nerve of this level */
     const L = C.levelBySlice[n];
     if (L && S.nerveOutline && !map && !A.secret() && S.mode !== 'demand') {
-      g.beginPath(); L.outline.forEach((p, j) => { j ? g.lineTo(p[0] + 0.5, p[1] + 0.5) : g.moveTo(p[0] + 0.5, p[1] + 0.5); }); g.closePath();
-      g.strokeStyle = 'rgba(0,0,0,0.8)'; g.lineWidth = 3.2 / X.s; g.stroke(); g.strokeStyle = '#ffd21f'; g.lineWidth = 1.5 / X.s; g.stroke();
+      /* the measured outline belongs to T2-FS-TSE (and the diffusion maps drawn with its labels); every other sequence shows the nerve as fitted to it */
+      const own = (C.meta.labels.per_sequence && !['T2FS', 'b800', 'FA', 'MD'].includes(k)) ? I.byName['median nerve (outlines)'] : null;
+      const np = own ? own.path : null;
+      if (!np) { g.beginPath(); L.outline.forEach((p, j) => { j ? g.lineTo(p[0] + 0.5, p[1] + 0.5) : g.moveTo(p[0] + 0.5, p[1] + 0.5); }); g.closePath(); }
+      g.strokeStyle = 'rgba(0,0,0,0.8)'; g.lineWidth = 3.2 / X.s; np ? g.stroke(np) : g.stroke(); g.strokeStyle = '#ffd21f'; g.lineWidth = 1.5 / X.s; np ? g.stroke(np) : g.stroke();
     }
     /* the structure of an open "name it" question */
     const q = S.quiz && S.quiz.q;
@@ -210,7 +213,7 @@ P.overlay = function () {
   const g = this.go, d = dpr(), C = A.caseOf(this.side());
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, this.w, this.h);
   if (!C || this.kind() === '3d') return;
-  const X = this.xf(C), n = A.sliceOf(C, this.i), I = C.sliceInfo(n);
+  const k = this.kind(), X = this.xf(C), n = A.sliceOf(C, this.i), I = C.sliceInfo(n, k === 'map' ? null : k);
   if (I && S.hover && S.names && !A.secret() && S.hover !== S.sel && I.byName[S.hover]) {
     g.save(); g.translate(X.ox, X.oy); g.scale(X.s, X.s); g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2.6 / X.s; g.stroke(I.byName[S.hover].path); g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 1.1 / X.s; g.stroke(I.byName[S.hover].path); g.restore();
