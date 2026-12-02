@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, 'docs')
 MAGIC = b'MNA1'
-PAYLOAD_KEYS = {'pos', 'idx', 'tube'}          # base64 binary payloads: not text
+PAYLOAD_KEYS = {'pos', 'idx', 'tube', 'attr'}          # base64 binary payloads: not text
 SEQ_KEYS = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF', 'b800', 'FA', 'MD']
 LEVEL_KEYS = ['area', 'long', 'short', 'flattening', 'FA', 'MD', 'T2', 'STIR', 'PSIF', 'b800']
 MEDIAN = 'median nerve (outlines)'
@@ -262,7 +262,8 @@ def check_docs(src, quiet=False):
 def public_meshes(m, M, warn):
     out = {'unit': m['unit'], 'centre': m['centre'], 'palmar': m['palmar'], 'distal': m['distal'], 'radial': m['radial'], 'length_mm': m['length_mm']}
     out['structures'] = [{'id': s['id'], 'name': s['name'], 'group': s['group'], 'colour': s['colour'], 'opacity': s.get('opacity', 1),
-                          'show': s.get('show', True), 'wide': bool(s.get('wide')), 'pos': s['pos'], 'idx': s['idx']} for s in m.get('structures') or []]
+                          'show': s.get('show', True), 'wide': bool(s.get('wide')), 'pos': s['pos'], 'idx': s['idx'], **({'attr': s['attr']} if s.get('attr') else {})} for s in m.get('structures') or []]
+    if m.get('look'): out['look'] = {'note': m['look']['note']}
     n = m['nerve']
     out['nerve'] = {'pos': n['pos'], 'idx': n['idx'], 'fa': n['fa'], 'accepted': n['accepted'], 'slices': [M['slices'].index(s) for s in n['slices']], 'ring': n['ring']}
 
@@ -359,6 +360,30 @@ def build_case(src, code, pub, keep_unconfirmed, warn):
         if im.size != (t['w'] * t['cols'], t['h'] * -(-nz // t['cols'])):
             die('%s: %s does not have the size of the slice grid' % (pub['id'], s['key']))
         files[s['key']] = ('jpg', b); seqs.append({'key': s['key']})
+    # ---- coronal and sagittal reformats of the 3D sequences (round 9), with the 3D label map
+    mpr = None; mf = os.path.join(d, 'mpr.json')
+    if os.path.exists(mf):
+        mp = json.load(open(mf)); have = []
+        for key in ('T1', 'T2FS', 'PD', 'STIR', 'PSIF'):
+            if all(os.path.exists(os.path.join(d, '%s_%s.jpg' % (pl, key))) for pl in ('cor', 'sag')): have.append(key)
+        if have:
+            for pl in ('cor', 'sag'):
+                P = mp['planes'][pl]; rows = -(-P['n'] // mp['cols']); f = mp['labels_factor']
+                for key in have:
+                    b, dropped = strip_jpeg(open(os.path.join(d, '%s_%s.jpg' % (pl, key)), 'rb').read())
+                    if Image.open(io.BytesIO(b)).size != (P['w'] * mp['cols'], P['h'] * rows):
+                        die('%s: %s_%s.jpg does not have the size of its grid' % (pub['id'], pl, key))
+                    files['%s_%s' % (pl, key)] = ('jpg', b)
+                sl = np.array(Image.open(os.path.join(d, '%s_labels.png' % pl)))
+                if sl.ndim != 2 or sl.dtype != np.uint8 or sl.shape != (P['h'] * rows * f, P['w'] * mp['cols'] * f):
+                    die('%s: %s_labels.png has the wrong size or type' % (pub['id'], pl))
+                bad = [int(v) for v in np.unique(sl) if v and v not in names]
+                if bad: die('%s: %s_labels.png has ids without a name: %s' % (pub['id'], pl, bad))
+                for v in np.unique(sl):
+                    if v and int(v) not in used: used.append(int(v))
+                buf = io.BytesIO(); Image.fromarray(sl, 'L').save(buf, 'PNG', optimize=True); files[pl + '_labels'] = ('png', buf.getvalue())
+            used.sort()
+            mpr = {k: mp[k] for k in ('step_mm', 'px_mm', 'labels_factor', 'cols', 'axes', 'origin', 'planes', 'axial_to_scene')}; mpr['sequences'] = have
     # ---- surfaces and the transform from slice pixels to their coordinates
     m = json.load(open(os.path.join(d, 'meshes.json'))); pm = public_meshes(m, M, warn)
     ex, ey, ez = -np.array(m['radial']), -np.array(m['palmar']), np.array(m['distal'])
@@ -383,6 +408,7 @@ def build_case(src, code, pub, keep_unconfirmed, warn):
                  'levels': levels, 'unconfirmed': unconfirmed,
                  'geo': {'o': [round(float(v), 3) for v in O], 'ex': [round(float(v), 5) for v in ex], 'ey': [round(float(v), 5) for v in ey], 'ez': [round(float(v), 5) for v in ez]},
                  'has3d': {'fibres': 'fibres' in pm, 'tmb': 'tmb' in pm}})
+    if mpr: meta['mpr'] = mpr
     files['meta'] = ('json', json.dumps(meta, separators=(',', ':')).encode())
     files['meshes'] = ('json', json.dumps(pm, separators=(',', ':')).encode())
     return meta, files, {'unconfirmed': len(unconfirmed), 'levels': len(levels), 'structures': len(used), 'resid': resid}

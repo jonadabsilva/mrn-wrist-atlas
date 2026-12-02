@@ -105,6 +105,7 @@ async function bitmap(blob) {
   try { return await createImageBitmap(blob, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}); }
   catch (e) { return createImageBitmap(blob); }
 }
+A.grayPNG = grayPNG; A.bitmap = bitmap;
 
 /* ------------------------------------------------------------------ smooth borders of the labels
    The label image gives one structure per pixel. Its borders are traced between the pixel centres (marching
