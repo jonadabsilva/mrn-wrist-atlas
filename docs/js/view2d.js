@@ -32,10 +32,13 @@ function Viewport(i) {
   this.sel = A.el('select', {class: 'vp-kind', 'aria-label': 'What this viewport shows', title: 'What this viewport shows'});
   this.extra = A.el('span', {class: 'vp-extra'});
   this.note = A.el('div', {class: 'vp-note'});
-  this.kindw.append(this.sel); this.bar.append(this.kindw, this.extra);
+  this.psel = A.el('select', {class: 'vp-plane', 'aria-label': 'Plane', title: 'Plane: axial slices, or coronal and sagittal reformats of the 3D sequences'});
+  this.planew = A.el('span', {class: 'vp-kindw vp-planew'}); this.planew.append(this.psel);
+  this.kindw.append(this.sel); this.bar.append(this.kindw, this.planew, this.extra);
   this.root.append(this.cv, this.ov, this.host3d, this.bar, this.note);
   this.g = this.cv.getContext('2d'); this.go = this.ov.getContext('2d');
   this.sel.addEventListener('change', () => { A.setActive(this.i); A.setKind(this.i, this.sel.value); });
+  this.psel.addEventListener('change', () => { A.setActive(this.i); A.setPlane(this.i, this.psel.value); });
   const r = this.root;
   r.addEventListener('pointerdown', (e) => this.down(e));
   r.addEventListener('pointermove', (e) => this.move(e));
@@ -60,6 +63,11 @@ function Viewport(i) {
 }
 const P = Viewport.prototype;
 P.kind = function () { return S.vps[this.i]; };
+/* the examination or reformat stack shown, its slice, its plane and its view (zoom and pan) */
+P.cse = function () { return A.vpCase(this.i); };
+P.sl = function (C) { return A.vpN(C, this.i); };
+P.plane = function () { const C = this.cse(); return C && C.isPlane ? C.p : 'ax'; };
+P.view = function () { const p = this.plane(); return p === 'ax' ? A.viewOf(this.i) : A.planeView(p); };
 P.side = function () { return S.sides[this.i]; };
 P.isControl = function (t) { return !!(t && t.closest && t.closest('.vp-bar')); };
 P.fillKinds = function () {
@@ -71,6 +79,10 @@ P.fillKinds = function () {
   this.sel.innerHTML = h; this.sel.value = this.kind();
   if (this.sel.value !== this.kind()) { S.vps[this.i] = 'T1'; this.sel.value = 'T1'; }
   A.fitSelect(this.sel, 'bold ' + (sh ? 11 : 12) + 'px ' + FONT, 19);
+  const k = this.kind(), mp = C.hasPlanes() && (k === 'map' || C.meta.mpr.sequences.indexOf(k) >= 0);
+  this.planew.hidden = (!mp || sh) && S.vplane[this.i] === 'ax' || k === '3d';      /* reformats: on a computer (a phone keeps the bar on one line) */
+  this.psel.innerHTML = A.PLANES.map((p) => '<option value="' + p + '"' + (p !== 'ax' && !mp ? ' disabled' : '') + '>' + (sh ? A.PLANE_SHORT[p] : A.PLANE_NAMES[p]) + '</option>').join('');
+  this.psel.value = S.vplane[this.i] || 'ax'; A.fitSelect(this.psel, (sh ? 11 : 12) + 'px ' + FONT, 19);
 };
 /* a menu as wide as the text it shows (not as its longest choice), so that it reads as overlay text */
 let fitG = null;
@@ -88,14 +100,14 @@ P.size = function () {
 };
 /* tile pixels to viewport pixels: X = ox + x * s */
 P.xf = function (C) {
-  const f = C.meta.fit, v = A.viewOf(this.i), s = Math.min(this.w / ((f[2] - f[0]) * 1.1), this.h / ((f[3] - f[1]) * 1.1)) * v.z;
+  const f = C.meta.fit, v = this.view(), s = Math.min(this.w / ((f[2] - f[0]) * 1.1), this.h / ((f[3] - f[1]) * 1.1)) * v.z;
   return {s: s, ox: this.w / 2 - ((f[0] + f[2]) / 2 + v.dx) * s, oy: this.h / 2 - ((f[1] + f[3]) / 2 + v.dy) * s};
 };
 P.tileAt = function (e) {
-  const C = A.caseOf(this.side()), r = this.root.getBoundingClientRect(), X = this.xf(C);
+  const C = this.cse(), r = this.root.getBoundingClientRect(), X = this.xf(C);
   return {C: C, px: e.clientX - r.left, py: e.clientY - r.top, x: (e.clientX - r.left - X.ox) / X.s, y: (e.clientY - r.top - X.oy) / X.s};
 };
-P.nameAt = function (p) { const k = this.kind(), id = p.C.idAt(A.sliceOf(p.C, this.i), p.x, p.y, k === 'map' ? null : k); return id ? p.C.names[id] : null; };
+P.nameAt = function (p) { const k = this.kind(), id = p.C.idAt(this.sl(p.C), p.x, p.y, k === 'map' ? null : k); return id ? p.C.names[id] : null; };
 
 /* ------------------------------------------------------------------ drawing */
 function shown(vp, s) {            /* is this structure drawn as a label in this viewport now? */
@@ -104,10 +116,10 @@ function shown(vp, s) {            /* is this structure drawn as a label in this
   return vp.kind() === 'map' || S.labels !== 'off';
 }
 P.draw = function () {
-  const k = this.kind(), C = A.caseOf(this.side());
+  const k = this.kind(), C = this.cse();
   this.root.classList.toggle('is3d', k === '3d'); this.root.classList.toggle('active', S.active === this.i);
   if (!C || k === '3d' || !this.size()) return;
-  const g = this.g, d = dpr(), n = A.sliceOf(C, this.i), X = this.xf(C), I = C.sliceInfo(n, k === 'map' ? null : k), t = C.t, map = k === 'map';
+  const g = this.g, d = dpr(), n = this.sl(C), X = this.xf(C), I = C.sliceInfo(n, k === 'map' ? null : k), t = C.t, map = k === 'map';
   g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.fillStyle = map ? BG : '#000'; g.fillRect(0, 0, this.w, this.h);
   let msg = '';
   if (!map) {
@@ -148,6 +160,7 @@ P.draw = function () {
     else if (map && S.mode === 'demand' && !S.revealed.size) msg = 'Click a structure on an image: it is revealed here.';
   } else msg = msg || 'Loading the labels…';
   this.corners(g, C, n, k, map);
+  if (!C.isPlane && A.planeOf(this.i) !== 'ax') halo(g, A.isSeq(k) ? A.seq(k).name + ': axial only (2D diffusion slices, no reformat)' : 'Axial only', this.w / 2, 40, '#ffd98a', 11.5, 'normal');
   if (msg) halo(g, msg, this.w / 2, this.h / 2, '#c9ced4', 13, 'normal');
   this.overlay();
 };
@@ -175,7 +188,9 @@ P.corners = function (g, C, n, k, map) {
   const w = this.w, h = this.h, small = A.compact() || w < 300, fs = small ? 10.5 : 12, lh = fs + 3, pad = small ? 5 : 7;
   const ink = 'rgba(236,239,242,0.95)', dim = 'rgba(236,239,242,0.68)', top = pad + fs / 2 + 2, bot = h - pad - fs / 2;
   const o = C.meta.orient, word = small ? {palmar: 'P', dorsal: 'D', radial: 'R', ulnar: 'U'} : {palmar: 'palmar', dorsal: 'dorsal', radial: 'radial', ulnar: 'ulnar'};
-  const up = o.palmar === 'top' ? 'palmar' : 'dorsal', left = o.radial === 'left' ? 'radial' : 'ulnar';
+  let up = o.palmar === 'top' ? 'palmar' : 'dorsal', left = o.radial === 'left' ? 'radial' : 'ulnar';
+  const opp = {palmar: 'dorsal', dorsal: 'palmar', radial: 'ulnar', ulnar: 'radial'};
+  if (C.isPlane) { const pw = A.planeWords(C, C.p, small); word.u = pw.up; word.d = pw.down; word.l = pw.left; word.r = pw.right; up = 'u'; left = 'l'; opp.u = 'd'; opp.l = 'r'; }
   /* top right: the examination, as long as there is room beside the name at the top left and the orientation */
   g.font = 'normal ' + fs + 'px ' + FONT;
   const room = w - pad - Math.max(this.kindw.offsetWidth + 10, w / 2 + g.measureText(word[up]).width / 2 + 8);
@@ -183,12 +198,12 @@ P.corners = function (g, C, n, k, map) {
   halo(g, ex, w - pad, top, S.cmp ? (C === S.cmp ? '#ffd98a' : '#bfe0ff') : ink, fs, 'normal', 'right');
   halo(g, word[up], w / 2, top, dim, fs, 'normal');
   /* the bottom word goes up a line, or two, where the corner text would touch it */
-  const pos = A.posText(C, n), wl = !map && C.has(k) ? A.wl(k) : null, wlt = wl ? 'W ' + Math.round(wl.w) + '  L ' + Math.round(wl.c) + (wl.inv ? '  inv' : '') : '', zt = (small ? '' : 'Zoom ') + A.viewOf(this.i).z.toFixed(1) + '×';
-  const half = (w - g.measureText(word[up === 'palmar' ? 'dorsal' : 'palmar']).width) / 2 - 6, clear = (a, b) => pad + g.measureText(a).width < half && pad + g.measureText(b).width < half;
+  const pos = C.isPlane ? (small ? A.PLANE_SHORT[C.p] : A.PLANE_NAMES[C.p]) + ' ' + (n * C.meta.grid.dz).toFixed(0) + ' mm' : A.posText(C, n), wl = !map && C.has(k) ? A.wl(k) : null, wlt = wl ? 'W ' + Math.round(wl.w) + '  L ' + Math.round(wl.c) + (wl.inv ? '  inv' : '') : '', zt = (small ? '' : 'Zoom ') + this.view().z.toFixed(1) + '×';
+  const half = (w - g.measureText(word[opp[up]]).width) / 2 - 6, clear = (a, b) => pad + g.measureText(a).width < half && pad + g.measureText(b).width < half;
   const by = clear(pos, zt) ? bot : clear('Im ' + (n + 1) + '/' + C.nz, wlt) ? bot - lh : bot - 2 * lh;
-  halo(g, word[up === 'palmar' ? 'dorsal' : 'palmar'], w / 2, by, dim, fs, 'normal');
+  halo(g, word[opp[up]], w / 2, by, dim, fs, 'normal');
   halo(g, word[left], pad, h / 2, dim, fs, 'normal', 'left');
-  halo(g, word[left === 'radial' ? 'ulnar' : 'radial'], w - pad, h / 2, dim, fs, 'normal', 'right');
+  halo(g, word[opp[left]], w - pad, h / 2, dim, fs, 'normal', 'right');
   /* bottom left: image number and position; bottom right: window, level and zoom */
   halo(g, 'Im ' + (n + 1) + '/' + C.nz, pad, bot - lh, ink, fs, 'normal', 'left');
   halo(g, pos, pad, bot, ink, fs, 'normal', 'left');
@@ -210,17 +225,24 @@ P.names = function (g, C, I, X) {
 };
 /* cheap layer: linked cursor, outline under the pointer, distance measurements, mark of a test click */
 P.overlay = function () {
-  const g = this.go, d = dpr(), C = A.caseOf(this.side());
+  const g = this.go, d = dpr(), C = this.cse();
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, this.w, this.h);
   if (!C || this.kind() === '3d') return;
-  const k = this.kind(), X = this.xf(C), n = A.sliceOf(C, this.i), I = C.sliceInfo(n, k === 'map' ? null : k);
+  const k = this.kind(), X = this.xf(C), n = this.sl(C), I = C.sliceInfo(n, k === 'map' ? null : k);
   if (I && S.hover && S.names && !A.secret() && S.hover !== S.sel && I.byName[S.hover]) {
     g.save(); g.translate(X.ox, X.oy); g.scale(X.s, X.s); g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2.6 / X.s; g.stroke(I.byName[S.hover].path); g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 1.1 / X.s; g.stroke(I.byName[S.hover].path); g.restore();
   }
+  /* reference lines: where the other planes on screen cut this slice */
+  if (!A.secret()) for (const L of A.refLines(this.i, C, n)) {
+    g.save(); g.setLineDash([6, 5]);
+    for (const [col, lw] of [['rgba(0,0,0,0.7)', 2.6], [L.col, 1.1]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(X.ox + L.a[0] * X.s, X.oy + L.a[1] * X.s); g.lineTo(X.ox + L.b[0] * X.s, X.oy + L.b[1] * X.s); g.stroke(); }
+    g.restore();
+  }
   const c = S.cursor;
-  if (c && c.src !== this.i && c.side === this.side() && c.n === A.vpSlice(this.i)) {
-    const x = X.ox + c.x * X.s, y = X.oy + c.y * X.s;
+  const cq = !c || c.src === this.i || c.side !== this.side() ? null : c.P ? A.onSlice(C, n, c.P) : (!C.isPlane && c.n === A.vpSlice(this.i) ? [c.x, c.y] : null);
+  if (cq) {
+    const x = X.ox + cq[0] * X.s, y = X.oy + cq[1] * X.s;
     for (const [col, lw] of [['rgba(0,0,0,0.85)', 3.2], ['#ffe27a', 1.3]]) {
       g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
       g.moveTo(x - 13, y); g.lineTo(x - 4, y); g.moveTo(x + 4, y); g.lineTo(x + 13, y); g.moveTo(x, y - 13); g.lineTo(x, y - 4); g.moveTo(x, y + 4); g.lineTo(x, y + 13); g.stroke();
@@ -261,12 +283,12 @@ function tip(text, e) {
 }
 A.tip = tip;
 function zoomAt(vp, C, px, py, f) {
-  const X = vp.xf(C), tx = (px - X.ox) / X.s, ty = (py - X.oy) / X.s, v = A.viewOf(vp.i);
+  const X = vp.xf(C), tx = (px - X.ox) / X.s, ty = (py - X.oy) / X.s, v = vp.view();
   v.z = A.clamp(v.z * f, 0.4, 14);
   const Y = vp.xf(C); v.dx += (Y.ox + tx * Y.s - px) / Y.s; v.dy += (Y.oy + ty * Y.s - py) / Y.s;
   A.redraw();
 }
-A.zoomBy = function (f) { const vp = VP[S.active] || VP[0], C = A.caseOf(vp.side()); if (C && vp.w) zoomAt(vp, C, vp.w / 2, vp.h / 2, f); };
+A.zoomBy = function (f) { const vp = VP[S.active] || VP[0], C = vp.cse(); if (C && vp.w) zoomAt(vp, C, vp.w / 2, vp.h / 2, f); };
 /* window and level of the sequence of a viewport: horizontal = width (contrast), vertical = level (brightness) */
 A.windowBy = function (k, dx, dy) { const wl = A.wl(k); wl.w = A.clamp(wl.w + dx * 1.1, 4, 600); wl.c = A.clamp(wl.c + dy * 0.9, -150, 400); A.emit('wl'); A.redraw(); };
 P.down = function (e) {
@@ -284,10 +306,10 @@ P.down = function (e) {
 };
 P.move = function (e) {
   if (this.kind() === '3d') return;
-  const C = A.caseOf(this.side()); if (!C) return;
+  const C = this.cse(); if (!C) return;
   if (this.ptrs.has(e.pointerId)) this.ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (this.pinch && this.ptrs.size === 2) {
-    const p = [...this.ptrs.values()], dd = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx = (p[0].x + p[1].x) / 2, cy = (p[0].y + p[1].y) / 2, r = this.root.getBoundingClientRect(), X = this.xf(C), v = A.viewOf(this.i);
+    const p = [...this.ptrs.values()], dd = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx = (p[0].x + p[1].x) / 2, cy = (p[0].y + p[1].y) / 2, r = this.root.getBoundingClientRect(), X = this.xf(C), v = this.view();
     v.dx -= (cx - this.pinch.cx) / X.s; v.dy -= (cy - this.pinch.cy) / X.s;
     zoomAt(this, C, cx - r.left, cy - r.top, dd / (this.pinch.d || dd)); this.pinch = {d: dd, cx: cx, cy: cy}; return;
   }
@@ -296,22 +318,22 @@ P.move = function (e) {
     const dx = e.clientX - D.x, dy = e.clientY - D.y; D.x = e.clientX; D.y = e.clientY;
     if (!D.moved && Math.hypot(e.clientX - D.x0, e.clientY - D.y0) < (e.pointerType === 'touch' ? 7 : 4)) return;
     D.moved = true; S.hover = null; S.cursor = null; tip('');
-    const X = this.xf(C), k = this.kind(), v = A.viewOf(this.i);
+    const X = this.xf(C), k = this.kind(), v = this.view();
     if (D.tool === 'window') { if (A.isSeq(k) && C.has(k)) A.windowBy(k, dx, dy); }
     else if (D.tool === 'pan') { v.dx -= dx / X.s; v.dy -= dy / X.s; }
     else if (D.tool === 'zoom') { const r = this.root.getBoundingClientRect(); zoomAt(this, C, D.x0 - r.left, D.y0 - r.top, Math.exp(-dy * 0.01)); }
-    else if (D.tool === 'scroll') { D.acc += dy; const st = Math.trunc(D.acc / 16); if (st) { D.acc -= st * 16; A.setSlice(A.vpSlice(this.i) + st, this.i); } }
+    else if (D.tool === 'scroll') { D.acc += dy; const st = Math.trunc(D.acc / (C.isPlane ? 6 : 16)); if (st) { D.acc -= st * (C.isPlane ? 6 : 16); if (C.isPlane) A.setPlaneSlice(C.p, S.pn[C.p] + st); else A.setSlice(A.vpSlice(this.i) + st, this.i); } }
     else if (D.tool === 'measure') {
       const r0 = this.root.getBoundingClientRect(), a = [(D.x0 - r0.left - X.ox) / X.s, (D.y0 - r0.top - X.oy) / X.s], p = this.tileAt(e);
-      S.ruler = {id: C.id, n: A.sliceOf(C, this.i), a: a, b: [p.x, p.y], drag: true}; A.emit('cursor'); return;
+      S.ruler = {id: C.id, n: this.sl(C), a: a, b: [p.x, p.y], drag: true}; A.emit('cursor'); return;
     }
     A.redraw(); return;
   }
   if (e.pointerType === 'touch') return;
   /* pointing: name, linked cursor, the second point of a measurement that follows the pointer */
   const p = this.tileAt(e), name = this.nameAt(p), t = C.t, inside = p.x >= 0 && p.y >= 0 && p.x < t.w && p.y < t.h;
-  if (S.ruler && !S.ruler.drag && S.tool === 'measure' && S.ruler.id === C.id && S.ruler.n === A.sliceOf(C, this.i)) S.ruler.b = [p.x, p.y];
-  S.cursor = inside ? {x: p.x, y: p.y, src: this.i, side: this.side(), n: A.vpSlice(this.i)} : null;
+  if (S.ruler && !S.ruler.drag && S.tool === 'measure' && S.ruler.id === C.id && S.ruler.n === this.sl(C)) S.ruler.b = [p.x, p.y];
+  S.cursor = inside ? {x: p.x, y: p.y, src: this.i, side: this.side(), n: A.vpSlice(this.i), P: C.toScene(p.x, p.y, this.sl(C))} : null;
   const say = S.names && !A.secret() && S.tool !== 'measure' ? name : null;
   if (say !== S.hover) { S.hover = say; clearTimeout(tipTimer); tip(''); }
   if (say) { if (S.mode === 'demand') { clearTimeout(tipTimer); tipTimer = setTimeout(() => tip(A.label(say), e), 350); } else tip(A.label(say), e); }
@@ -334,10 +356,12 @@ P.up = function (e, cancelled) {
   const name = this.nameAt(p);
   if (A.secret()) { if (S.quiz.q.type === 'find') A.quiz.click(name, p, this.side()); return; }
   A.select(name);
+  /* the other planes move to the point clicked (as the crosshair of a PACS) */
+  if (this.side() === 'A' && p.C && (p.C.isPlane || p.C.hasPlanes()) && p.x >= 0 && p.y >= 0 && p.x < p.C.t.w && p.y < p.C.t.h) A.goPoint(p.C.toScene(p.x, p.y, this.sl(p.C)), this.plane());
 };
 /* distance tool: a first tap sets one end, a second tap the other (a drag also works) */
 P.measureTap = function (p) {
-  const C = p.C, n = A.sliceOf(C, this.i), r = S.ruler;
+  const C = p.C, n = this.sl(C), r = S.ruler;
   if (r && r.id === C.id && r.n === n) { r.b = [p.x, p.y]; if (A.rulerLength(C, r) > 0.05) S.rulers.push({id: r.id, n: r.n, a: r.a, b: r.b}); S.ruler = null; A.emit('measure'); }
   else S.ruler = {id: C.id, n: n, a: [p.x, p.y], b: null};
   A.emit('cursor');
@@ -346,10 +370,10 @@ P.leave = function () { clearTimeout(tipTimer); tip(''); if (S.hover || S.cursor
 P.wheel = function (e) {
   if (this.isControl(e.target) || this.kind() === '3d') return;
   e.preventDefault();
-  const C = A.caseOf(this.side()); if (!C) return;
+  const C = this.cse(); if (!C) return;
   if (e.ctrlKey || e.metaKey) { const r = this.root.getBoundingClientRect(); zoomAt(this, C, e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025))); return; }
   const now = performance.now(); if (now - wheelAt < 40 || !e.deltaY) return; wheelAt = now;
-  A.setSlice(A.vpSlice(this.i) + (e.deltaY > 0 ? 1 : -1), this.i);
+  if (C.isPlane) A.setPlaneSlice(C.p, S.pn[C.p] + (e.deltaY > 0 ? 1 : -1)); else A.setSlice(A.vpSlice(this.i) + (e.deltaY > 0 ? 1 : -1), this.i);
 };
 
 /* ------------------------------------------------------------------ the grid of viewports */
@@ -382,8 +406,8 @@ A.setActive = function (i) {
   A.emit('active'); A.redraw();
 };
 A.resetView = function () {
-  S.view = {z: 1, dx: 0, dy: 0}; S.vpv = S.vpv.map(() => ({z: 1, dx: 0, dy: 0})); S.wl = {}; S.rulers = []; S.ruler = null;
-  if (S.cur) S.cur.tiles.clear(); if (S.cmp) S.cmp.tiles.clear(); A.emit('wl'); A.emit('measure'); A.redraw();
+  S.view = {z: 1, dx: 0, dy: 0}; S.vpv = S.vpv.map(() => ({z: 1, dx: 0, dy: 0})); S.wl = {}; S.rulers = []; S.ruler = null; S.pview = {cor: {z: 1, dx: 0, dy: 0}, sag: {z: 1, dx: 0, dy: 0}};
+  for (const C of [S.cur, S.cmp]) if (C) { C.tiles.clear(); for (const p in C.pc || {}) C.pc[p].tiles.clear(); } A.emit('wl'); A.emit('measure'); A.redraw();
 };
 /* centre the view on a structure of the current slice */
 A.focusOn = function (name, zoom) {

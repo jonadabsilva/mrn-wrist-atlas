@@ -27,7 +27,7 @@ T.init = function () {
     const h = T.hit(e);
     A.tip(h && S.names && !A.secret() ? h.object.userData.tip : '', e);
     let cur = null;
-    if (h && S.cur) { const p = S.cur.fromScene([h.point.x, h.point.y, h.point.z]); if (Math.abs(p[2] - S.n) <= 0.5) cur = {x: p[0], y: p[1], src: '3d', side: 'A', n: S.n}; }
+    if (h && S.cur) { const p = S.cur.fromScene([h.point.x, h.point.y, h.point.z]); cur = {x: p[0], y: p[1], src: '3d', side: 'A', n: S.n, P: [h.point.x, h.point.y, h.point.z]}; }
     if (cur || S.cursor) { S.cursor = cur; A.emit('cursor'); }
   });
   c.addEventListener('pointerleave', () => { A.tip(''); if (S.cursor) { S.cursor = null; A.emit('cursor'); } });
@@ -42,6 +42,12 @@ T.init = function () {
   return true;
 };
 T.render = function () { if (T.r && T.host) T.r.render(T.sc, T.cam); };
+/* new materials for the surfaces (look changed); camera and selection stay */
+T.relook = function () {
+  const C = T.built; if (!C) return;
+  for (const o of T.objs) { if (o.userData.kind !== 'surface') continue; const s = C.meshes.structures.find((x) => x.name === o.userData.sname); if (!s) continue; o.material.dispose(); o.material = T.material(C, s); o.renderOrder = o.material.opacity < 0.3 ? 5 : o.material.opacity < 1 ? 4 : 1; }
+  T.visibility(); T.legend();
+};
 T.size = function () {
   if (!T.r || !T.host) return; const w = T.host.host3d.clientWidth, h = T.host.host3d.clientHeight; if (!w || !h) return;
   const was = T.cam.aspect; T.r.setSize(w, h, false); T.cam.aspect = w / h; T.cam.updateProjectionMatrix();
@@ -65,13 +71,15 @@ T.controls = function (vp) {
   vp.extra.innerHTML = (sm ? '<select class="mini" data-k="view" title="View from" aria-label="View from">' + opt('palmar', '', 'Palm') + opt('radial', '', 'Thumb') + opt('dorsal', '', 'Back') + '</select>'
       : '<button class="mini" data-v="palmar" title="View from the palm">Palm</button><button class="mini" data-v="radial" title="View from the thumb side">Thumb side</button><button class="mini" data-v="dorsal" title="View from the back of the hand">Back</button>') +
     (fib ? '<select class="mini" data-k="nerve" title="How the median nerve is drawn" aria-label="How the median nerve is drawn">' + opt('fib', 'Nerve: streamlines', 'Fibres') + opt('tube', 'Nerve: tube (FA)', 'Tube') + opt('both', 'Nerve: both', 'Both') + '</select>' : '') +
-    '<select class="mini" data-k="plane" title="Plane of the current slice" aria-label="Plane of the current slice">' + opt('image', 'Slice: image', 'Slice') + opt('frame', 'Slice: frame', 'Frame') + opt('off', 'Slice: off', 'None') + '</select>';
+    '<select class="mini" data-k="plane" title="Plane of the current slice" aria-label="Plane of the current slice">' + opt('image', 'Slice: image', 'Slice') + opt('frame', 'Slice: frame', 'Frame') + opt('off', 'Slice: off', 'None') + '</select>' +
+    '<select class="mini" data-k="look" title="How the structures are drawn: as in a dissection (fibres, tendinous parts, cartilage; illustrative), or one flat colour each" aria-label="How the structures are drawn">' + opt('anat', 'Look: anatomical', 'Anat.') + opt('plain', 'Look: plain colours', 'Plain') + '</select>';
   vp.extra.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => T.view(b.dataset.v)));
   const vs = vp.extra.querySelector('[data-k=view]'); if (vs) { vs.value = T.lastView || 'palmar'; vs.addEventListener('change', () => T.view(vs.value)); }
   const ns = vp.extra.querySelector('[data-k=nerve]'), ps = vp.extra.querySelector('[data-k=plane]');
   if (sm) for (const sel of vp.extra.querySelectorAll('select')) { const fit = () => A.fitSelect(sel, '11.5px Arial, Helvetica, sans-serif', 19); sel.addEventListener('change', fit); setTimeout(fit, 0); }
   if (ns) { ns.value = S.nerve3d; ns.addEventListener('change', () => { S.nerve3d = ns.value; T.visibility(); T.legend(); }); }
   ps.value = S.plane3d; ps.addEventListener('change', () => { S.plane3d = ps.value; T.planeChanged(); });
+  const ls = vp.extra.querySelector('[data-k=look]'); ls.value = S.look; ls.addEventListener('change', () => { S.look = ls.value; T.relook(); });
 };
 T.legend = function () {
   if (!T.host) return; const C = S.cur, m = C && C.meshes; if (!m) return;
@@ -80,10 +88,65 @@ T.legend = function () {
   if (m.fibres && S.nerve3d !== 'tube') h += 'Streamlines by direction: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
   if (!m.fibres || S.nerve3d !== 'fib') h += 'Nerve tube by FA: ' + sw('#4a62d8', '0.2') + ' ' + sw('#1eb8db', '0.3') + ' ' + sw('#59db5c', '0.4') + ' ' + sw('#fad62e', '0.5') + ' ' + sw('#f04a34', '0.6') + ', gray: no value or outline not confirmed. ';
   if (C.meta.mirrored) h += 'Left wrist: the slices are mirrored, the 3D view is not. ';
+  if (S.look === 'anat' && m.look) h += 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). ';
   T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
 };
 T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } T.grp = null; T.built = null; T.objs = []; T.plane = null; T.render(); };
 
+/* ------------------------------------------------------------------ the look of the structures
+   Anatomical (default): each kind of tissue drawn as it looks in a dissection. Muscles with bundles of fibres along their long axis and a pale,
+   glossy tendinous part where they meet their tendon; tendons, ligaments, retinacula and the palmar aponeurosis silvery with fine fibres (the
+   flexor and extensor retinaculum and pronator quadratus across the wrist); nerves with fascicles; arteries and veins glossy; bones ivory with
+   bluish-white articular cartilage where they face another bone. The fibres are drawn from the shape of each structure (its local long axis):
+   illustrative, not measured. Plain: one flat colour per structure (as before), muscles translucent. */
+const LOOK = {
+  muscle: {col: [0.66, 0.2, 0.17], mix: 0.12, wave: 2.0, bump: 0.32, shine: 18, spec: 0.16, opaque: true},
+  'flexor tendon': {col: [0.94, 0.92, 0.87], mix: 0.16, wave: 0.8, bump: 0.18, shine: 60, spec: 0.5},
+  'extensor tendon': {col: [0.94, 0.92, 0.87], mix: 0.16, wave: 0.8, bump: 0.18, shine: 60, spec: 0.5},
+  ligament: {col: [0.88, 0.88, 0.84], mix: 0.12, wave: 0.9, bump: 0.2, shine: 40, spec: 0.4},
+  'retinaculum or fascia': {col: [0.88, 0.9, 0.92], mix: 0.1, wave: 1.0, bump: 0.25, shine: 45, spec: 0.45, opacity: 0.85},
+  nerve: {col: [0.98, 0.86, 0.32], mix: 0.25, wave: 1.0, bump: 0.22, shine: 30, spec: 0.3},
+  artery: {col: [0.8, 0.12, 0.12], mix: 0.2, wave: 0, bump: 0, shine: 70, spec: 0.6},
+  vein: {col: [0.26, 0.33, 0.72], mix: 0.2, wave: 0, bump: 0, shine: 70, spec: 0.6},
+  bone: {col: [0.92, 0.88, 0.78], mix: 0.06, wave: 0, bump: 0, shine: 22, spec: 0.2, grain: 1}
+};
+S.look = S.look || 'anat';
+T.material = function (C, s) {
+  const THREE = window.THREE, op0 = s.opacity === undefined ? 1 : s.opacity, base = new THREE.Color(A.colour(C, s.name)), L = LOOK[s.group];
+  if (S.look !== 'anat' || !L) return new THREE.MeshLambertMaterial({color: base, side: THREE.DoubleSide, transparent: op0 < 1, opacity: op0, depthWrite: op0 >= 1});
+  const col = new THREE.Color(L.col[0], L.col[1], L.col[2]).lerp(base, L.mix), op = L.opaque ? 1 : L.opacity !== undefined ? Math.min(L.opacity, Math.max(op0, 0.5)) : op0;
+  const mat = new THREE.MeshPhongMaterial({color: col, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, shininess: L.shine, specular: new THREE.Color(L.spec, L.spec, L.spec)});
+  const has = !!s.attr, tend = s.group === 'muscle', art = s.group === 'bone';
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWave = {value: L.wave}; sh.uniforms.uBump = {value: has ? L.bump : 0}; sh.uniforms.uGrain = {value: L.grain || 0};
+    sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\n') + 'varying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying vec3 vObj;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 fd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0);
+        vec3 e1 = cross(fd, normalize(objectNormal)); e1 = length(e1) > 1e-3 ? normalize(e1) : vec3(1.0, 0.0, 0.0);
+        vE1 = normalize(normalMatrix * e1); vU = dot(position, e1); vAlong = dot(position, fd); vAux = aux; vObj = position;`);
+    sh.fragmentShader = 'uniform float uWave;\nuniform float uBump;\nuniform float uGrain;\nvarying vec3 vE1;\nvarying float vU;\nvarying float vAlong;\nvarying float vAux;\nvarying vec3 vObj;\n' +
+      'float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
+      'float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }\n' +
+      sh.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float wv = uWave > 0.0 ? uWave : 1.0;
+          float u = vU + 0.12 * wv * sin(vAlong * 0.18 + vU * 0.6) + 0.15 * wv * vnoise(vec3(vU * 0.9 / wv, vAlong * 0.08, 0.0));
+          float ph = 6.2832 * u / wv, st = 0.5 + 0.5 * sin(ph);
+          float aa = clamp(1.5 - 3.0 * fwidth(u) / wv, 0.0, 1.0);          /* fibres fade where they would be finer than the pixels */
+          float amp = uWave > 0.0 ? aa : 0.0;
+          diffuseColor.rgb *= 1.0 + amp * 0.22 * (st - 0.5);
+          ${tend ? 'float td = smoothstep(0.15, 0.85, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.89, 0.83), td * 0.85);' : ''}
+          ${art ? 'float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.88, 0.93), ca * 0.8);' : ''}
+          if (uGrain > 0.0) diffuseColor.rgb *= 0.9 + 0.1 * vnoise(vObj * 1.6) + 0.05 * vnoise(vObj * 5.0);`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          if (uBump > 0.0) { normal = normalize(normal - uBump * amp * cos(ph) * vE1 * faceDirection); }`)
+        .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
+          ${tend ? 'material.specularColor *= 1.0 + 2.5 * smoothstep(0.15, 0.85, vAux);' : ''}${art ? 'material.specularColor *= 1.0 + 2.0 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 70.0, smoothstep(0.25, 0.9, vAux));' : ''}`);
+  };
+  mat.extensions = {derivatives: true};
+  mat.customProgramCacheKey = () => 'look|' + s.group + '|' + has;
+  return mat;
+};
 T.build = function (C) {
   const THREE = window.THREE, m = C.meshes; if (!T.r || !m) return;
   T.clear(); const G = T.grp = new THREE.Group(); T.sc.add(G); T.built = C; const U = m.unit;
@@ -93,8 +156,13 @@ T.build = function (C) {
   for (const s of m.structures) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos(s.pos), 3));
     g.setIndex(new THREE.BufferAttribute(s.wide ? new Uint32Array(A.b64(s.idx).buffer) : new Uint16Array(A.b64(s.idx).buffer), 1)); g.computeVertexNormals();
-    const op = s.opacity === undefined ? 1 : s.opacity;
-    const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: A.colour(C, s.name), side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1}));
+    if (s.attr) {                      /* fibre direction and tendinous or articular share per vertex (int8 x 4) */
+      const a = new Int8Array(A.b64(s.attr).buffer), nv = a.length / 4, fd = new Float32Array(nv * 3), ax = new Float32Array(nv);
+      for (let i = 0; i < nv; i++) { fd[3 * i] = a[4 * i] / 127; fd[3 * i + 1] = a[4 * i + 1] / 127; fd[3 * i + 2] = a[4 * i + 2] / 127; ax[i] = a[4 * i + 3] / 127; }
+      g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1));
+    }
+    const mat = T.material(C, s), op = mat.opacity;
+    const o = new THREE.Mesh(g, mat);
     o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.label(s.name), s.group);
   }
   /* median nerve as a tube through its outlines, coloured by the FA of each level */
@@ -188,7 +256,7 @@ T.planeChanged = function () {
 };
 T.setCursor = function () {
   const C = T.built; if (!C || !T.cursor) return; const c = S.cursor;
-  if (c && c.src !== '3d' && c.side === 'A') { const p = C.toScene(c.x, c.y, S.n); T.cursor.position.set(p[0], p[1], p[2]); T.cursor.visible = true; } else T.cursor.visible = false;
+  if (c && c.src !== '3d' && c.side === 'A') { const p = c.P || C.toScene(c.x, c.y, S.n); T.cursor.position.set(p[0], p[1], p[2]); T.cursor.visible = true; } else T.cursor.visible = false;
   T.render();
 };
 /* the selected structure: a bright copy that shows through whatever covers it */

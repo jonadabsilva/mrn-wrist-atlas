@@ -270,6 +270,8 @@ function toolbar() {
   $('names').checked = S.names; $('nerveoutline').checked = S.nerveOutline;
   $('b-sync').setAttribute('aria-pressed', S.sync); $('b-labels').setAttribute('aria-pressed', S.labels !== 'off');
   $('layoutsel').value = S.layout; $('b-cine').setAttribute('aria-pressed', !!S.cine);
+  const mp = !!(S.cur && S.cur.hasPlanes()); $('b-mpr').disabled = !mp; $('reftog').hidden = !mp;
+  $('b-mpr').setAttribute('aria-pressed', mp && A.visibleVps().some((i) => A.planeOf(i) !== 'ax'));
   document.body.classList.toggle('tool-window', S.tool === 'window');
   $('b-more').classList.toggle('on', S.tool === 'measure');
   seriesBar(); wlBar();
@@ -313,6 +315,8 @@ function wire() {
   document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => A.setLayout(b.dataset.layout)));
   document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => A.setTool(b.dataset.tool)));
   $('b-sync').addEventListener('click', () => A.setSync(!S.sync));
+  $('b-mpr').addEventListener('click', () => A.mprLayout());
+  $('reflines').addEventListener('change', (e) => { S.reflines = e.target.checked; A.emit('cursor'); });
   $('layoutsel').addEventListener('change', (e) => A.setLayout(e.target.value));
   $('b-labels').addEventListener('click', () => A.setLabels(S.labels === 'off' ? S.lastLabels || 'fill' : 'off'));
   $('bright').addEventListener('input', (e) => A.setWL({c: 127.5 - e.target.value * 1.275}));
@@ -358,7 +362,9 @@ function keys(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, q = S.quiz && S.quiz.q, C = S.cur; if (!C) return;
   let used = true;
-  if (k === 'ArrowUp' || k === 'ArrowRight') A.setSlice(S.n + 1);
+  const PC = A.vpCase(S.active), pl = PC && PC.isPlane ? PC.p : null;           /* in a coronal or sagittal viewport the keys move through that plane */
+  if (pl && /^(Arrow|Page)/.test(k)) A.setPlaneSlice(pl, S.pn[pl] + ({ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5})[k]);
+  else if (k === 'ArrowUp' || k === 'ArrowRight') A.setSlice(S.n + 1);
   else if (k === 'ArrowDown' || k === 'ArrowLeft') A.setSlice(S.n - 1);
   else if (k === 'PageUp') A.setSlice(S.n + 5); else if (k === 'PageDown') A.setSlice(S.n - 5);
   else if (k === 'Home') A.setSlice(0); else if (k === 'End') A.setSlice(C.nz - 1);
@@ -372,6 +378,7 @@ function keys(e) {
   else {
     const c = k.length === 1 ? k.toLowerCase() : k;
     if (c === 'm') A.setKind(S.active, 'map'); else if (c === 'd') A.setKind(S.active, '3d');
+    else if (c === 'x') A.mprLayout(); else if (c === 'k') { S.reflines = !S.reflines; $('reflines').checked = S.reflines; A.emit('cursor'); }
     else if (c === 'l') A.setLabels(S.labels === 'off' ? 'line' : S.labels === 'line' ? 'fill' : (S.mode === 'explore' ? 'off' : 'line'));
     else if (c === '[' || c === ']') { S.opacity = A.clamp(S.opacity + (c === ']' ? 0.1 : -0.1), 0.1, 1); toolbar(); A.redraw(); }
     else if (c === 'n') { S.names = !S.names; toolbar(); } else if (c === 'o') { S.nerveOutline = !S.nerveOutline; toolbar(); A.redraw(); }
@@ -446,7 +453,7 @@ async function boot() {
     arrange(); wire(); toolbar();
     const h = location.hash.slice(1), first = S.index.some((x) => x.id === h) ? h : (A.article('article1') || S.index[0].id);
     await A.openCase(first);
-    if (!/[?&]quiet\b/.test(location.search)) welcome();
+    if (!/[?&](quiet|qa)\b/.test(location.search)) welcome();
   } catch (e) { A.fail(e); $('caselabel').textContent = 'The atlas could not start'; }
 }
 boot();

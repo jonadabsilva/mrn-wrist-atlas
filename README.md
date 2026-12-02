@@ -18,7 +18,7 @@ radiologist.
 - **Viewports as on a workstation.** The atlas opens with four sequences side by side (T1-TSE, T2-FS-TSE,
   3D SPACE-FS-PD, 3D T2-SPACE-STIR). The series bar loads any sequence (also 3D DW-PSIF, DWI b = 800, FA map,
   MD map), the anatomy map of the slice or the 3D reconstruction into the active viewport (blue frame) with one
-  click or tap; on a computer a series can also be dragged onto a viewport. Layouts 1×1, 1×2, 1×3, 2×2 and 2×3
+  click or tap; on a computer a series can also be dragged onto a viewport. Layouts 1×1, 1×2, 1×3, 2×2, 2×3 and 2×4
   (on an upright phone the columns become rows); double click or double tap enlarges a viewport, and back.
 - **Synchronized, or not.** With Sync on (the default) every viewport shows the same slice (by level), zoom and pan,
   with a linked cursor; with Sync off each viewport scrolls, zooms and pans on its own. Cine plays through the slices.
@@ -35,8 +35,16 @@ radiologist.
 - **Look first, then confirm.** "Labels on demand" hides everything until the reader points or clicks.
   "Test yourself" outlines a structure and offers four names, or names a structure to be clicked; the score is kept
   in memory only. Four guided tours: the sequences, the carpal tunnel level by level, the Five Keys, and the pitfalls.
+- **Coronal and sagittal reformats, as on a PACS.** Each viewport can show its sequence in the axial, coronal or
+  sagittal plane (the plane menu beside its name); MPR (X) puts the active sequence in the three planes side by side.
+  The reformats are made from the 3D sequences (0.5 mm voxels, slices 1 mm apart) with the 3D label map drawn on them;
+  T1-TSE and T2-FS-TSE are 2D slices 3.5 mm apart, so their reformats look stepped. Reference lines show where the other
+  planes on screen cut a slice (K); a click moves the other planes to that point.
 - **3D reconstruction.** Structures by group, the tractography of the nerves, the plane of the current slice, and a
-  click that selects a structure and brings the slices to its level.
+  click that selects a structure and brings the slices to its level. By default the structures are drawn as in a
+  dissection: muscles with fibre bundles and pale tendinous parts, tendons, ligaments and retinacula with fine fibres,
+  nerves with fascicles, bones with their articular cartilage; the fibres follow the shape of each structure and are
+  illustrative, not measured ("Look: plain colours" draws one flat colour per structure).
 - **The nerve along its course.** Cross-sectional area, flattening ratio, FA and MD against the distance from the
   pisiform; a click goes to that level.
 - **Two examinations of one wrist side by side**, at the same distance from the pisiform.
@@ -132,6 +140,28 @@ python3 tools/render3d_test.py --port 8791 --shots shots
 ```
 
 The test also runs the viewer as a phone (390 × 844 and 844 × 390, touch) and writes at most 20 small screenshots.
+
+## Quality assurance of the labels
+
+Open the atlas with `?qa` (for example `https://jonadabsilva.github.io/mrn-wrist-atlas/?qa`) to correct the labels by
+hand. A QA bar appears under the toolbar: Brush (B), Eraser (U) and Pick (J) act with the left button, on any viewport,
+sequence and plane (right-drag still windows, the wheel still scrolls); the structure to paint, the brush radius, and
+whether an axial edit applies to the map of that sequence only or to all sequences. Undo and redo (Ctrl+Z,
+Ctrl+Shift+Z). Each slice can be marked as reviewed (Shift+R) or to be redone (Shift+F) and given a note. Nothing is
+sent anywhere: edits, statuses and notes are kept in that browser and exported as one file (Export), which another
+browser can import to continue. Coronal and sagittal edits change the 3D label map.
+
+The authors bring a review into the source data with
+
+```
+python3 tools/qa_import.py atlas-qa-<reviewer>-<date>.json /path/to/source/data --master /path/to/3d/maps
+```
+
+which writes the edited pixels into the label maps, the statuses and notes into `qa_review.json` and an audit trail
+into `qa_log.json` beside the data (not published), says whether the median nerve of T2-FS-TSE changed (the areas of
+the article are read on it), and keeps a copy of the file. Then the 3D surfaces are rebuilt and the atlas is built and
+published as usual. Keep every review file: after an automatic rebuild of the label maps, import them again, oldest
+first.
 
 ## How it is published
 
