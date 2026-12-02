@@ -84,7 +84,9 @@ function listPanel() {
   }
   const by = {}; for (const n of Object.keys(C.byName)) (by[A.groupOf(C, n)] || (by[A.groupOf(C, n)] = [])).push(n);
   const order = Object.keys(S.content.groups).filter((g) => by[g]).concat(Object.keys(by).filter((g) => !S.content.groups[g]));
-  let h = '';
+  /* 3D: presets, then families of groups (each switches its groups together), then the groups and their structures */
+  let h = '<div class="presets"><div class="grp-h"><span>3D views</span></div>' + PRESETS.map((p) => '<button class="btn mini" data-p="' + p.id + '" aria-pressed="' + (S.preset === p.id) + '" title="' + esc(p.tip) + '">' + esc(p.name) + '</button>').join('') + '</div>';
+  h += '<div class="fams">' + FAMILIES.filter((f) => f.groups.some((g) => by[g])).map((f) => { const on = f.groups.some((g) => by[g] && !S.hiddenGroups.has(g)); return '<button class="btn mini" data-f="' + f.id + '" aria-pressed="' + on + '" title="Show or hide all ' + esc(f.name.toLowerCase()) + ' in 3D">' + esc(f.name) + '</button>'; }).join('') + '</div>';
   for (const g of order) {
     const names = by[g].filter((n) => (!filter || A.label(n).toLowerCase().indexOf(filter) >= 0 || A.short(n).toLowerCase().indexOf(filter) >= 0 || n.toLowerCase().indexOf(filter) >= 0) && (!onlyHere || C.area(n, S.n) > 0));
     if (!names.length) continue;
@@ -97,8 +99,37 @@ function listPanel() {
     if (e.target.dataset.e) { const n = e.target.dataset.e; S.hidden3d.has(n) ? S.hidden3d.delete(n) : S.hidden3d.add(n); S.hiddenGroups.delete(A.groupOf(C, n)); A.T3.visibility(); listPanel(); return; }
     A.select(r.dataset.n, {jump: true});
   }));
-  $('groups').querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.g; if (S.hiddenGroups.has(g)) { S.hiddenGroups.delete(g); by[g].forEach((n) => S.hidden3d.delete(n)); } else S.hiddenGroups.add(g); A.T3.visibility(); listPanel(); }));
+  $('groups').querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => A.preset(b.dataset.p)));
+  $('groups').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+    const f = FAMILIES.find((x) => x.id === b.dataset.f), on = f.groups.some((g) => by[g] && !S.hiddenGroups.has(g));
+    for (const g of f.groups) { if (on) S.hiddenGroups.add(g); else { S.hiddenGroups.delete(g); (by[g] || []).forEach((n) => S.hidden3d.delete(n)); } }
+    S.preset = ''; A.T3.visibility(); listPanel();
+  }));
+  $('groups').querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { S.preset = ''; const g = b.dataset.g; if (S.hiddenGroups.has(g)) { S.hiddenGroups.delete(g); by[g].forEach((n) => S.hidden3d.delete(n)); } else S.hiddenGroups.add(g); A.T3.visibility(); listPanel(); }));
 }
+/* 3D: families of groups and presets (groups shown; nerves as tractography where streamlines exist) */
+const FAMILIES = [
+  {id: 'bones', name: 'Bones', groups: ['bone']},
+  {id: 'tendons', name: 'Tendons', groups: ['flexor tendon', 'extensor tendon']},
+  {id: 'muscles', name: 'Muscles', groups: ['muscle']},
+  {id: 'nerves', name: 'Nerves', groups: ['nerve']},
+  {id: 'vessels', name: 'Vessels', groups: ['artery', 'vein']},
+  {id: 'ligaments', name: 'Ligaments, retinacula, sheaths', groups: ['ligament', 'retinaculum or fascia', 'joint and sheath']},
+  {id: 'skin', name: 'Skin', groups: ['skin', 'fat', 'other']}];
+const ALLG = FAMILIES.flatMap((f) => f.groups);
+const PRESETS = [
+  {id: 'all', name: 'Everything', tip: 'All structures', show: ALLG.filter((g) => g !== 'skin' && g !== 'fat'), tract: false},
+  {id: 'bonetract', name: 'Bones and nerve tractography', tip: 'The skeleton, and the nerves as streamlines (tractography)', show: ['bone', 'nerve'], tract: true},
+  {id: 'tunnel', name: 'Carpal tunnel', tip: 'Bones, flexor tendons, median and ulnar nerves, retinacula, thenar and hypothenar muscles', show: ['bone', 'flexor tendon', 'nerve', 'retinaculum or fascia', 'muscle'], tract: false},
+  {id: 'tendons', name: 'Tendons', tip: 'Bones, flexor and extensor tendons, retinacula', show: ['bone', 'flexor tendon', 'extensor tendon', 'retinaculum or fascia'], tract: false},
+  {id: 'nv', name: 'Nerves and vessels', tip: 'Bones, nerves, arteries and veins', show: ['bone', 'nerve', 'artery', 'vein'], tract: false},
+  {id: 'joints', name: 'Bones and ligaments', tip: 'Bones, ligaments, capsules and sheaths', show: ['bone', 'ligament', 'joint and sheath'], tract: false}];
+A.preset = function (id) {
+  const p = PRESETS.find((x) => x.id === id); if (!p) return;
+  S.preset = id; S.hidden3d.clear(); S.hiddenGroups = new Set(ALLG.filter((g) => p.show.indexOf(g) < 0)); S.tractOnly = p.tract;
+  if (p.tract) S.nerve3d = 'fib';
+  A.T3.visibility(); A.T3.legend(); if (S.panel === 'list') listPanel();
+};
 function listMarks() {
   const C = S.cur, box = $('groups'); if (!C || !box || !C.areas) return;
   if (onlyHere) { listPanel(); return; }
@@ -183,11 +214,11 @@ function casesPanel() {
 A.compare = async function (id) {
   if (S.mode !== 'explore') A.setMode('explore');
   await A.openCase(id, {compare: true});
-  S.layout = '2x2'; S.enlarged = -1; S.vps = ['T2FS', 'T2FS', 'T1', 'T1', 'PD', 'PD']; S.sides = ['A', 'B', 'A', 'B', 'A', 'B'];
+  S.layout = '2x2'; S.enlarged = -1; S.vps = ['T2FS', 'T2FS', 'T1', 'T1', 'PD', 'PD', 'STIR', 'STIR']; S.sides = ['A', 'B', 'A', 'B', 'A', 'B', 'A', 'B'];
   A.layoutGrid(); casesPanel(); nervePanel();
 };
 A.endCompare = function () {
-  S.cmp = null; S.sides = ['A', 'A', 'A', 'A', 'A', 'A']; S.vps = A.HANG.slice();
+  S.cmp = null; S.sides = ['A', 'A', 'A', 'A', 'A', 'A', 'A', 'A']; S.vps = A.HANG.slice();
   A.layoutGrid(); casesPanel(); nervePanel();
 };
 
@@ -411,7 +442,7 @@ async function boot() {
     await A.loadIndex();
     const c = S.content; $('title').textContent = c.title; $('subtitle').textContent = c.subtitle + ' ·'; $('notice').textContent = c.notice; document.title = c.title;
     S.tool = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'scroll' : 'window';
-    S.layout = '2x2';
+    S.layout = window.innerWidth >= 1400 && !A.compact() ? '2x4' : '2x2';      /* wide screens: all the main sequences, the anatomy map and 3D at once */
     arrange(); wire(); toolbar();
     const h = location.hash.slice(1), first = S.index.some((x) => x.id === h) ? h : (A.article('article1') || S.index[0].id);
     await A.openCase(first);

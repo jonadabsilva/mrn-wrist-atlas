@@ -18,16 +18,16 @@ A.PACK = window.ATLAS_PACK || null;
 
 /* ------------------------------------------------------------------ state */
 /* the hanging protocol: four sequences side by side; the anatomy map and 3D are loaded on request */
-A.HANG = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF', 'map'];
+A.HANG = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF', 'FA', 'map', '3d'];
 const S = A.S = {
   content: null, index: null, cur: null, cmp: null, n: 0,
-  layout: '2x2', vps: A.HANG.slice(), sides: ['A', 'A', 'A', 'A', 'A', 'A'], enlarged: -1, active: 0,
+  layout: '2x2', vps: A.HANG.slice(), sides: ['A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'], enlarged: -1, active: 0,
   /* sync on: one slice (S.n) and one view (S.view) for all viewports; off: each viewport has its own (vpn, vpv),
      and S.n is the slice of the active viewport */
   sync: true, vpn: [0, 0, 0, 0, 0, 0], vpv: [], view: {z: 1, dx: 0, dy: 0}, wl: {},
   labels: 'off', lastLabels: 'fill', opacity: 0.45, names: true, nerveOutline: false, tool: 'window',
   mode: 'explore', sel: null, hover: null, cursor: null, revealed: new Set(),
-  hidden3d: new Set(), hiddenGroups: new Set(), nerve3d: 'fib', plane3d: 'image',
+  hidden3d: new Set(), hiddenGroups: new Set(), tractOnly: false, preset: 'all', nerve3d: 'fib', plane3d: 'image',
   rulers: [], ruler: null, cine: 0,
   quiz: null, tour: null, panel: 'structure'
 };
