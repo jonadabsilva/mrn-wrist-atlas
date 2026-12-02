@@ -276,6 +276,23 @@ Case.prototype.labels = function () {
   }
   return null;
 };
+/* label map of one sequence (round 7): fitted to that sequence, finer than the images (factor f), smooth borders; same ids.
+   Sequences without their own map (b800, FA, MD) are drawn with the map of T2-FS-TSE. null: use the common map. */
+const LABKEY = {T1: 'T1', T2FS: 'T2FS', PD: 'PD', STIR: 'STIR', PSIF: 'PSIF', b800: 'T2FS', FA: 'T2FS', MD: 'T2FS'};
+Case.prototype.seqLabels = function (key) {
+  const per = this.meta.labels.per_sequence || {}, k = LABKEY[key];
+  if (!k || !per[k]) return null;
+  this.slab = this.slab || {}; this.slabState = this.slabState || {};
+  if (this.slab[k]) return this.slab[k];
+  if (!this.slabState[k]) {
+    this.slabState[k] = 1;
+    A.fetchData(this.id + '/labels_' + k, 'png').then(grayPNG).then((img) => {
+      const d = img.data; for (let i = 0; i < d.length; i++) if (d[i] && !this.names[d[i]]) d[i] = 0;
+      this.slab[k] = {w: img.width, h: img.height, d: d, f: per[k], key: k}; this.slabState[k] = 2; A.redraw();
+    }).catch((e) => { this.slabState[k] = 3; console.warn('Label map of ' + k + ' not loaded; the common map is used. ' + e); });
+  }
+  return null;
+};
 /* area in mm2 of a structure on a slice (needs the label sheet) */
 Case.prototype.area = function (name, n) { const id = this.byName[name]; if (!this.areas || !id || !this.areas[id]) return 0; return this.areas[id][n] * this.meta.grid.vx * this.meta.grid.vx; };
 /* nearest slice to n on which the structure has at least min mm2 */
@@ -285,10 +302,11 @@ Case.prototype.nearestSlice = function (name, n, min) {
   return best;
 };
 /* labels of one slice: ids, and for each structure its area, an inner point, its inscribed radius and its outline as a path */
-Case.prototype.sliceInfo = function (n) {
+Case.prototype.sliceInfo = function (n, key) {
   if (!this.lab) { this.labels(); return null; }
-  let I = this.info.get(n); if (I) return I;
-  const t = this.t, w = t.w, h = t.h, sx = (n % t.cols) * w, sy = Math.floor(n / t.cols) * h, L = this.lab, ids = new Uint8Array(w * h), st = {};
+  const R = (key && this.seqLabels(key)) || this.lab, f = R.f || 1, ck = (R.key || '') + '|' + n;
+  let I = this.info.get(ck); if (I) return I;
+  const t = this.t, w = t.w * f, h = t.h * f, sx = (n % t.cols) * w, sy = Math.floor(n / t.cols) * h, L = R, ids = new Uint8Array(w * h), st = {};
   for (let y = 0; y < h; y++) ids.set(L.d.subarray((sy + y) * L.w + sx, (sy + y) * L.w + sx + w), y * w);
   for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
     const id = ids[i]; if (!id) continue; let s = st[id];
@@ -314,25 +332,28 @@ Case.prototype.sliceInfo = function (n) {
     D[i] = d; const s = st[id]; if (d > s.r) { s.r = d; s.ax = x + 0.5; s.ay = y + 0.5; }
   }
   /* outlines: smooth closed loops shared by neighbours (A.contours) */
-  const loops = A.contours(ids, w, h), px = this.meta.grid.vx * this.meta.grid.vx, items = [];
+  const loops = A.contours(ids, w, h), px = this.meta.grid.vx * this.meta.grid.vx / (f * f), items = [], toTile = f > 1 ? new DOMMatrix().scale(1 / f) : null;
   for (const k in st) {
-    const s = st[k], path = new Path2D();
+    const s = st[k]; let path = new Path2D();
     for (const L of loops.get(s.id) || []) A.loopPath(path, L);
-    s.r = s.r / 3; s.area = s.n * px; s.cx = s.sx / s.n + 0.5; s.cy = s.sy / s.n + 0.5; s.path = path; items.push(s);
+    if (toTile) { const p2 = new Path2D(); p2.addPath(path, toTile); path = p2; }      /* fine map: outlines back to image pixels */
+    s.r = s.r / 3 / f; s.area = s.n * px; s.cx = (s.sx / s.n + 0.5) / f; s.cy = (s.sy / s.n + 0.5) / f; s.path = path;
+    if (f > 1) { s.x0 = s.x0 / f; s.y0 = s.y0 / f; s.x1 = (s.x1 + 1) / f - 1; s.y1 = (s.y1 + 1) / f - 1; s.ax = s.ax / f; s.ay = s.ay / f; }
+    items.push(s);
   }
   items.sort((a, b) => b.area - a.area);
-  I = {n: n, ids: ids, items: items, byId: st, byName: {}};
+  I = {n: n, f: f, w: w, ids: ids, items: items, byId: st, byName: {}};
   for (const s of items) I.byName[s.name] = s;
-  this.info.set(n, I); if (this.info.size > 20) this.info.delete(this.info.keys().next().value);
+  this.info.set(ck, I); if (this.info.size > 60) this.info.delete(this.info.keys().next().value);
   return I;
 };
 /* id of the structure at a point of a slice (tile pixels): the pixel decides, and near a border the smooth
    outline that is drawn decides, so that the name under the pointer is the one of the shape under it */
 let hitG = null;
-Case.prototype.idAt = function (n, x, y) {
-  const I = this.sliceInfo(n), w = this.t.w, h = this.t.h;
-  if (!I || !(x >= 0 && y >= 0 && x < w && y < h)) return 0;
-  const xi = Math.floor(x), yi = Math.floor(y), own = I.ids[yi * w + xi], cand = [own];
+Case.prototype.idAt = function (n, x, y, key) {
+  const I = this.sliceInfo(n, key);
+  if (!I || !(x >= 0 && y >= 0 && x < this.t.w && y < this.t.h)) return 0;
+  const f = I.f, w = this.t.w * f, h = this.t.h * f, xi = Math.floor(x * f), yi = Math.floor(y * f), own = I.ids[yi * w + xi], cand = [own];
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
     const xx = xi + i, yy = yi + j, v = xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : I.ids[yy * w + xx];
     if (cand.indexOf(v) < 0) cand.push(v);

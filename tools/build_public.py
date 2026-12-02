@@ -335,6 +335,20 @@ def build_case(src, code, pub, keep_unconfirmed, warn):
     if unknown:
         die('%s: label ids without a name: %s' % (pub['id'], unknown))
     buf = io.BytesIO(); Image.fromarray(lab, 'L').save(buf, 'PNG', optimize=True); files['labels'] = ('png', buf.getvalue())
+    # ---- one label map per sequence (round 7): fitted to that sequence, at 2x resolution with smooth borders; same ids
+    seqlab = {}
+    for key in ('T1', 'T2FS', 'PD', 'STIR', 'PSIF'):
+        f = os.path.join(d, 'labels_%s.png' % key)
+        if not os.path.exists(f): continue
+        sl = np.array(Image.open(f)); fct = sl.shape[0] // lab.shape[0]
+        if sl.ndim != 2 or sl.dtype != np.uint8 or fct < 1 or sl.shape != (lab.shape[0] * fct, lab.shape[1] * fct):
+            die('%s: %s has the wrong size or type' % (pub['id'], os.path.basename(f)))
+        for k in unconfirmed:                                         # the nerve is left out where the review set its outline aside
+            x = (k % t['cols']) * t['w'] * fct; y = (k // t['cols']) * t['h'] * fct; tl2 = sl[y:y + t['h'] * fct, x:x + t['w'] * fct]
+            if MEDIAN in by_name: tl2[tl2 == by_name[MEDIAN]] = 0
+        bad = [int(v) for v in np.unique(sl) if v and v not in names]
+        if bad: die('%s: %s has ids without a name: %s' % (pub['id'], os.path.basename(f), bad))
+        buf = io.BytesIO(); Image.fromarray(sl, 'L').save(buf, 'PNG', optimize=True); files['labels_' + key] = ('png', buf.getvalue()); seqlab[key] = fct
     # ---- sequence images
     seqs = []
     for s in M['sequences']:
@@ -364,7 +378,7 @@ def build_case(src, code, pub, keep_unconfirmed, warn):
     meta = dict(pub)
     meta.update({'mirrored': bool(M.get('mirrored')), 'orient': M['orient'], 'grid': {'vx': g['vx'], 'dz': g['dz']}, 'tile': {'w': t['w'], 'h': t['h'], 'cols': t['cols']},
                  'slices': nz, 'landmarks': landmarks, 'fit': box(range(lo, hi + 1)), 'box': box(range(nz)), 'sequences': seqs,
-                 'labels': {'names': {str(k): names[k] for k in used}, 'groups': {str(k): M['labels']['groups'][str(k)] for k in used},
+                 'labels': {'per_sequence': seqlab, 'names': {str(k): names[k] for k in used}, 'groups': {str(k): M['labels']['groups'][str(k)] for k in used},
                             'colours': {str(k): M['labels']['colours'][str(k)] for k in used}},
                  'levels': levels, 'unconfirmed': unconfirmed,
                  'geo': {'o': [round(float(v), 3) for v in O], 'ex': [round(float(v), 5) for v in ex], 'ey': [round(float(v), 5) for v in ey], 'ez': [round(float(v), 5) for v in ez]},
