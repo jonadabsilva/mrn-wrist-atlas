@@ -109,7 +109,7 @@ function fibreField(P, I, F) {
       ar[b] += ww * (re[a] * c - im[a] * sn); ai[b] += ww * (im[a] * c + re[a] * sn); }      /* psi_b ~ e^{+i om} psi_a */
     for (let i = 0; i < nv; i++) { const l = Math.hypot(ar[i], ai[i]) || 1; re[i] = ar[i] / l; im[i] = ai[i] / l; }
   }
-  return {c: re, s: im, v: solve(f), f: f};
+  return {c: re, s: im, v: solve(f), f: f, w: w1};
 }
 /* muscle: shallow fibre bundles across u (about 1.6 mm), broken along their length; aux = closeness to tendon or
    retinaculum, where the bundles fade into smooth tendon */
@@ -153,12 +153,12 @@ function taubin(P, I, it) {
 }
 function build(kind, P, I, F, X, O, D, levels) {
   P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null;
-  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 25); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s]; V = ff.v; F = ff.f; }   /* smooth shapes first */
-  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}] : [])};
+  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 25); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s, ff.w]; V = ff.v; F = ff.f; }   /* smooth shapes first */
+  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}, {a: U[2], k: 1}] : [])};
   for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A);
-  const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null;
+  const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null, W2 = U ? r.A[6].a : null;
   if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
-  return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2};
+  return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2, W: W2};
 }
 const Relief = {smooth: (P, I, it) => { P = Float32Array.from(P); taubin(P, I, it); return P; }, build: build, refine: refine, normals: normals, vnoise: vnoise};
 if (typeof module !== 'undefined' && module.exports) module.exports = Relief; else root.Relief = Relief;
