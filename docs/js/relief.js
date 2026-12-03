@@ -28,14 +28,14 @@ function normals(P, I) {
   return N;
 }
 /* one refinement step; A = per-vertex attributes [{a: Float32Array, k: components}], interpolated linearly */
-function refine(P, I, A) {
+function refine(P, I, A, linear) {
   const N = normals(P, I), nv = P.length / 3, map = new Map(), Pn = [], An = A.map(() => []);
   const mid = (i, j) => {
     const key = i < j ? i * nv + j : j * nv + i; let m = map.get(key); if (m !== undefined) return m;
     m = nv + Pn.length / 3; map.set(key, m);
     const vx = P[3 * j] - P[3 * i], vy = P[3 * j + 1] - P[3 * i + 1], vz = P[3 * j + 2] - P[3 * i + 2];
     const d0 = vx * N[3 * i] + vy * N[3 * i + 1] + vz * N[3 * i + 2], d1 = vx * N[3 * j] + vy * N[3 * j + 1] + vz * N[3 * j + 2];
-    for (let c = 0; c < 3; c++) Pn.push(0.5 * (P[3 * i + c] + P[3 * j + c]) + (-d0 * N[3 * i + c] + d1 * N[3 * j + c]) / 8);   /* cubic Hermite midpoint */
+    for (let c = 0; c < 3; c++) Pn.push(0.5 * (P[3 * i + c] + P[3 * j + c]) + (linear ? 0 : (-d0 * N[3 * i + c] + d1 * N[3 * j + c]) / 8));   /* cubic Hermite midpoint (straight for shapes that are smooth already) */
     A.forEach((x, q) => { for (let c = 0; c < x.k; c++) An[q].push(0.5 * (x.a[x.k * i + c] + x.a[x.k * j + c])); });
     return m;
   };
@@ -151,13 +151,37 @@ function taubin(P, I, it) {
     for (let i = 0; i < n; i++) if (cnt[i]) for (let c = 0; c < 3; c++) P[3 * i + c] += lam * (nb[3 * i + c] / cnt[i] - P[3 * i + c]);
   }
 }
-function build(kind, P, I, F, X, O, D, levels) {
-  P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null;
-  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 25); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s, ff.w]; V = ff.v; F = ff.f; }   /* smooth shapes first */
-  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}, {a: U[2], k: 1}] : [])};
-  for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A);
+/* muscle with its fibre phase from the shape builder (PH: cos and sin of the angle around its path, bundles around it, position along it):
+   bundles rise across the fibres, deeper grooves every fourth bundle (perimysium); they fade into the tendinous part */
+function muscle12(P, N, X, O, C2, S2, C4, S4, Vf, I) {
+  const n = P.length / 3, kap = new Float32Array(n);   /* curvature at each vertex: the relief stays small where the surface is tight */
+  for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = I[t + e], b = I[t + (e + 1) % 3], dl = Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2]) || 1e-6;
+    const k = Math.hypot(N[3 * a] - N[3 * b], N[3 * a + 1] - N[3 * b + 1], N[3 * a + 2] - N[3 * b + 2]) / dl; if (k > kap[a]) kap[a] = k; if (k > kap[b]) kap[b] = k;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = Math.atan2(S2[i], C2[i]), b = Math.atan2(S4[i], C4[i]);
+    const wq = 0.5 * (vnoise(Vf[i] * 0.12, P[3 * i] * 0.08, P[3 * i + 1] * 0.08) - 0.5);
+    const bundle = 0.5 + 0.5 * Math.cos(2 * a + wq), septum = Math.pow(0.5 + 0.5 * Math.cos(b + 0.5 * wq), 6);   /* smooth profiles: no creases */
+    const swell = 0.75 + 0.5 * vnoise(Vf[i] * 0.15, a, 1.7);
+    const lim = 0.1 / Math.max(kap[i], 0.05), keep = (1 - ss(0.4, 0.9, X[i])) * Math.min(1, lim / 0.3), d = keep * (0.3 * swell * (bundle - 0.5) - 0.22 * septum);   /* mm: bundles and grooves you can see */
+    P[3 * i] += d * N[3 * i]; P[3 * i + 1] += d * N[3 * i + 1]; P[3 * i + 2] += d * N[3 * i + 2];
+    O[i] *= 1 - keep * (0.18 * (1 - bundle) + 0.25 * septum);
+  }
+}
+function build(kind, P, I, F, X, O, D, levels, PH) {
+  P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null, A4 = null;
+  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); }
+  else if (PH) {                                        /* phase from the shape builder: k/2 turns per round = one stripe period per 2 bundles */
+    const n = X.length, c2 = new Float32Array(n), s2 = new Float32Array(n), c4 = new Float32Array(n), s4 = new Float32Array(n), w = new Float32Array(n).fill(1);
+    for (let i = 0; i < n; i++) { const t = Math.atan2(PH.s[i], PH.c[i]), k = PH.k[i] || 4; c2[i] = Math.cos(k / 2 * t); s2[i] = Math.sin(k / 2 * t); c4[i] = Math.cos(k / 4 * t); s4[i] = Math.sin(k / 4 * t); }
+    U = [c2, s2, w]; V = Float32Array.from(PH.v); A4 = [c4, s4];
+  } else { taubin(P, I, 25); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s, ff.w]; V = ff.v; F = ff.f; }   /* smooth shapes first */
+  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}, {a: U[2], k: 1}] : []).concat(A4 ? [{a: A4[0], k: 1}, {a: A4[1], k: 1}] : [])};
+  for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A, !!PH);
   const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null, W2 = U ? r.A[6].a : null;
-  if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
+  if (kind === 'muscle' && A4) muscle12(r.P, N, X2, r.A[2].a, Cs, Sn, r.A[7].a, r.A[8].a, V2, r.I);
+  else if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
   return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2, W: W2};
 }
 const Relief = {smooth: (P, I, it) => { P = Float32Array.from(P); taubin(P, I, it); return P; }, build: build, refine: refine, normals: normals, vnoise: vnoise};
