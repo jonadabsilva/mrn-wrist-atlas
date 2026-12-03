@@ -103,7 +103,7 @@ T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => {
    col: base colour; mix: share of the structure's own colour; shine, spec: satin highlight; sss: colour of scattered light;
    tint: colour of contact shadows; streak: faint lines along the fibres (0 none); grain: bone texture. */
 const LOOK = {
-  muscle: {col: [0.72, 0.36, 0.31], mix: 0.04, shine: 14, spec: 0.08, opaque: true, sss: [0.42, 0.16, 0.12], tint: [0.5, 0.3, 0.3]},
+  muscle: {col: [0.72, 0.36, 0.31], mix: 0.04, shine: 10, spec: 0.04, opaque: true, sss: [0.42, 0.16, 0.12], tint: [0.5, 0.3, 0.3]},
   'flexor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
   'extensor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
   ligament: {col: [0.72, 0.7, 0.68], mix: 0.08, shine: 24, spec: 0.18, sss: [0.2, 0.18, 0.18], tint: [0.62, 0.62, 0.68], streak: 1},
@@ -121,6 +121,8 @@ T.material = function (C, s) {
   if (S.look !== 'anat' || !L) return new THREE.MeshLambertMaterial({color: base, side: THREE.DoubleSide, transparent: op0 < 1, opacity: op0, depthWrite: op0 >= 1});
   const col = new THREE.Color(L.col[0], L.col[1], L.col[2]).lerp(base, L.mix), op = L.opaque ? 1 : L.opacity !== undefined ? Math.min(L.opacity, Math.max(op0, 0.5)) : op0;
   const mat = new THREE.MeshPhongMaterial({color: col, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, shininess: L.shine, specular: new THREE.Color(L.spec, L.spec, L.spec)});
+  if (s.group === 'muscle' && s.attr) mat.side = THREE.FrontSide;   /* closed, outward-facing surface: folded slivers are not lit from inside */
+  if (s.group === 'muscle') { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -4; }   /* a muscle wins where its surface meets a sheet or tendon (no white specks) */
   const has = !!s.attr, mus = s.group === 'muscle' && has, bone = s.group === 'bone', skin = s.group === 'skin', streak = !!L.streak && has;
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\nattribute float ao;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\nfloat ao = 1.0;\n') +
@@ -147,9 +149,9 @@ T.material = function (C, s) {
             float l2 = lineAt(p2, 0.06) * smoothstep(0.35, 0.7, vnoise(vec3(vAlong * 0.18, floor(p2 + 0.5) * 1.3, 2.1)));
             float l3 = lineAt(p3, 0.08) * smoothstep(0.3, 0.6, vnoise(vec3(vAlong * 0.3, floor(p3 + 0.5) * 1.1, 4.7)));
             float band = vnoise(vec3(vAlong * 0.035, p1 * 0.25, 0.0) + vObj * 0.06), roll = 0.5 + 0.5 * cos(6.2832 * p1);     /* bundles rounded a little */
-            td = smoothstep(0.5, 0.95, vAux); float lf = (1.0 - td) * smoothstep(0.3, 0.8, vW);     /* no lines where the fibres run into the surface */
+            td = smoothstep(0.75, 1.0, vAux); float lf = (1.0 - td) * smoothstep(0.3, 0.8, vW);     /* no lines where the fibres run into the surface */
             diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - lf * (0.16 * l1 + 0.11 * l2 + 0.07 * l3 + 0.06 * (1.0 - roll)));
-            hb = -lf * (0.02 * l1 + 0.01 * l2 + 0.005 * l3);
+            hb = 0.0;                                                     /* the bundles are in the mesh; fine lines only in colour */
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.86, 0.85), td * 0.85);` : ''}
           ${streak ? `/* faint folds along tendons, ligaments, retinacula and nerves: noise drawn out along the structure */
             vec3 q = vObj - 0.94 * dot(vObj, vFd) * vFd; float sk = vnoise(q * 1.4) * 0.6 + vnoise(q * 4.0) * 0.4, wq = clamp(0.25 / (3.0 * max(length(fwidth(vObj)), 1e-4)) - 0.5, 0.0, 1.0);
@@ -182,9 +184,11 @@ T.build = function (C) {
     if (s.attr) {                      /* fibre direction and tendinous or articular share per vertex (int8 x 4) */
       const B = (m.look && m.look.attr_bytes) || 4, a = new Int8Array(A.b64(s.attr).buffer), nv = a.length / B; let fd = new Float32Array(nv * 3), ax = new Float32Array(nv), ao = new Float32Array(nv);
       for (let i = 0; i < nv; i++) { fd[3 * i] = a[B * i] / 127; fd[3 * i + 1] = a[B * i + 1] / 127; fd[3 * i + 2] = a[B * i + 2] / 127; ax[i] = a[B * i + 3] / 127; ao[i] = B > 4 ? a[B * i + 4] / 127 : 1; }
-      if (window.Relief && S.look === 'anat' && !(s.group === 'muscle' || s.group === 'skin')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes */
+      if (window.Relief && S.look === 'anat' && (s.group === 'bone' || s.group === 'ligament')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes (the others carry their relief from the shape builder) */
       if (window.Relief && (s.group === 'muscle' || s.group === 'skin')) {      /* relief built into the mesh: fascicles, veins and wrinkles */
-        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? 2 : 1); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O;
+        let PH = null;                                                      /* fibre phase from the shape builder (9-byte attributes) */
+        if (B >= 9 && s.group === 'muscle') { PH = {c: new Float32Array(nv), s: new Float32Array(nv), k: new Float32Array(nv), v: new Float32Array(nv)}; for (let i = 0; i < nv; i++) { PH.c[i] = a[B * i + 5]; PH.s[i] = a[B * i + 6]; PH.k[i] = a[B * i + 7]; PH.v[i] = a[B * i + 8] * 0.75; } if (!PH.k.some((x) => x > 0)) PH = null; }
+        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? 2 : 1, PH); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O;
         if (r.C) { g.setAttribute('fc', new THREE.BufferAttribute(r.C, 1)); g.setAttribute('fs', new THREE.BufferAttribute(r.S, 1)); g.setAttribute('fv', new THREE.BufferAttribute(r.V, 1)); g.setAttribute('fw', new THREE.BufferAttribute(r.W, 1)); }
       }
       g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1)); g.setAttribute('ao', new THREE.BufferAttribute(ao, 1));
