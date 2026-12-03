@@ -117,7 +117,7 @@ function muscle(P, N, F, X, O, Cs, Sn, Vf) {
   for (let i = 0; i < P.length / 3; i++) {
     const th = 3 * Math.atan2(Sn[i], Cs[i]) + 0.6 * vnoise(P[3 * i] * 0.15, P[3 * i + 1] * 0.15, P[3 * i + 2] * 0.15 + Vf[i] * 0.05);
     const ridge = 0.5 + 0.5 * Math.cos(th);
-    const keep = 1 - ss(0.5, 0.95, X[i]), d = keep * 0.1 * (Math.sqrt(ridge) - 0.75);
+    const keep = 1 - ss(0.5, 0.95, X[i]), d = keep * 0.05 * (Math.sqrt(ridge) - 0.75);
     P[3 * i] += d * N[3 * i]; P[3 * i + 1] += d * N[3 * i + 1]; P[3 * i + 2] += d * N[3 * i + 2];
     O[i] *= 1 - keep * 0.2 * (1 - ridge);
   }
@@ -153,13 +153,13 @@ function taubin(P, I, it) {
 }
 function build(kind, P, I, F, X, O, D, levels) {
   P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null;
-  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 12); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s]; V = ff.v; F = ff.f; }   /* smooth shapes first */
+  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 25); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s]; V = ff.v; F = ff.f; }   /* smooth shapes first */
   let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}] : [])};
   for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A);
   const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null;
   if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
   return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2};
 }
-const Relief = {build: build, refine: refine, normals: normals, vnoise: vnoise};
+const Relief = {smooth: (P, I, it) => { P = Float32Array.from(P); taubin(P, I, it); return P; }, build: build, refine: refine, normals: normals, vnoise: vnoise};
 if (typeof module !== 'undefined' && module.exports) module.exports = Relief; else root.Relief = Relief;
 })(this);
