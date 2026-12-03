@@ -103,7 +103,7 @@ T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => {
    col: base colour; mix: share of the structure's own colour; shine, spec: satin highlight; sss: colour of scattered light;
    tint: colour of contact shadows; streak: faint lines along the fibres (0 none); grain: bone texture. */
 const LOOK = {
-  muscle: {col: [0.8, 0.47, 0.4], mix: 0.04, shine: 14, spec: 0.08, opaque: true, sss: [0.42, 0.16, 0.12], tint: [0.5, 0.3, 0.3]},
+  muscle: {col: [0.72, 0.36, 0.31], mix: 0.04, shine: 14, spec: 0.08, opaque: true, sss: [0.42, 0.16, 0.12], tint: [0.5, 0.3, 0.3]},
   'flexor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
   'extensor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
   ligament: {col: [0.72, 0.7, 0.68], mix: 0.08, shine: 24, spec: 0.18, sss: [0.2, 0.18, 0.18], tint: [0.62, 0.62, 0.68], streak: 1},
@@ -148,7 +148,7 @@ T.material = function (C, s) {
             float l3 = lineAt(p3, 0.08) * smoothstep(0.3, 0.6, vnoise(vec3(vAlong * 0.3, floor(p3 + 0.5) * 1.1, 4.7)));
             float band = vnoise(vec3(vAlong * 0.035, p1 * 0.25, 0.0) + vObj * 0.06), roll = 0.5 + 0.5 * cos(6.2832 * p1);     /* bundles rounded a little */
             td = smoothstep(0.5, 0.95, vAux);
-            diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - (1.0 - td) * (0.12 * l1 + 0.09 * l2 + 0.06 * l3 + 0.05 * (1.0 - roll)));
+            diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - (1.0 - td) * (0.16 * l1 + 0.11 * l2 + 0.07 * l3 + 0.06 * (1.0 - roll)));
             hb = -(1.0 - td) * (0.02 * l1 + 0.01 * l2 + 0.005 * l3);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.86, 0.85), td * 0.85);` : ''}
           ${streak ? `/* faint folds along tendons, ligaments, retinacula and nerves: noise drawn out along the structure */
@@ -164,7 +164,7 @@ T.material = function (C, s) {
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
           float nl = dot(normal, normalize(vec3(0.4, 0.6, 1.0))), nv = abs(dot(normal, normalize(vViewPosition)));
           outgoingLight += diffuseColor.rgb * ${v3(L.sss)} * (1.0 - smoothstep(-0.3, 0.8, nl));                 /* light scattered under the surface */
-          outgoingLight *= mix(0.62, 1.0, smoothstep(0.0, 0.6, nv));                                          /* edges seen side-on darken, as drawn */
+          outgoingLight *= mix(0.7, 1.0, smoothstep(0.0, 0.6, nv));                                          /* edges seen side-on darken, as drawn */
           gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.extensions = {derivatives: true};
