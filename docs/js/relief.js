@@ -1,7 +1,7 @@
 /* Surface relief built into the 3D meshes (round 11). The surfaces from the segmentation are refined once or twice
-   (each triangle split in four, new points placed on the smooth curve between the old ones) and then moved along
-   their normal: muscles get fascicles (bundles about 2 mm wide along the fibre direction, deeper grooves between groups
-   of bundles) that fade into the tendons; the skin gets raised superficial veins and broken transverse wrinkles.
+   (each triangle split in four, new points placed on the smooth curve between the old ones) after smoothing, and then
+   moved along their normal: muscles get shallow fibre bundles along the fibre direction that fade into the tendons;
+   the skin gets soft transverse wrinkles and slightly raised superficial veins.
    The relief is a few tenths of a millimetre, drawn from the shape of each structure: illustrative, not measured. */
 (function (root) {
 'use strict';
@@ -48,61 +48,89 @@ function refine(P, I, A) {
   const A2 = A.map((x, q) => { const y = new Float32Array(x.a.length + An[q].length); y.set(x.a); y.set(An[q], x.a.length); return {a: y, k: x.k}; });
   return {P: P2, I: In, A: A2};
 }
-/* muscle: fascicles run along the muscle's mean fibre direction a; across them the coordinate is the angle around a
-   (seam on the deep side), so the bundles wrap the belly and converge where it narrows into its tendon.
-   aux = closeness to tendon or retinaculum. Returns u (mm across the fibres) for the fine fibres in the shader. */
-function muscle(P, N, F, X, O, D, V) {
-  const W = 2.4, W2 = 7.2, A1 = 0.3, A2 = 0.26, nv = P.length / 3;
-  let ax = 0, ay = 0, az = 0, cx = 0, cy = 0, cz = 0;
-  for (let i = 0; i < nv; i++) { const s = F[3 * i] * F[0] + F[3 * i + 1] * F[1] + F[3 * i + 2] * F[2] < 0 ? -1 : 1; ax += s * F[3 * i]; ay += s * F[3 * i + 1]; az += s * F[3 * i + 2]; cx += P[3 * i]; cy += P[3 * i + 1]; cz += P[3 * i + 2]; }
-  let al = Math.hypot(ax, ay, az); if (al < 1e-6) { ax = D[0]; ay = D[1]; az = D[2]; al = 1; } ax /= al; ay /= al; az /= al; cx /= nv; cy /= nv; cz /= nv;
-  const dot = (x, y, z) => x * ax + y * ay + z * az;
-  let r1x = V[0] - ax * dot(V[0], V[1], V[2]), r1y = V[1] - ay * dot(V[0], V[1], V[2]), r1z = V[2] - az * dot(V[0], V[1], V[2]);
-  if (Math.hypot(r1x, r1y, r1z) < 0.2) { r1x = D[1] * az - D[2] * ay; r1y = D[2] * ax - D[0] * az; r1z = D[0] * ay - D[1] * ax; }
-  const rl = Math.hypot(r1x, r1y, r1z); r1x /= rl; r1y /= rl; r1z /= rl;
-  const r2x = ay * r1z - az * r1y, r2y = az * r1x - ax * r1z, r2z = ax * r1y - ay * r1x;
-  const th = new Float32Array(nv), al2 = new Float32Array(nv); let R = 0;
-  for (let i = 0; i < nv; i++) {
-    const qx = P[3 * i] - cx, qy = P[3 * i + 1] - cy, qz = P[3 * i + 2] - cz, t = dot(qx, qy, qz);
-    const ux = qx - t * ax, uy = qy - t * ay, uz = qz - t * az; th[i] = Math.atan2(ux * r2x + uy * r2y + uz * r2z, ux * r1x + uy * r1y + uz * r1z); al2[i] = t; R += Math.hypot(ux, uy, uz);
+/* fibre field of a muscle: directions smoothed over the surface; a stripe phase across the fibres (e1 = fibre x normal)
+   and a coordinate along them (least squares), so the fibres are long, continuous and follow each muscle without seams */
+function fibreField(P, I, F) {
+  const nv = P.length / 3, N = normals(P, I), seen = new Uint8Array(nv), E = new Map(), adj = Array.from({length: nv}, () => []);
+  for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3], k = a < b ? a * nv + b : b * nv + a; if (!E.has(k)) { E.set(k, [Math.min(a, b), Math.max(a, b)]); adj[a].push(b); adj[b].push(a); } }
+  const f = Float32Array.from(F);                       /* fibre directions have no sign: make neighbours agree */
+  for (let s0 = 0; s0 < nv; s0++) { if (seen[s0]) continue; seen[s0] = 1; const q = [s0];
+    while (q.length) { const i = q.pop(); for (const j of adj[i]) if (!seen[j]) { seen[j] = 1; if (f[3 * i] * f[3 * j] + f[3 * i + 1] * f[3 * j + 1] + f[3 * i + 2] * f[3 * j + 2] < 0) { f[3 * j] *= -1; f[3 * j + 1] *= -1; f[3 * j + 2] *= -1; } q.push(j); } } }
+  for (let it = 0; it < 60; it++) {                  /* the measured directions are noisy: smooth them over the surface (about 8 mm), kept tangent */
+    const acc = new Float32Array(3 * nv);
+    for (let i = 0; i < nv; i++) for (const j of adj[i]) { const sg = f[3 * i] * f[3 * j] + f[3 * i + 1] * f[3 * j + 1] + f[3 * i + 2] * f[3 * j + 2] < 0 ? -1 : 1; for (let c = 0; c < 3; c++) acc[3 * i + c] += sg * f[3 * j + c]; }
+    for (let i = 0; i < nv; i++) {
+      let x = f[3 * i] + acc[3 * i], y = f[3 * i + 1] + acc[3 * i + 1], z = f[3 * i + 2] + acc[3 * i + 2]; const dn = x * N[3 * i] + y * N[3 * i + 1] + z * N[3 * i + 2];
+      x -= dn * N[3 * i]; y -= dn * N[3 * i + 1]; z -= dn * N[3 * i + 2]; const l = Math.hypot(x, y, z); if (l > 1e-6) { f[3 * i] = x / l; f[3 * i + 1] = y / l; f[3 * i + 2] = z / l; }
+    }
   }
-  R /= nv; const n = Math.max(4, Math.round(2 * Math.PI * R / W)), U = new Float32Array(nv), K = new Float32Array(nv);
+  /* illustrations show straight, parallel fibres: pull the smoothed directions towards the muscle's dominant fibre axis */
+  const T = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < nv; i++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) T[3 * r + c] += F[3 * i + r] * F[3 * i + c];
+  let ax = [1, 1, 1]; for (let it = 0; it < 30; it++) { const y = [0, 1, 2].map((r) => T[3 * r] * ax[0] + T[3 * r + 1] * ax[1] + T[3 * r + 2] * ax[2]); const l = Math.hypot(...y) || 1; ax = y.map((v) => v / l); }
   for (let i = 0; i < nv; i++) {
-    const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], b = th[i] / (2 * Math.PI) * n;           /* in bundles */
-    const bw = b + 0.45 * (fbm(x * 0.09, y * 0.09, z * 0.09) - 0.5) + 0.12 * Math.sin(al2[i] * 0.11);     /* bundles meander and twist a little */
-    U[i] = bw * W;
-    const f = fr(bw), r = Math.sqrt(Math.max(0, 1 - (2 * f - 1) * (2 * f - 1))), h1 = Math.pow(r, 0.5);    /* rounded bundle, narrow groove */
-    const g = fr(bw * W / W2 + 0.3 * vnoise(x * 0.05, y * 0.05, z * 0.05)), h2 = ss(0, 0.06, Math.min(g, 1 - g)); /* septum between groups of bundles */
-    const swell = 0.7 + 0.6 * vnoise(al2[i] * 0.16, bw, 1.3);
-    const cap = ss(0.45, 0.8, Math.abs(N[3 * i] * ax + N[3 * i + 1] * ay + N[3 * i + 2] * az));            /* end faces (where the field of view cuts the muscle) stay plain */
-    const keep = (1 - ss(0.5, 0.95, X[i])) * (1 - cap); K[i] = 1 - cap;
-    const d = keep * (A1 * swell * (h1 - 0.7) + A2 * (h2 - 1));
-    P[3 * i] += d * N[3 * i]; P[3 * i + 1] += d * N[3 * i + 1]; P[3 * i + 2] += d * N[3 * i + 2];
-    O[i] *= 1 - keep * (0.45 * (1 - h1) + 0.4 * (1 - h2));                                                 /* the grooves are darker */
+    const sg = f[3 * i] * ax[0] + f[3 * i + 1] * ax[1] + f[3 * i + 2] * ax[2] < 0 ? -0.25 : 0.25;
+    let x = ax[0] + sg * f[3 * i], y = ax[1] + sg * f[3 * i + 1], z = ax[2] + sg * f[3 * i + 2]; const dn = x * N[3 * i] + y * N[3 * i + 1] + z * N[3 * i + 2];
+    x -= dn * N[3 * i]; y -= dn * N[3 * i + 1]; z -= dn * N[3 * i + 2]; const l = Math.hypot(x, y, z); if (l > 1e-3) { f[3 * i] = x / l; f[3 * i + 1] = y / l; f[3 * i + 2] = z / l; }
   }
-  return {U: U, K: K};
+  const e1 = new Float32Array(3 * nv), w1 = new Float32Array(nv);
+  for (let i = 0; i < nv; i++) {
+    const fx = f[3 * i], fy = f[3 * i + 1], fz = f[3 * i + 2], nx = N[3 * i], ny = N[3 * i + 1], nz = N[3 * i + 2];
+    const x = fy * nz - fz * ny, y = fz * nx - fx * nz, z = fx * ny - fy * nx, l = Math.hypot(x, y, z); w1[i] = Math.min(1, l * 1.5);
+    if (l > 1e-4) { e1[3 * i] = x / l; e1[3 * i + 1] = y / l; e1[3 * i + 2] = z / l; }
+  }
+  const ed = [...E.values()], ne = ed.length, ea = new Int32Array(ne), eb = new Int32Array(ne), w = new Float32Array(ne);
+  ed.forEach(([i, j], k) => { ea[k] = i; eb[k] = j; w[k] = 0.05 + w1[i] * w1[j]; });
+  const solve = (D) => {                               /* least squares: x_j - x_i = (p_j - p_i) . mean direction D */
+    const g = new Float32Array(ne);
+    for (let k = 0; k < ne; k++) { const i = ea[k], j = eb[k]; let d = 0; for (let c = 0; c < 3; c++) d += (P[3 * j + c] - P[3 * i + c]) * 0.5 * (D[3 * i + c] + D[3 * j + c]); g[k] = d; }
+    const Ax = (x, y) => { for (let i = 0; i < nv; i++) y[i] = 1e-4 * x[i]; for (let k = 0; k < ne; k++) { const d = w[k] * (x[ea[k]] - x[eb[k]]); y[ea[k]] += d; y[eb[k]] -= d; } };
+    const bv = new Float32Array(nv); for (let k = 0; k < ne; k++) { bv[ea[k]] -= w[k] * g[k]; bv[eb[k]] += w[k] * g[k]; }
+    const x = new Float32Array(nv), r = Float32Array.from(bv), pv = Float32Array.from(bv), Ap = new Float32Array(nv);
+    let rr = 0; for (let i = 0; i < nv; i++) rr += r[i] * r[i];
+    for (let it = 0; it < 150 && rr > 1e-10; it++) {
+      Ax(pv, Ap); let pAp = 0; for (let i = 0; i < nv; i++) pAp += pv[i] * Ap[i]; const al = rr / pAp; let r2 = 0;
+      for (let i = 0; i < nv; i++) { x[i] += al * pv[i]; r[i] -= al * Ap[i]; r2 += r[i] * r[i]; }
+      const be = r2 / rr; rr = r2; for (let i = 0; i < nv; i++) pv[i] = r[i] + be * pv[i];
+    }
+    return x;
+  };
+  /* stripes across the fibres (Knoppel-style stripe field): a unit complex number per vertex whose phase turns by
+     2 pi / W0 per millimetre along e1; started by walking over the mesh, then relaxed so loops close at a few defects */
+  const W0 = 4.8, om = new Float32Array(ne);
+  for (let k = 0; k < ne; k++) { const i = ea[k], j = eb[k]; let d = 0; for (let c = 0; c < 3; c++) d += (P[3 * j + c] - P[3 * i + c]) * 0.5 * (e1[3 * i + c] + e1[3 * j + c]); om[k] = 2 * Math.PI * d / W0; }
+  const re = new Float32Array(nv), im = new Float32Array(nv), done = new Uint8Array(nv), nbE = Array.from({length: nv}, () => []);
+  for (let k = 0; k < ne; k++) { nbE[ea[k]].push(k); nbE[eb[k]].push(k); }
+  for (let s0 = 0; s0 < nv; s0++) { if (done[s0]) continue; done[s0] = 1; re[s0] = 1; const q = [s0];
+    for (let h = 0; h < q.length; h++) { const i = q[h]; for (const k of nbE[i]) { const j = ea[k] === i ? eb[k] : ea[k]; if (done[j]) continue; const a = ea[k] === i ? om[k] : -om[k]; re[j] = re[i] * Math.cos(a) - im[i] * Math.sin(a); im[j] = re[i] * Math.sin(a) + im[i] * Math.cos(a); done[j] = 1; q.push(j); } } }
+  for (let it = 0; it < 120; it++) {
+    const ar = Float32Array.from(re), ai = Float32Array.from(im);
+    for (let k = 0; k < ne; k++) { const a = ea[k], b = eb[k], c = Math.cos(om[k]), sn = Math.sin(om[k]), ww = w[k];
+      ar[a] += ww * (re[b] * c + im[b] * sn); ai[a] += ww * (im[b] * c - re[b] * sn);       /* psi_a ~ e^{-i om} psi_b */
+      ar[b] += ww * (re[a] * c - im[a] * sn); ai[b] += ww * (im[a] * c + re[a] * sn); }      /* psi_b ~ e^{+i om} psi_a */
+    for (let i = 0; i < nv; i++) { const l = Math.hypot(ar[i], ai[i]) || 1; re[i] = ar[i] / l; im[i] = ai[i] / l; }
+  }
+  return {c: re, s: im, v: solve(f), f: f};
 }
-/* skin: aux = closeness to a superficial vein; wrinkles run across the limb (distal axis D) and break up.
-   Returns u, the distance around the limb (mm, seam on the side opposite V), for the fine skin lines in the shader. */
-function skin(P, N, X, D, V) {
-  const nv = P.length / 3; let cx = 0, cy = 0, cz = 0; for (let i = 0; i < nv; i++) { cx += P[3 * i]; cy += P[3 * i + 1]; cz += P[3 * i + 2]; } cx /= nv; cy /= nv; cz /= nv;
-  const vd = V[0] * D[0] + V[1] * D[1] + V[2] * D[2]; let r1 = [V[0] - vd * D[0], V[1] - vd * D[1], V[2] - vd * D[2]]; const l = Math.hypot(...r1); r1 = r1.map((x) => x / l);
-  const r2 = [D[1] * r1[2] - D[2] * r1[1], D[2] * r1[0] - D[0] * r1[2], D[0] * r1[1] - D[1] * r1[0]], th = new Float32Array(nv); let R = 0;
-  for (let i = 0; i < nv; i++) {
-    const qx = P[3 * i] - cx, qy = P[3 * i + 1] - cy, qz = P[3 * i + 2] - cz, t = qx * D[0] + qy * D[1] + qz * D[2], ux = qx - t * D[0], uy = qy - t * D[1], uz = qz - t * D[2];
-    th[i] = Math.atan2(ux * r2[0] + uy * r2[1] + uz * r2[2], ux * r1[0] + uy * r1[1] + uz * r1[2]); R += Math.hypot(ux, uy, uz);
+/* muscle: shallow fibre bundles across u (about 1.6 mm), broken along their length; aux = closeness to tendon or
+   retinaculum, where the bundles fade into smooth tendon */
+function muscle(P, N, F, X, O, Cs, Sn, Vf) {
+  for (let i = 0; i < P.length / 3; i++) {
+    const th = 3 * Math.atan2(Sn[i], Cs[i]) + 0.6 * vnoise(P[3 * i] * 0.15, P[3 * i + 1] * 0.15, P[3 * i + 2] * 0.15 + Vf[i] * 0.05);
+    const ridge = 0.5 + 0.5 * Math.cos(th);
+    const keep = 1 - ss(0.5, 0.95, X[i]), d = keep * 0.1 * (Math.sqrt(ridge) - 0.75);
+    P[3 * i] += d * N[3 * i]; P[3 * i + 1] += d * N[3 * i + 1]; P[3 * i + 2] += d * N[3 * i + 2];
+    O[i] *= 1 - keep * 0.2 * (1 - ridge);
   }
-  R /= nv; const PL = 0.9, n = Math.round(2 * Math.PI * R / PL), U = new Float32Array(nv), K = new Float32Array(nv).fill(1);
-  for (let i = 0; i < nv; i++) {
+}
+/* skin: soft transverse wrinkles that come and go (distal axis D); veins (aux) lift the skin a little */
+function skin(P, N, X, D) {
+  for (let i = 0; i < P.length / 3; i++) {
     const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-    U[i] = th[i] / (2 * Math.PI) * n * PL;
     const s = D[0] * x + D[1] * y + D[2] * z + 4.2 * (fbm(x * 0.06, y * 0.06, z * 0.06) - 0.5);
-    const f = fr(s / 4.5), groove = Math.exp(-Math.pow((f - 0.5) / 0.11, 2)), broken = ss(0.45, 0.75, vnoise(x * 0.08 + 11, y * 0.08, z * 0.08));
-    const vein = 0.45 * ss(0.5, 0.9, X[i]);
-    const d = vein - 0.24 * groove * broken;
+    const f = fr(s / 5.5), groove = Math.exp(-Math.pow((f - 0.5) / 0.16, 2)), broken = ss(0.5, 0.8, vnoise(x * 0.07 + 11, y * 0.07, z * 0.07));
+    const d = 0.3 * ss(0.5, 0.9, X[i]) - 0.16 * groove * broken;
     P[3 * i] += d * N[3 * i]; P[3 * i + 1] += d * N[3 * i + 1]; P[3 * i + 2] += d * N[3 * i + 2];
   }
-  return {U: U, K: K};
 }
 /* closeness to a tendon is smoothed over the surface (about 5 mm) so that only real tendinous ends turn white */
 function smoothOn(I, X, it) {
@@ -123,14 +151,14 @@ function taubin(P, I, it) {
     for (let i = 0; i < n; i++) if (cnt[i]) for (let c = 0; c < 3; c++) P[3 * i + c] += lam * (nb[3 * i + c] / cnt[i] - P[3 * i + c]);
   }
 }
-function build(kind, P, I, F, X, O, D, levels, V) {
-  if (kind === 'skin') { P = Float32Array.from(P); taubin(P, I, 25); X = Float32Array.from(X); smoothOn(I, X, 6); }
-  if (kind === 'muscle') { X = Float32Array.from(X); smoothOn(I, X, 40); }
-  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}]};
+function build(kind, P, I, F, X, O, D, levels) {
+  P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null;
+  if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); } else { taubin(P, I, 12); smoothOn(I, X, 40); const ff = fibreField(P, I, F); U = [ff.c, ff.s]; V = ff.v; F = ff.f; }   /* smooth shapes first */
+  let r = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}].concat(U ? [{a: U[0], k: 1}, {a: U[1], k: 1}, {a: V, k: 1}] : [])};
   for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A);
-  const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a;
-  const u = kind === 'muscle' ? muscle(r.P, N, F2, X2, r.A[2].a, D, V || [0, 1, 0]) : skin(r.P, N, X2, D, V || [1, 0, 0]);
-  return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, U: u.U, K: u.K, N: normals(r.P, r.I)};
+  const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null;
+  if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
+  return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2};
 }
 const Relief = {build: build, refine: refine, normals: normals, vnoise: vnoise};
 if (typeof module !== 'undefined' && module.exports) module.exports = Relief; else root.Relief = Relief;
