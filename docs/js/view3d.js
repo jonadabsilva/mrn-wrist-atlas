@@ -124,12 +124,12 @@ T.material = function (C, s) {
   const has = !!s.attr, mus = s.group === 'muscle' && has, bone = s.group === 'bone', skin = s.group === 'skin', streak = !!L.streak && has;
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\nattribute float ao;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\nfloat ao = 1.0;\n') +
-      (mus ? 'attribute float fc;\nattribute float fs;\nattribute float fv;\n' : '') +
-      'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
+      (mus ? 'attribute float fc;\nattribute float fs;\nattribute float fv;\nattribute float fw;\n' : '') +
+      'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vW;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vFd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0); vAux = aux; vAo = ao; vObj = position;
-        vPh = ${mus ? 'vec2(fc, fs)' : 'vec2(1.0, 0.0)'}; vAlong = ${mus ? 'fv' : 'dot(position, vFd)'};`);
-    sh.fragmentShader = 'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
+        vPh = ${mus ? 'vec2(fc, fs)' : 'vec2(1.0, 0.0)'}; vW = ${mus ? 'fw' : '1.0'}; vAlong = ${mus ? 'fv' : 'dot(position, vFd)'};`);
+    sh.fragmentShader = 'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vW;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
       'float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
       'float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }\n' +
       /* bump from a height field in millimetres (screen-space derivatives), for detail finer than the mesh */
@@ -147,9 +147,9 @@ T.material = function (C, s) {
             float l2 = lineAt(p2, 0.06) * smoothstep(0.35, 0.7, vnoise(vec3(vAlong * 0.18, floor(p2 + 0.5) * 1.3, 2.1)));
             float l3 = lineAt(p3, 0.08) * smoothstep(0.3, 0.6, vnoise(vec3(vAlong * 0.3, floor(p3 + 0.5) * 1.1, 4.7)));
             float band = vnoise(vec3(vAlong * 0.035, p1 * 0.25, 0.0) + vObj * 0.06), roll = 0.5 + 0.5 * cos(6.2832 * p1);     /* bundles rounded a little */
-            td = smoothstep(0.5, 0.95, vAux);
-            diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - (1.0 - td) * (0.16 * l1 + 0.11 * l2 + 0.07 * l3 + 0.06 * (1.0 - roll)));
-            hb = -(1.0 - td) * (0.02 * l1 + 0.01 * l2 + 0.005 * l3);
+            td = smoothstep(0.5, 0.95, vAux); float lf = (1.0 - td) * smoothstep(0.3, 0.8, vW);     /* no lines where the fibres run into the surface */
+            diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - lf * (0.16 * l1 + 0.11 * l2 + 0.07 * l3 + 0.06 * (1.0 - roll)));
+            hb = -lf * (0.02 * l1 + 0.01 * l2 + 0.005 * l3);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.86, 0.85), td * 0.85);` : ''}
           ${streak ? `/* faint folds along tendons, ligaments, retinacula and nerves: noise drawn out along the structure */
             vec3 q = vObj - 0.94 * dot(vObj, vFd) * vFd; float sk = vnoise(q * 1.4) * 0.6 + vnoise(q * 4.0) * 0.4, wq = clamp(0.25 / (3.0 * max(length(fwidth(vObj)), 1e-4)) - 0.5, 0.0, 1.0);
@@ -185,7 +185,7 @@ T.build = function (C) {
       if (window.Relief && S.look === 'anat' && !(s.group === 'muscle' || s.group === 'skin')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes */
       if (window.Relief && (s.group === 'muscle' || s.group === 'skin')) {      /* relief built into the mesh: fascicles, veins and wrinkles */
         const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? 2 : 1); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O;
-        if (r.C) { g.setAttribute('fc', new THREE.BufferAttribute(r.C, 1)); g.setAttribute('fs', new THREE.BufferAttribute(r.S, 1)); g.setAttribute('fv', new THREE.BufferAttribute(r.V, 1)); }
+        if (r.C) { g.setAttribute('fc', new THREE.BufferAttribute(r.C, 1)); g.setAttribute('fs', new THREE.BufferAttribute(r.S, 1)); g.setAttribute('fv', new THREE.BufferAttribute(r.V, 1)); g.setAttribute('fw', new THREE.BufferAttribute(r.W, 1)); }
       }
       g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1)); g.setAttribute('ao', new THREE.BufferAttribute(ao, 1));
     }
