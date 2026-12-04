@@ -160,7 +160,7 @@ function muscle12(P, N, X, O, C2, S2, C4, S4, Vf, I) {
     const k = Math.hypot(N[3 * a] - N[3 * b], N[3 * a + 1] - N[3 * b + 1], N[3 * a + 2] - N[3 * b + 2]) / dl; if (k > kap[a]) kap[a] = k; if (k > kap[b]) kap[b] = k;
   }
   for (let i = 0; i < n; i++) {
-    const a = Math.atan2(S2[i], C2[i]), b = Math.atan2(S4[i], C4[i]);
+    const a = Math.atan2(S2[i], C2[i]), b = C4 ? Math.atan2(S4[i], C4[i]) : a;   /* without a quarter phase: a groove every second bundle */
     const wq = 0.5 * (vnoise(Vf[i] * 0.12, P[3 * i] * 0.08, P[3 * i + 1] * 0.08) - 0.5);
     const bundle = 0.5 + 0.5 * Math.cos(2 * a + wq), septum = Math.pow(0.5 + 0.5 * Math.cos(b + 0.5 * wq), 6);   /* smooth profiles: no creases */
     const swell = 0.75 + 0.5 * vnoise(Vf[i] * 0.15, a, 1.7);
@@ -181,7 +181,7 @@ function build(kind, P, I, F, X, O, D, levels, PH) {
   for (let l = 0; l < levels; l++) r = refine(r.P, r.I, r.A, !!PH);
   const N = normals(r.P, r.I), F2 = r.A[0].a, X2 = r.A[1].a, Cs = U ? r.A[3].a : null, Sn = U ? r.A[4].a : null, V2 = U ? r.A[5].a : null, W2 = U ? r.A[6].a : null;
   if (kind === 'muscle' && A4) muscle12(r.P, N, X2, r.A[2].a, Cs, Sn, r.A[7].a, r.A[8].a, V2, r.I);
-  else if (kind === 'muscle') muscle(r.P, N, F2, X2, r.A[2].a, Cs, Sn, V2); else skin(r.P, N, X2, D);
+  else if (kind === 'muscle') muscle12(r.P, N, X2, r.A[2].a, Cs, Sn, null, null, V2, r.I); else skin(r.P, N, X2, D);
   return {P: r.P, I: r.I, F: F2, X: X2, O: r.A[2].a, C: Cs, S: Sn, V: V2, W: W2};
 }
 const Relief = {smooth: (P, I, it) => { P = Float32Array.from(P); taubin(P, I, it); return P; }, build: build, refine: refine, normals: normals, vnoise: vnoise};

@@ -158,7 +158,7 @@ T.material = function (C, s) {
             diffuseColor.rgb *= 1.0 - 0.14 * wq * sk; hb = 0.015 * wq * sk;` : ''}
           ${bone ? 'diffuseColor.rgb *= 0.93 + 0.07 * vnoise(vObj * 1.6) + 0.03 * vnoise(vObj * 5.0); float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.88, 0.92), ca * 0.75);' : ''}
           ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.5, 0.68), 0.3 * smoothstep(0.5, 0.9, vAux));' : ''}
-          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), smoothstep(0.0, 0.85, clamp(vAo, 0.0, 1.0)));      /* coloured shadow where structures touch */`)
+          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.45 + 0.55 * smoothstep(0.0, 0.85, clamp(vAo, 0.0, 1.0)));      /* coloured shadow where structures touch, kept light */`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           ${mus || streak ? 'normal = bumpN(-vViewPosition, normal, hb, faceDirection);' : ''}`)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
