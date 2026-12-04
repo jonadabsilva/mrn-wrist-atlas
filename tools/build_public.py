@@ -263,7 +263,7 @@ def public_meshes(m, M, warn):
     out = {'unit': m['unit'], 'centre': m['centre'], 'palmar': m['palmar'], 'distal': m['distal'], 'radial': m['radial'], 'length_mm': m['length_mm']}
     out['structures'] = [{'id': s['id'], 'name': s['name'], 'group': s['group'], 'colour': s['colour'], 'opacity': s.get('opacity', 1),
                           'show': s.get('show', True), 'wide': bool(s.get('wide')), 'pos': s['pos'], 'idx': s['idx'], **({'attr': s['attr']} if s.get('attr') else {})} for s in m.get('structures') or []]
-    if m.get('look'): out['look'] = {'note': m['look']['note']}
+    if m.get('look'): out['look'] = {k: m['look'][k] for k in ('note', 'attr_bytes') if k in m['look']}   # attr_bytes: the viewer's stride for the per-vertex attributes
     n = m['nerve']
     out['nerve'] = {'pos': n['pos'], 'idx': n['idx'], 'fa': n['fa'], 'accepted': n['accepted'], 'slices': [M['slices'].index(s) for s in n['slices']], 'ring': n['ring']}
 
