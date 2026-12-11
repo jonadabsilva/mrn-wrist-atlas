@@ -117,18 +117,19 @@ T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => {
    tint: colour of contact shadows; streak: faint lines along the fibres (0 none); grain: bone texture. */
 const LOOK = {
   muscle: {col: [0.68, 0.35, 0.32], mix: 0.03, shine: 22, spec: 0.10, opaque: true, sss: [0.30, 0.08, 0.07], tint: [0.40, 0.20, 0.22]},
-  'flexor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1},
-  'extensor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1},
+  'flexor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1.4},
+  'extensor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1.4},
   ligament: {col: [0.82, 0.80, 0.76], mix: 0.05, shine: 26, spec: 0.14, sss: [0.2, 0.18, 0.18], tint: [0.58, 0.58, 0.64], streak: 1.0},
-  'retinaculum or fascia': {col: [0.78, 0.77, 0.74], mix: 0.03, shine: 30, spec: 0.16, opacity: 0.95, sss: [0.08, 0.07, 0.07], tint: [0.56, 0.57, 0.64], streak: 1.2},
+  'retinaculum or fascia': {col: [0.86, 0.85, 0.82], mix: 0.03, shine: 18, spec: 0.09, opacity: 0.86, sss: [0.16, 0.14, 0.14], tint: [0.60, 0.60, 0.66], streak: 0.9},
   nerve: {col: [0.86, 0.74, 0.42], mix: 0.08, shine: 20, spec: 0.12, sss: [0.3, 0.22, 0.1], tint: [0.58, 0.5, 0.38], streak: 1},
   artery: {col: [0.66, 0.19, 0.17], mix: 0.06, shine: 26, spec: 0.16, sss: [0.35, 0.08, 0.08], tint: [0.45, 0.24, 0.3]},
   vein: {col: [0.28, 0.32, 0.56], mix: 0.06, shine: 26, spec: 0.14, sss: [0.2, 0.14, 0.28], tint: [0.4, 0.34, 0.5]},
   bone: {col: [0.88, 0.81, 0.69], mix: 0.03, shine: 14, spec: 0.08, grain: 1, sss: [0.2, 0.16, 0.1], tint: [0.56, 0.5, 0.44]},
-  skin: {col: [0.84, 0.66, 0.58], mix: 0.0, shine: 12, spec: 0.05, opacity: 0.3, sss: [0.5, 0.22, 0.16], tint: [0.6, 0.42, 0.4]}
+  skin: {col: [0.88, 0.72, 0.64], mix: 0.0, shine: 12, spec: 0.05, opacity: 0.3, sss: [0.5, 0.22, 0.16], tint: [0.6, 0.42, 0.4]}
 };
 const CUT = {muscle: 'vec3(0.50, 0.16, 0.14) * (0.72 + 0.5 * cell)', bone: 'mix(vec3(0.86, 0.82, 0.70), vec3(0.62, 0.40, 0.31) * (0.7 + 0.55 * cell), smoothstep(1.0, 1.9, cd))', nerve: 'mix(vec3(0.93, 0.86, 0.62), vec3(0.78, 0.62, 0.30), smoothstep(0.45, 0.6, cell))',
-  artery: 'mix(vec3(0.80, 0.42, 0.40), vec3(0.20, 0.03, 0.03), smoothstep(0.3, 0.55, cd))', vein: 'mix(vec3(0.50, 0.48, 0.70), vec3(0.10, 0.06, 0.20), smoothstep(0.2, 0.4, cd))', skin: 'vec3(0.86, 0.70, 0.62)'};
+  artery: 'mix(vec3(0.80, 0.42, 0.40), vec3(0.20, 0.03, 0.03), smoothstep(0.3, 0.55, cd))', vein: 'mix(vec3(0.50, 0.48, 0.70), vec3(0.10, 0.06, 0.20), smoothstep(0.2, 0.4, cd))', skin: 'vec3(0.86, 0.70, 0.62)',
+  'flexor tendon': 'mix(vec3(0.86, 0.82, 0.78), vec3(0.64, 0.55, 0.52), smoothstep(0.55, 0.7, vnoise(vObj * 5.0)))', 'extensor tendon': 'mix(vec3(0.86, 0.82, 0.78), vec3(0.64, 0.55, 0.52), smoothstep(0.55, 0.7, vnoise(vObj * 5.0)))'};
 S.look = S.look || 'anat';
 const v3 = (a) => 'vec3(' + a.map((x) => x.toFixed(3)).join(', ') + ')';
 T.material = function (C, s) {
@@ -162,28 +163,28 @@ T.material = function (C, s) {
                from that focus is constant along each fibre and converges with them */
             vec3 w = normalize(vObj - uFocus.xyz) * uFocus.w; float f1 = vnoise(w * 0.3), f2 = vnoise(w * 0.9 + 3.1), f3 = vnoise(w * 2.1 + 1.7), f4 = vnoise(w * 4.6);
             float fib = 0.5 + 0.16 * (f1 - 0.5) + 0.34 * (f2 - 0.5) * LOD(0.9) + 0.40 * (f3 - 0.5) * LOD(2.1) + 0.30 * (f4 - 0.5) * LOD(4.6);
-            td = smoothstep(0.3, 0.8, max(vAux, 0.0) + 0.9 * (f2 - 0.5) * step(0.05, vAux));                 /* tendinous part, its edge drawn out along the fibres */
-            diffuseColor.rgb *= 0.62 + 0.76 * fib; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.58, 0.52), 0.35 * smoothstep(0.55, 0.78, fib));
+            td = smoothstep(0.35, 0.95, max(vAux, 0.0) + 0.6 * (f2 - 0.5) * smoothstep(0.05, 0.45, vAux));                 /* tendinous part, its edge drawn out along the fibres */
+            diffuseColor.rgb *= 0.62 + 0.76 * fib; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.58, 0.52), 0.18 * smoothstep(0.55, 0.78, fib));
             hb = 0.05 * f2 * LOD(0.9) + 0.07 * f3 * LOD(2.1) + 0.035 * f4 * LOD(4.6);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.83, 0.82) * (0.9 + 0.2 * f3), td * 0.75);` : ''}
           ${streak ? `/* fibres along tendons, nerves, ligaments and retinacula */
-            vec3 q = ${tube ? 'vec3(normalize(vT.xy + 1e-5) * 1.2, vT.z * 0.1)' : '(uFocus.w > 3999.0 ? vec3(dot(vObj, normalize(vB + 1e-5)) * 2.2, dot(vObj, vFd) * 0.12, 0.0) : normalize(vObj - uFocus.xyz) * uFocus.w * 0.8)'}; float s1 = vnoise(q), s2 = vnoise(q * 2.9 + 1.3), s3 = vnoise(q * 7.0);
+            vec3 q = ${tube ? 'vec3(normalize(vT.xy + 1e-5) * 2.4, vT.z * 0.1)' : '(uFocus.w > 3999.0 ? vec3(dot(vObj, normalize(vB + 1e-5)) * 1.4, dot(vObj, vFd) * 0.3, 0.0) : normalize(vObj - uFocus.xyz) * uFocus.w * 0.8)'}; float s1 = vnoise(q), s2 = vnoise(q * 2.9 + 1.3), s3 = vnoise(q * 7.0);
             float sk = 0.45 * s1 + 0.35 * s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.2 * s3 * LOD(${tube ? '4.0' : '9.0'});
             diffuseColor.rgb *= 1.0 - ${(0.26 * Math.min(streak, 1.8)).toFixed(3)} * sk; hb = ${(0.035 * streak).toFixed(3)} * (s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.5 * s3 * LOD(${tube ? '4.0' : '9.0'}));` : ''}
           ${bone ? 'diffuseColor.rgb *= 0.93 + 0.07 * vnoise(vObj * 1.6) + 0.04 * vnoise(vObj * 5.0) * LOD(5.0); float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.80, 0.86), ca * 0.7); hb = 0.02 * vnoise(vObj * 6.0) * LOD(6.0) * (1.0 - ca);' : ''}
           ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1));' : ''}
           if (isCut > 0.5) { float cell = vnoise(vObj * 2.6) * 0.6 + vnoise(vObj * 6.5) * 0.4; diffuseColor.rgb = ${cut}; diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 0.35, cd); hb = 0.0; td = 0.0; }   /* face cut by the end of the slab */
           float aoa = clamp(vAo, 0.0, 1.0) * mix(1.0, clamp(vAo2, 0.0, 1.0), uCover);
-          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.3 + 0.7 * smoothstep(0.0, 0.9, aoa));      /* coloured shadow where structures touch */`)
+          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.2 + 0.8 * smoothstep(0.0, 0.9, aoa));      /* coloured shadow where structures touch */`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           ${mus || streak || bone ? 'normal = bumpN(-vViewPosition, normal, hb, faceDirection);' : ''}`)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-          ${mus ? 'material.specularColor *= (0.35 + 1.3 * smoothstep(0.4, 0.7, fib)) * (1.0 + 2.0 * td); material.specularShininess = mix(material.specularShininess, 40.0, td);' : ''}${bone ? 'material.specularColor *= 1.0 + 0.6 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 30.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
+          ${mus ? 'material.specularColor *= (0.5 + 0.9 * smoothstep(0.4, 0.7, fib)) * (1.0 + 2.0 * td); material.specularShininess = mix(material.specularShininess, 40.0, td);' : ''}${bone ? 'material.specularColor *= 1.0 + 0.6 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 30.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
           float nl = dot(normal, normalize(vec3(0.4, 0.6, 1.0))), nv = abs(dot(normal, normalize(vViewPosition)));
           outgoingLight += diffuseColor.rgb * ${v3(L.sss)} * (1.0 - smoothstep(-0.3, 0.8, nl));                 /* light scattered under the surface */
           outgoingLight *= mix(0.72, 1.0, smoothstep(0.0, 0.55, nv));                                        /* edges seen side-on darken, as drawn */
-          ${skin ? 'diffuseColor.a = mix(0.08, 0.62, pow(1.0 - nv, 2.2));' : ''}
+          ${skin ? 'diffuseColor.a = isCut > 0.5 ? 0.85 : mix(0.05, 0.5, pow(1.0 - nv, 2.5));' : ''}
           gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.extensions = {derivatives: true};
@@ -244,20 +245,32 @@ T.build = function (C) {
   for (let r = 0; r < NR; r++) { const i = Math.min(NL - 2, Math.floor(r / SUB)), t = r / SUB - i, i0 = Math.max(0, i - 1), i3 = Math.min(NL - 1, i + 2), lv = t < 0.5 ? i : i + 1;
     const c = n.accepted[lv] ? facol(n.fa[i] + (n.fa[i + 1] - n.fa[i]) * (n.accepted[i] && n.accepted[i + 1] ? t : (lv === i ? 0 : 1))) : [0.5, 0.5, 0.5];
     for (let a = 0; a < RG; a++) { const k = 3 * (r * RG + a); for (let d = 0; d < 3; d++) np[k + d] = cr(np0[3 * (i0 * RG + a) + d], np0[3 * (i * RG + a) + d], np0[3 * ((i + 1) * RG + a) + d], np0[3 * (i3 * RG + a) + d], t);
-      const w = 0.93 + 0.07 * Math.cos(a / RG * 6.2832 * 5 + r * 0.05); nc.set(c, k); na.set([0.90 * w, 0.80 * w, 0.50 * w], k); } }
-  /* the outlines stop before the proximal end of the slab: the nerve runs on to it, straight, with its last outline (gray in the FA display: no measurement there) */
-  let NP = np, NC = nc, NA = na, NRX = NR;
-  { const D = m.distal, cen = (r) => { const c = [0, 0, 0]; for (let a = 0; a < RG; a++) for (let d = 0; d < 3; d++) c[d] += np[3 * (r * RG + a) + d] / RG; return c; }, dd = (c) => c[0] * D[0] + c[1] * D[1] + c[2] * D[2];
-    let lo = 1e9; for (const o of T.objs) { if (o.userData.group !== 'bone') continue; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) lo = Math.min(lo, x * D[0] + y * D[1] + z * D[2]); }
-    const c0 = cen(0), c1 = cen(NR - 1), first = dd(c0) < dd(c1), e = first ? 0 : NR - 1, ce = first ? c0 : c1, cn = cen(first ? Math.min(NR - 1, 6) : Math.max(0, NR - 7)), gap = dd(ce) - lo;
-    if (lo < 1e8 && gap > 2) { let t = [ce[0] - cn[0], ce[1] - cn[1], ce[2] - cn[2]]; const tl = Math.hypot(t[0], t[1], t[2]) || 1, td = -(t[0] * D[0] + t[1] * D[1] + t[2] * D[2]) / tl; t = t.map((x) => x / tl); const len = gap / Math.max(td, 0.5), K = Math.ceil(len / 1.5);
-      const xp = new Float32Array(K * RG * 3), xc = new Float32Array(K * RG * 3), xa = new Float32Array(K * RG * 3);
-      for (let k = 0; k < K; k++) { const u = len * (k + 1) / K, row = first ? K - 1 - k : k; for (let a = 0; a < RG; a++) { const src = 3 * (e * RG + a), dst = 3 * (row * RG + a); for (let d = 0; d < 3; d++) { xp[dst + d] = np[src + d] + t[d] * u; xc[dst + d] = 0.5; xa[dst + d] = na[src + d]; } } }
-      const cat = (x, y) => { const z = new Float32Array(x.length + y.length); z.set(first ? x : y, 0); z.set(first ? y : x, (first ? x : y).length); return z; };
-      NP = cat(xp, np); NC = cat(xc, nc); NA = cat(xa, na); NRX = NR + K; } }
+      const w = 0.93 + 0.07 * Math.cos(a / RG * 6.2832 * 5 + r * 0.05); nc.set(c, k); na.set([0.86 * w, 0.74 * w, 0.42 * w], k); } }
+  /* the outlines stop before the proximal end of the slab: the nerve runs on to it along a smooth curve (no elbow) that leaves the last outlines in their own direction, and is cut flat on the plane where the slab ends (gray in the FA display: no measurement there) */
+  let NP = np, NC = nc, NA = na, NRX = NR, CAP = null;
+  { const D = m.distal, V = THREE.Vector3, cen = (r) => { const c = [0, 0, 0]; for (let a = 0; a < RG; a++) for (let d = 0; d < 3; d++) c[d] += np[3 * (r * RG + a) + d] / RG; return c; }, dd = (c) => c[0] * D[0] + c[1] * D[1] + c[2] * D[2];
+    let lo = 1e9; for (const o of T.objs) { if (o.userData.group !== 'bone') continue; const q = o.geometry.attributes.position.array; for (let i = 0; i < q.length; i += 3) lo = Math.min(lo, q[i] * D[0] + q[i + 1] * D[1] + q[i + 2] * D[2]); }   /* the plane of the proximal cut: the bones end on it */
+    const c0 = cen(0), c1 = cen(NR - 1), first = dd(c0) < dd(c1), e = first ? 0 : NR - 1, st = first ? 1 : -1, ce = first ? c0 : c1, gap = dd(ce) - lo;
+    if (lo < 1e8 && gap > 2 && NR > 4) { const sub = (a, b) => new V(a[0] - b[0], a[1] - b[1], a[2] - b[2]), tl = sub(ce, cen(e + 2 * st)).normalize();
+      let rb = e, acc = 0, cp = ce; while (acc < 12 && rb + st >= 0 && rb + st < NR) { rb += st; const c = cen(rb); acc += Math.hypot(c[0] - cp[0], c[1] - cp[1], c[2] - cp[2]); cp = c; }
+      const tm = sub(ce, cp).normalize(), Dp = new V(-D[0], -D[1], -D[2]), te = tm.clone().add(Dp).normalize(), len = gap / Math.max(0.5, tm.dot(Dp)), p0 = new V(ce[0], ce[1], ce[2]), p1 = p0.clone().addScaledVector(tm, len);
+      const K = Math.max(2, Math.ceil(len / 1.5)), q = new THREE.Quaternion(), off = []; for (let a = 0; a < RG; a++) off.push(new V(np[3 * (e * RG + a)] - ce[0], np[3 * (e * RG + a) + 1] - ce[1], np[3 * (e * RG + a) + 2] - ce[2]));
+      const xp = new Float32Array(K * RG * 3), xc = new Float32Array(K * RG * 3).fill(0.5), xa = new Float32Array(K * RG * 3), cap = new Float32Array((RG + 1) * 3);
+      for (let k = 0; k < K; k++) { const u = (k + 1) / K, u2 = u * u, u3 = u2 * u, row = first ? K - 1 - k : k;
+        const c = p0.clone().multiplyScalar(2 * u3 - 3 * u2 + 1).addScaledVector(tl, (u3 - 2 * u2 + u) * len).addScaledVector(p1, -2 * u3 + 3 * u2).addScaledVector(te, (u3 - u2) * len);
+        const tg = p0.clone().multiplyScalar(6 * u2 - 6 * u).addScaledVector(tl, (3 * u2 - 4 * u + 1) * len).addScaledVector(p1, -6 * u2 + 6 * u).addScaledVector(te, (3 * u2 - 2 * u) * len).normalize(), tD = tg.x * D[0] + tg.y * D[1] + tg.z * D[2];
+        q.setFromUnitVectors(tl, tg);
+        for (let a = 0; a < RG; a++) { const v = off[a].clone().applyQuaternion(q).add(c), over = lo - (v.x * D[0] + v.y * D[1] + v.z * D[2]), src = 3 * (e * RG + a), dst = 3 * (row * RG + a);
+          if (k === K - 1 || over > 0) { if (tD < -0.2) v.addScaledVector(tg, over / tD); else v.set(v.x + D[0] * over, v.y + D[1] * over, v.z + D[2] * over); }   /* the last ring lies on the plane; nothing passes it */
+          xp[dst] = v.x; xp[dst + 1] = v.y; xp[dst + 2] = v.z; for (let d = 0; d < 3; d++) xa[dst + d] = na[src + d];
+          if (k === K - 1) { cap[3 * a] = v.x; cap[3 * a + 1] = v.y; cap[3 * a + 2] = v.z; cap[3 * RG] += v.x / RG; cap[3 * RG + 1] += v.y / RG; cap[3 * RG + 2] += v.z / RG; } } }
+      const cat = (x, y, z) => { const w = new Float32Array(x.length + y.length + z.length); w.set(first ? x : y, 0); w.set(first ? y : x, (first ? x : y).length); w.set(z, x.length + y.length); return w; };
+      const capC = new Float32Array((RG + 1) * 3).fill(0.42), capA = new Float32Array((RG + 1) * 3); for (let a = 0; a <= RG; a++) capA.set([0.80, 0.66, 0.40], 3 * a);   /* cut face of the nerve */
+      NP = cat(xp, np, cap); NC = cat(xc, nc, capC); NA = cat(xa, na, capA); NRX = NR + K; CAP = NRX * RG; } }
   for (let r = 0; r < NRX - 1; r++) for (let a = 0; a < RG; a++) { const b = (a + 1) % RG, p = r * RG, q = (r + 1) * RG; ni.push(p + a, q + a, q + b, p + a, q + b, p + b); }
+  if (CAP !== null) for (let a = 0; a < RG; a++) ni.push(CAP + RG, CAP + a, CAP + (a + 1) % RG);
   ng.setAttribute('position', new THREE.BufferAttribute(NP, 3)); ng.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(S.nerve3d === 'anat' ? NA : NC), 3)); ng.setIndex(ni); ng.computeVertexNormals();
-  const tube = new THREE.Mesh(ng, new THREE.MeshPhongMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92, shininess: 24, specular: new THREE.Color(0.14, 0.14, 0.14)}));
+  const tube = new THREE.Mesh(ng, new THREE.MeshPhongMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92, shininess: 20, specular: new THREE.Color(0.12, 0.12, 0.12)}));
   tube.userData.cols = {fa: NC, anat: NA}; tube.castShadow = true; tube.receiveShadow = true;
   tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines', 'nerve', 'tube'); tube.userData.cols = {fa: NC, anat: NA};
   /* streamlines, coloured by direction as in standard tractography displays */
