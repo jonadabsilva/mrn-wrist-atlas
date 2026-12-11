@@ -256,7 +256,7 @@ function help() {
 }
 function welcome() {
   const Wc = S.content.welcome;
-  openModal(Wc.title, '<article>' + Wc.text.map((t) => '<p>' + esc(t) + '</p>').join('') + '<div class="row"><button class="btn" id="w-start" aria-pressed="true">Start</button><button class="btn" id="w-tour">Take a tour first</button><button class="btn" id="w-limits">How it was made, and its limits</button></div></article>');
+  openModal(Wc.title, '<article class="welcome">' + Wc.text.map((t) => '<p>' + esc(t) + '</p>').join('') + '<div class="row"><button class="btn" id="w-start" aria-pressed="true">Start</button><button class="btn" id="w-tour">Take a tour first</button><button class="btn" id="w-limits">How it was made, and its limits</button></div></article>');
   $('w-start').onclick = closeModal; $('w-tour').onclick = () => { closeModal(); A.setMode('tour'); }; $('w-limits').onclick = () => reference('methods');
 }
 
