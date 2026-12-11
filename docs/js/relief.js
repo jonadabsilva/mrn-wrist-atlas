@@ -169,8 +169,14 @@ function muscle12(P, N, X, O, C2, S2, C4, S4, Vf, I) {
     O[i] *= 1 - keep * (0.18 * (1 - bundle) + 0.25 * septum);
   }
 }
-function build(kind, P, I, F, X, O, D, levels, PH) {
+function build(kind, P, I, F, X, O, D, levels, PH, O2) {
   P = Float32Array.from(P); X = Float32Array.from(X); let U = null, V = null, A4 = null;
+  if (O2) {                                             /* round 15 shapes are already smooth and carry flat cut faces: refine only, fibres are drawn by the shader */
+    let q = {P: P, I: I, A: [{a: F, k: 3}, {a: X, k: 1}, {a: O, k: 1}, {a: O2, k: 1}]};
+    for (let l = 0; l < levels; l++) q = refine(q.P, q.I, q.A, true);
+    const f = q.A[0].a; for (let i = 0; i < f.length; i += 3) { const n = Math.hypot(f[i], f[i + 1], f[i + 2]) || 1; f[i] /= n; f[i + 1] /= n; f[i + 2] /= n; }
+    return {P: q.P, I: q.I, F: f, X: q.A[1].a, O: q.A[2].a, O2: q.A[3].a, C: null};
+  }
   if (kind === 'skin') { taubin(P, I, 25); smoothOn(I, X, 6); }
   else if (PH) {                                        /* phase from the shape builder: k/2 turns per round = one stripe period per 2 bundles */
     const n = X.length, c2 = new Float32Array(n), s2 = new Float32Array(n), c4 = new Float32Array(n), s4 = new Float32Array(n), w = new Float32Array(n).fill(1);

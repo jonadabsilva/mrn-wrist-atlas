@@ -27,7 +27,7 @@ const S = A.S = {
   sync: true, vpn: [0, 0, 0, 0, 0, 0], vpv: [], view: {z: 1, dx: 0, dy: 0}, wl: {},
   labels: 'off', lastLabels: 'fill', opacity: 0.45, names: true, nerveOutline: false, tool: 'window',
   mode: 'explore', sel: null, hover: null, cursor: null, revealed: new Set(),
-  hidden3d: new Set(), hiddenGroups: new Set(), tractOnly: false, preset: 'all', nerve3d: 'fib', plane3d: 'image',
+  hidden3d: new Set(), hiddenGroups: new Set(), tractOnly: false, preset: 'all', nerve3d: 'anat', plane3d: 'image',
   rulers: [], ruler: null, cine: 0,
   quiz: null, tour: null, panel: 'structure'
 };

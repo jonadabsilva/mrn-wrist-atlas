@@ -17,7 +17,12 @@ T.init = function () {
   T.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   T.sc = new THREE.Scene(); T.sc.background = new THREE.Color(0x0b0c0e);
   T.cam = new THREE.PerspectiveCamera(32, 1, 1, 3000); T.sc.add(T.cam);
-  T.sc.add(new THREE.AmbientLight(0xffffff, 0.3)); T.sc.add(new THREE.HemisphereLight(0xfff4ec, 0x3a3034, 0.45)); const dl = new THREE.DirectionalLight(0xfffaf4, 0.68); dl.position.set(0.4, 0.6, 1); T.cam.add(dl);
+  T.sc.add(new THREE.AmbientLight(0xffffff, 0.24)); T.sc.add(new THREE.HemisphereLight(0xfff4ec, 0x3a3034, 0.42));
+  /* key light from the upper left of the viewer, with soft shadows; a weak cool light from the lower right */
+  T.r.shadowMap.enabled = true; T.r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const dl = T.key = new THREE.DirectionalLight(0xfff6ec, 0.78); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); dl.shadow.bias = -0.0006; dl.shadow.normalBias = 0.35; dl.shadow.radius = 3; T.sc.add(dl); T.sc.add(dl.target);
+  const fl = new THREE.DirectionalLight(0xdfe8ff, 0.16); fl.position.set(-0.5, -0.4, 0.8); T.cam.add(fl);
+  T.uCover = {value: 1};
   T.ctl = new THREE.OrbitControls(T.cam, c); T.ctl.addEventListener('change', T.render); T.ctl.addEventListener('start', () => { T.moved = true; });
   T.ray = new THREE.Raycaster(); T.ray.params.Line.threshold = 0.7;
   let down = null;
@@ -41,7 +46,15 @@ T.init = function () {
   if (window.ResizeObserver) new ResizeObserver(() => T.size()).observe(c);
   return true;
 };
-T.render = function () { if (T.r && T.host) T.r.render(T.sc, T.cam); };
+T.render = function () {
+  if (!T.r || !T.host) return;
+  if (T.key && T.centre) {                              /* the key light keeps its place relative to the viewer */
+    const R = Math.max(T.extent[0], T.extent[1]) * 0.62, v = new window.THREE.Vector3(-0.5, 0.62, 0.72).applyQuaternion(T.cam.quaternion).normalize(), c = T.ctl.target, sc = T.key.shadow.camera;
+    T.key.position.copy(c).addScaledVector(v, R * 2.4); T.key.target.position.copy(c); T.key.target.updateMatrixWorld();
+    if (sc.right !== R) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = R * 0.4; sc.far = R * 4.6; sc.updateProjectionMatrix(); }
+  }
+  T.r.render(T.sc, T.cam);
+};
 /* new materials for the surfaces (look changed); camera and selection stay */
 T.relook = function () {
   const C = T.built; if (!C) return;
@@ -70,14 +83,14 @@ T.controls = function (vp) {
   const opt = (v, long, short) => '<option value="' + v + '">' + (sm ? short : long) + '</option>';
   vp.extra.innerHTML = (sm ? '<select class="mini" data-k="view" title="View from" aria-label="View from">' + opt('palmar', '', 'Palm') + opt('radial', '', 'Thumb') + opt('dorsal', '', 'Back') + '</select>'
       : '<button class="mini" data-v="palmar" title="View from the palm">Palm</button><button class="mini" data-v="radial" title="View from the thumb side">Thumb side</button><button class="mini" data-v="dorsal" title="View from the back of the hand">Back</button>') +
-    (fib ? '<select class="mini" data-k="nerve" title="How the median nerve is drawn" aria-label="How the median nerve is drawn">' + opt('fib', 'Nerve: streamlines', 'Fibres') + opt('tube', 'Nerve: tube (FA)', 'Tube') + opt('both', 'Nerve: both', 'Both') + '</select>' : '') +
+    '<select class="mini" data-k="nerve" title="How the median nerve is drawn" aria-label="How the median nerve is drawn">' + opt('anat', 'Nerve: anatomical', 'Nerve') + opt('tube', 'Nerve: tube (FA)', 'FA') + (fib ? opt('fib', 'Nerve: streamlines', 'Fibres') + opt('both', 'Nerve: streamlines and FA', 'Both') : '') + '</select>' +
     '<select class="mini" data-k="plane" title="Plane of the current slice" aria-label="Plane of the current slice">' + opt('image', 'Slice: image', 'Slice') + opt('frame', 'Slice: frame', 'Frame') + opt('off', 'Slice: off', 'None') + '</select>' +
     '<select class="mini" data-k="look" title="How the structures are drawn: as in a dissection (muscle fascicles, tendinous parts, cartilage, skin relief; illustrative), or one flat colour each" aria-label="How the structures are drawn">' + opt('anat', 'Look: anatomical', 'Anat.') + opt('plain', 'Look: plain colours', 'Plain') + '</select>';
   vp.extra.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => T.view(b.dataset.v)));
   const vs = vp.extra.querySelector('[data-k=view]'); if (vs) { vs.value = T.lastView || 'palmar'; vs.addEventListener('change', () => T.view(vs.value)); }
   const ns = vp.extra.querySelector('[data-k=nerve]'), ps = vp.extra.querySelector('[data-k=plane]');
   if (sm) for (const sel of vp.extra.querySelectorAll('select')) { const fit = () => A.fitSelect(sel, '11.5px Arial, Helvetica, sans-serif', 19); sel.addEventListener('change', fit); setTimeout(fit, 0); }
-  if (ns) { ns.value = S.nerve3d; ns.addEventListener('change', () => { S.nerve3d = ns.value; T.visibility(); T.legend(); }); }
+  if (ns) { if (!fib && (S.nerve3d === 'fib' || S.nerve3d === 'both')) S.nerve3d = 'anat'; ns.value = S.nerve3d; ns.addEventListener('change', () => { S.nerve3d = ns.value; T.visibility(); T.legend(); }); }
   ps.value = S.plane3d; ps.addEventListener('change', () => { S.plane3d = ps.value; T.planeChanged(); });
   const ls = vp.extra.querySelector('[data-k=look]'); ls.value = S.look; ls.addEventListener('change', () => { S.look = ls.value; T.relook(); });
 };
@@ -85,8 +98,8 @@ T.legend = function () {
   if (!T.host) return; const C = S.cur, m = C && C.meshes; if (!m) return;
   const sw = (c, t) => '<span class="sw" style="color:' + c + '">' + t + '</span>';
   let h = '';
-  if (m.fibres && S.nerve3d !== 'tube') h += 'Streamlines by direction: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
-  if (!m.fibres || S.nerve3d !== 'fib') h += 'Nerve tube by FA: ' + sw('#4a62d8', '0.2') + ' ' + sw('#1eb8db', '0.3') + ' ' + sw('#59db5c', '0.4') + ' ' + sw('#fad62e', '0.5') + ' ' + sw('#f04a34', '0.6') + ', gray: no value or outline not confirmed. ';
+  if (m.fibres && (S.nerve3d === 'fib' || S.nerve3d === 'both')) h += 'Streamlines by direction: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
+  if (S.nerve3d === 'tube' || S.nerve3d === 'both') h += 'Nerve tube by FA: ' + sw('#4a62d8', '0.2') + ' ' + sw('#1eb8db', '0.3') + ' ' + sw('#59db5c', '0.4') + ' ' + sw('#fad62e', '0.5') + ' ' + sw('#f04a34', '0.6') + ', gray: no value or outline not confirmed. ';
   if (C.meta.mirrored) h += 'Left wrist: the slices are mirrored, the 3D view is not. ';
   if (S.look === 'anat' && m.look) h += 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). ';
   T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
@@ -103,17 +116,19 @@ T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => {
    col: base colour; mix: share of the structure's own colour; shine, spec: satin highlight; sss: colour of scattered light;
    tint: colour of contact shadows; streak: faint lines along the fibres (0 none); grain: bone texture. */
 const LOOK = {
-  muscle: {col: [0.72, 0.36, 0.31], mix: 0.04, shine: 10, spec: 0.04, opaque: true, sss: [0.42, 0.16, 0.12], tint: [0.5, 0.3, 0.3]},
-  'flexor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
-  'extensor tendon': {col: [0.74, 0.72, 0.72], mix: 0.08, shine: 28, spec: 0.22, sss: [0.2, 0.18, 0.2], tint: [0.62, 0.62, 0.7], streak: 1},
-  ligament: {col: [0.72, 0.7, 0.68], mix: 0.08, shine: 24, spec: 0.18, sss: [0.2, 0.18, 0.18], tint: [0.62, 0.62, 0.68], streak: 1},
-  'retinaculum or fascia': {col: [0.76, 0.76, 0.78], mix: 0.06, shine: 26, spec: 0.2, opacity: 0.85, sss: [0.2, 0.18, 0.2], tint: [0.64, 0.64, 0.72], streak: 1},
-  nerve: {col: [0.93, 0.84, 0.56], mix: 0.12, shine: 18, spec: 0.12, sss: [0.3, 0.22, 0.1], tint: [0.6, 0.52, 0.4], streak: 1},
-  artery: {col: [0.74, 0.34, 0.33], mix: 0.12, shine: 22, spec: 0.16, sss: [0.35, 0.1, 0.1], tint: [0.5, 0.3, 0.34]},
-  vein: {col: [0.5, 0.44, 0.62], mix: 0.1, shine: 22, spec: 0.16, sss: [0.22, 0.14, 0.26], tint: [0.42, 0.36, 0.5]},
-  bone: {col: [0.82, 0.77, 0.66], mix: 0.04, shine: 16, spec: 0.1, grain: 1, sss: [0.2, 0.16, 0.1], tint: [0.6, 0.55, 0.48]},
-  skin: {col: [0.82, 0.62, 0.54], mix: 0.0, shine: 12, spec: 0.05, opacity: 0.32, sss: [0.5, 0.22, 0.16], tint: [0.6, 0.42, 0.4]}
+  muscle: {col: [0.70, 0.31, 0.27], mix: 0.03, shine: 14, spec: 0.07, opaque: true, sss: [0.42, 0.14, 0.11], tint: [0.46, 0.26, 0.27]},
+  'flexor tendon': {col: [0.76, 0.74, 0.69], mix: 0.05, shine: 46, spec: 0.3, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1},
+  'extensor tendon': {col: [0.76, 0.74, 0.69], mix: 0.05, shine: 46, spec: 0.3, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1},
+  ligament: {col: [0.74, 0.72, 0.67], mix: 0.05, shine: 26, spec: 0.16, sss: [0.2, 0.18, 0.18], tint: [0.58, 0.58, 0.64], streak: 1.6},
+  'retinaculum or fascia': {col: [0.66, 0.63, 0.57], mix: 0.03, shine: 30, spec: 0.12, opacity: 0.95, sss: [0.08, 0.07, 0.07], tint: [0.56, 0.57, 0.64], streak: 2.4},
+  nerve: {col: [0.90, 0.80, 0.50], mix: 0.08, shine: 24, spec: 0.16, sss: [0.3, 0.22, 0.1], tint: [0.58, 0.5, 0.38], streak: 1},
+  artery: {col: [0.70, 0.16, 0.15], mix: 0.06, shine: 40, spec: 0.28, sss: [0.35, 0.08, 0.08], tint: [0.45, 0.24, 0.3]},
+  vein: {col: [0.36, 0.36, 0.62], mix: 0.06, shine: 36, spec: 0.22, sss: [0.2, 0.14, 0.28], tint: [0.4, 0.34, 0.5]},
+  bone: {col: [0.84, 0.79, 0.66], mix: 0.03, shine: 14, spec: 0.08, grain: 1, sss: [0.2, 0.16, 0.1], tint: [0.56, 0.5, 0.44]},
+  skin: {col: [0.84, 0.66, 0.58], mix: 0.0, shine: 12, spec: 0.05, opacity: 0.3, sss: [0.5, 0.22, 0.16], tint: [0.6, 0.42, 0.4]}
 };
+const CUT = {muscle: 'vec3(0.50, 0.16, 0.14) * (0.72 + 0.5 * cell)', bone: 'mix(vec3(0.86, 0.82, 0.70), vec3(0.62, 0.40, 0.31) * (0.7 + 0.55 * cell), smoothstep(1.0, 1.9, cd))', nerve: 'mix(vec3(0.93, 0.86, 0.62), vec3(0.78, 0.62, 0.30), smoothstep(0.45, 0.6, cell))',
+  artery: 'mix(vec3(0.80, 0.42, 0.40), vec3(0.20, 0.03, 0.03), smoothstep(0.3, 0.55, cd))', vein: 'mix(vec3(0.50, 0.48, 0.70), vec3(0.10, 0.06, 0.20), smoothstep(0.2, 0.4, cd))', skin: 'vec3(0.86, 0.70, 0.62)'};
 S.look = S.look || 'anat';
 const v3 = (a) => 'vec3(' + a.map((x) => x.toFixed(3)).join(', ') + ')';
 T.material = function (C, s) {
@@ -123,55 +138,74 @@ T.material = function (C, s) {
   const mat = new THREE.MeshPhongMaterial({color: col, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, shininess: L.shine, specular: new THREE.Color(L.spec, L.spec, L.spec)});
   if (s.group === 'muscle' && s.attr) mat.side = THREE.FrontSide;   /* closed, outward-facing surface: folded slivers are not lit from inside */
   if (s.group === 'muscle') { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -4; }   /* a muscle wins where its surface meets a sheet or tendon (no white specks) */
-  const has = !!s.attr, mus = s.group === 'muscle' && has, bone = s.group === 'bone', skin = s.group === 'skin', streak = !!L.streak && has;
+  const has = !!s.attr, B = (C.meshes.look && C.meshes.look.attr_bytes) || 4, mus = s.group === 'muscle' && has, bone = s.group === 'bone', skin = s.group === 'skin', streak = L.streak && has ? L.streak : 0;
+  const tube = has && B >= 9 && (s.group === 'flexor tendon' || s.group === 'extensor tendon' || s.group === 'nerve' || s.group === 'artery' || s.group === 'vein'), cut = CUT[s.group] || 'vec3(0.86, 0.83, 0.77) * (0.85 + 0.2 * cell)';
+  const foc = s.focus || [0, 0, 1e4, 1e4];
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uCover = T.uCover; sh.uniforms.uFocus = {value: new THREE.Vector4(foc[0], foc[1], foc[2], foc[3])};
     sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\nattribute float ao;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\nfloat ao = 1.0;\n') +
-      (mus ? 'attribute float fc;\nattribute float fs;\nattribute float fv;\nattribute float fw;\n' : '') +
-      'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vW;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
+      (has && B >= 11 ? 'attribute float ao2;\n' : 'float ao2 = 1.0;\n') + (tube ? 'attribute vec3 tcs;\n' : 'vec3 tcs = vec3(0.0);\n') +
+      'varying vec3 vFd;\nvarying vec3 vT;\nvarying float vAux;\nvarying float vAo;\nvarying float vAo2;\nvarying vec3 vObj;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        vFd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0); vAux = aux; vAo = ao; vObj = position;
-        vPh = ${mus ? 'vec2(fc, fs)' : 'vec2(1.0, 0.0)'}; vW = ${mus ? 'fw' : '1.0'}; vAlong = ${mus ? 'fv' : 'dot(position, vFd)'};`);
-    sh.fragmentShader = 'varying vec3 vFd;\nvarying vec2 vPh;\nvarying float vW;\nvarying float vAlong;\nvarying float vAux;\nvarying float vAo;\nvarying vec3 vObj;\n' +
+        vFd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0); vAux = aux; vAo = ao; vAo2 = ao2; vObj = position; vT = tcs;`);
+    sh.fragmentShader = 'uniform float uCover;\nuniform vec4 uFocus;\nvarying vec3 vFd;\nvarying vec3 vT;\nvarying float vAux;\nvarying float vAo;\nvarying float vAo2;\nvarying vec3 vObj;\n' +
       'float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
       'float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }\n' +
       /* bump from a height field in millimetres (screen-space derivatives), for detail finer than the mesh */
       'vec3 bumpN(vec3 p, vec3 n, float h, float fs) { vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1) * fs; if (abs(det) < 1e-12) return n; vec3 gr = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(det) * n - gr); }\n' +
-      /* faint lines: 0 between lines, 1 on a line of half-width w (in phase units), smoothed over the pixel */
-      'float lineAt(float p, float w) { float d = abs(fract(p + 0.5) - 0.5), aw = max(fwidth(p), 1e-4); return (1.0 - smoothstep(w, w + 1.5 * aw, d)) * clamp(0.35 / aw - 0.5, 0.0, 1.0); }\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
-          float hb = 0.0, td = 0.0;
+          float hb = 0.0, td = 0.0, px = max(length(fwidth(vObj)), 1e-4), isCut = step(vAux, -0.004), cd = -vAux * 6.35;
+          #define LOD(f) clamp(0.45 / ((f) * px) - 0.35, 0.0, 1.0)
           diffuseColor.rgb *= 0.95 + 0.1 * vnoise(vObj * 0.12) + 0.04 * vnoise(vObj * 0.5);                  /* soft painted variation */
-          ${mus ? `/* faint fibre lines from the stripe phase (2 pi per 4.8 mm across the fibres), broken along their length */
-            float th = atan(vPh.y, vPh.x) / 6.2832, pn = 0.12 * vnoise(vObj * 0.15 + vec3(0.0, 0.0, vAlong * 0.05));
-            float p1 = 3.0 * th + pn, p2 = 9.0 * th + 3.0 * pn, p3 = 27.0 * th + 9.0 * pn;
-            float l1 = lineAt(p1, 0.05) * smoothstep(0.25, 0.6, vnoise(vec3(vAlong * 0.1, floor(p1 + 0.5) * 1.7, 0.3)));
-            float l2 = lineAt(p2, 0.06) * smoothstep(0.35, 0.7, vnoise(vec3(vAlong * 0.18, floor(p2 + 0.5) * 1.3, 2.1)));
-            float l3 = lineAt(p3, 0.08) * smoothstep(0.3, 0.6, vnoise(vec3(vAlong * 0.3, floor(p3 + 0.5) * 1.1, 4.7)));
-            float band = vnoise(vec3(vAlong * 0.035, p1 * 0.25, 0.0) + vObj * 0.06), roll = 0.5 + 0.5 * cos(6.2832 * p1);     /* bundles rounded a little */
-            td = smoothstep(0.75, 1.0, vAux); float lf = (1.0 - td) * smoothstep(0.3, 0.8, vW);     /* no lines where the fibres run into the surface */
-            diffuseColor.rgb *= (0.9 + 0.16 * band) * (1.0 - lf * (0.16 * l1 + 0.11 * l2 + 0.07 * l3 + 0.06 * (1.0 - roll)));
-            hb = 0.0;                                                     /* the bundles are in the mesh; fine lines only in colour */
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.86, 0.85), td * 0.85);` : ''}
-          ${streak ? `/* faint folds along tendons, ligaments, retinacula and nerves: noise drawn out along the structure */
-            vec3 q = vObj - 0.94 * dot(vObj, vFd) * vFd; float sk = vnoise(q * 1.4) * 0.6 + vnoise(q * 4.0) * 0.4, wq = clamp(0.25 / (3.0 * max(length(fwidth(vObj)), 1e-4)) - 0.5, 0.0, 1.0);
-            diffuseColor.rgb *= 1.0 - 0.14 * wq * sk; hb = 0.015 * wq * sk;` : ''}
-          ${bone ? 'diffuseColor.rgb *= 0.93 + 0.07 * vnoise(vObj * 1.6) + 0.03 * vnoise(vObj * 5.0); float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.88, 0.92), ca * 0.75);' : ''}
-          ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.5, 0.68), 0.3 * smoothstep(0.5, 0.9, vAux));' : ''}
-          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.45 + 0.55 * smoothstep(0.0, 0.85, clamp(vAo, 0.0, 1.0)));      /* coloured shadow where structures touch, kept light */`)
+          ${mus ? `/* fibres: every fibre of the muscle points at one focus beyond its insertion, so a pattern that depends only on the direction
+               from that focus is constant along each fibre and converges with them */
+            vec3 w = normalize(vObj - uFocus.xyz) * uFocus.w; float f1 = vnoise(w * 0.3), f2 = vnoise(w * 0.9 + 3.1), f3 = vnoise(w * 2.1 + 1.7), f4 = vnoise(w * 4.6);
+            float fib = 0.5 + 0.16 * (f1 - 0.5) + 0.34 * (f2 - 0.5) * LOD(0.9) + 0.40 * (f3 - 0.5) * LOD(2.1) + 0.30 * (f4 - 0.5) * LOD(4.6);
+            td = smoothstep(0.3, 0.8, max(vAux, 0.0) + 0.5 * (f2 - 0.5) * step(0.05, vAux));                 /* tendinous part, its edge drawn out along the fibres */
+            diffuseColor.rgb *= 0.62 + 0.76 * fib; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.58, 0.52), 0.35 * smoothstep(0.55, 0.78, fib));
+            hb = 0.05 * f2 * LOD(0.9) + 0.07 * f3 * LOD(2.1) + 0.035 * f4 * LOD(4.6);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.84, 0.80) * (0.9 + 0.2 * f3), td * 0.9);` : ''}
+          ${streak ? `/* fibres along tendons, nerves, ligaments and retinacula */
+            vec3 q = ${tube ? 'vec3(vT.xy * 4.0, vT.z * 0.1)' : 'normalize(vObj - uFocus.xyz) * uFocus.w * 0.8'}; float s1 = vnoise(q), s2 = vnoise(q * 2.9 + 1.3), s3 = vnoise(q * 7.0);
+            float sk = 0.45 * s1 + 0.35 * s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.2 * s3 * LOD(${tube ? '4.0' : '9.0'});
+            diffuseColor.rgb *= 1.0 - ${(0.26 * Math.min(streak, 1.8)).toFixed(3)} * sk; hb = ${(0.035 * streak).toFixed(3)} * (s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.5 * s3 * LOD(${tube ? '4.0' : '9.0'}));` : ''}
+          ${bone ? 'diffuseColor.rgb *= 0.93 + 0.07 * vnoise(vObj * 1.6) + 0.04 * vnoise(vObj * 5.0) * LOD(5.0); float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.88, 0.92), ca * 0.8); hb = 0.02 * vnoise(vObj * 6.0) * LOD(6.0) * (1.0 - ca);' : ''}
+          ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1));' : ''}
+          if (isCut > 0.5) { float cell = vnoise(vObj * 2.6) * 0.6 + vnoise(vObj * 6.5) * 0.4; diffuseColor.rgb = ${cut}; diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 0.35, cd); hb = 0.0; td = 0.0; }   /* face cut by the end of the slab */
+          float aoa = clamp(vAo, 0.0, 1.0) * mix(1.0, clamp(vAo2, 0.0, 1.0), uCover);
+          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.3 + 0.7 * smoothstep(0.0, 0.9, aoa));      /* coloured shadow where structures touch */`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          ${mus || streak ? 'normal = bumpN(-vViewPosition, normal, hb, faceDirection);' : ''}`)
+          ${mus || streak || bone ? 'normal = bumpN(-vViewPosition, normal, hb, faceDirection);' : ''}`)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-          ${mus ? 'material.specularColor *= 1.0 + 1.5 * td;' : ''}${bone ? 'material.specularColor *= 1.0 + 1.5 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 50.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
+          ${mus ? 'material.specularColor *= 1.0 + 2.0 * td; material.specularShininess = mix(material.specularShininess, 40.0, td);' : ''}${bone ? 'material.specularColor *= 1.0 + 2.5 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 60.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
           float nl = dot(normal, normalize(vec3(0.4, 0.6, 1.0))), nv = abs(dot(normal, normalize(vViewPosition)));
           outgoingLight += diffuseColor.rgb * ${v3(L.sss)} * (1.0 - smoothstep(-0.3, 0.8, nl));                 /* light scattered under the surface */
-          outgoingLight *= mix(0.7, 1.0, smoothstep(0.0, 0.6, nv));                                          /* edges seen side-on darken, as drawn */
+          outgoingLight *= mix(0.72, 1.0, smoothstep(0.0, 0.55, nv));                                        /* edges seen side-on darken, as drawn */
+          ${skin ? 'diffuseColor.a = mix(0.08, 0.62, pow(1.0 - nv, 2.2));' : ''}
           gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.extensions = {derivatives: true};
-  mat.customProgramCacheKey = () => 'look13|' + s.group + '|' + has;
+  mat.customProgramCacheKey = () => 'look15|' + s.group + '|' + has + '|' + B;
   return mat;
+};
+/* the point all fibres of a muscle aim at (least squares over its vertices and fibre directions); far away when they run parallel */
+T.focus = function (P, F) {
+  const n = P.length / 3, M = [0, 0, 0, 0, 0, 0, 0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], md = [0, 0, 0]; let f0 = null;
+  for (let i = 0; i < n; i++) { let d = [F[3 * i], F[3 * i + 1], F[3 * i + 2]]; const p = [P[3 * i], P[3 * i + 1], P[3 * i + 2]]; if (!f0) f0 = d; if (d[0] * f0[0] + d[1] * f0[1] + d[2] * f0[2] < 0) d = d.map((x) => -x);
+    for (let r = 0; r < 3; r++) { c[r] += p[r] / n; md[r] += d[r] / n; let q = 0; for (let k = 0; k < 3; k++) { const m = (r === k ? 1 : 0) - d[r] * d[k]; M[3 * r + k] += m; q += m * p[k]; } b[r] += q; } }
+  let R = 0; for (let i = 0; i < n; i++) R = Math.max(R, Math.hypot(P[3 * i] - c[0], P[3 * i + 1] - c[1], P[3 * i + 2] - c[2]));
+  const ml = Math.hypot(md[0], md[1], md[2]) || 1, far = [c[0] + md[0] / ml * 4000, c[1] + md[1] / ml * 4000, c[2] + md[2] / ml * 4000, 4000];
+  const det = M[0] * (M[4] * M[8] - M[5] * M[7]) - M[1] * (M[3] * M[8] - M[5] * M[6]) + M[2] * (M[3] * M[7] - M[4] * M[6]);
+  if (!(Math.abs(det) > 1e-4 * n * n * n)) return far;
+  const inv = (j) => { const m = M.slice(); for (let r = 0; r < 3; r++) m[3 * r + j] = b[r]; return (m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6])) / det; };
+  let X = [inv(0), inv(1), inv(2)], v = [X[0] - c[0], X[1] - c[1], X[2] - c[2]], L = Math.hypot(v[0], v[1], v[2]);
+  if (!isFinite(L) || L > 4000) return far;
+  let dev = 0; for (let i = 0; i < n; i += 7) { const u = [X[0] - P[3 * i], X[1] - P[3 * i + 1], X[2] - P[3 * i + 2]], ul = Math.hypot(u[0], u[1], u[2]) || 1; dev += 1 - Math.abs((u[0] * F[3 * i] + u[1] * F[3 * i + 1] + u[2] * F[3 * i + 2]) / ul); }
+  if (dev / Math.ceil(n / 7) > 0.08) return far;                    /* the fibres do not meet in one point: treat them as parallel */
+  if (L < 1.8 * R) { const u = L > 1e-3 ? v.map((x) => x / L) : md.map((x) => x / ml); X = [c[0] + u[0] * 1.8 * R, c[1] + u[1] * 1.8 * R, c[2] + u[2] * 1.8 * R]; L = 1.8 * R; }
+  return [X[0], X[1], X[2], L];
 };
 T.build = function (C) {
   const THREE = window.THREE, m = C.meshes; if (!T.r || !m) return;
@@ -184,26 +218,38 @@ T.build = function (C) {
     if (s.attr) {                      /* fibre direction and tendinous or articular share per vertex (int8 x 4) */
       const B = (m.look && m.look.attr_bytes) || 4, a = new Int8Array(A.b64(s.attr).buffer), nv = a.length / B; let fd = new Float32Array(nv * 3), ax = new Float32Array(nv), ao = new Float32Array(nv);
       for (let i = 0; i < nv; i++) { fd[3 * i] = a[B * i] / 127; fd[3 * i + 1] = a[B * i + 1] / 127; fd[3 * i + 2] = a[B * i + 2] / 127; ax[i] = a[B * i + 3] / 127; ao[i] = B > 4 ? a[B * i + 4] / 127 : 1; }
-      if (window.Relief && S.look === 'anat' && (s.group === 'bone' || s.group === 'ligament')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes (the others carry their relief from the shape builder) */
+      const tube = B >= 9 && s.group !== 'muscle' && s.group !== 'skin' && s.group !== 'bone'; let tcs = null, ao2 = null;
+      if (tube) { tcs = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { tcs[3 * i] = a[B * i + 5] / 127; tcs[3 * i + 1] = a[B * i + 6] / 127; tcs[3 * i + 2] = a[B * i + 8] * 0.75; } }
+      if (B >= 11) { ao2 = new Float32Array(nv); for (let i = 0; i < nv; i++) ao2[i] = a[B * i + 9] / 127; }
+      if (window.Relief && S.look === 'anat' && B < 11 && (s.group === 'bone' || s.group === 'ligament')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes (the others carry their relief from the shape builder) */
       if (window.Relief && (s.group === 'muscle' || s.group === 'skin')) {      /* relief built into the mesh: fascicles, veins and wrinkles */
         let PH = null;                                                      /* fibre phase from the shape builder (9-byte attributes) */
         if (B >= 9 && s.group === 'muscle') { PH = {c: new Float32Array(nv), s: new Float32Array(nv), k: new Float32Array(nv), v: new Float32Array(nv)}; for (let i = 0; i < nv; i++) { PH.c[i] = a[B * i + 5]; PH.s[i] = a[B * i + 6]; PH.k[i] = a[B * i + 7]; PH.v[i] = a[B * i + 8] * 0.75; } if (!PH.k.some((x) => x > 0)) PH = null; }
-        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? 2 : 1, PH); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O;
+        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? (B >= 11 ? 1 : 2) : 1, PH, ao2); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O; ao2 = r.O2 || null;
         if (r.C) { g.setAttribute('fc', new THREE.BufferAttribute(r.C, 1)); g.setAttribute('fs', new THREE.BufferAttribute(r.S, 1)); g.setAttribute('fv', new THREE.BufferAttribute(r.V, 1)); g.setAttribute('fw', new THREE.BufferAttribute(r.W, 1)); }
       }
       g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1)); g.setAttribute('ao', new THREE.BufferAttribute(ao, 1));
+      if (tcs) g.setAttribute('tcs', new THREE.BufferAttribute(tcs, 3));
+      if (B >= 11) g.setAttribute('ao2', new THREE.BufferAttribute(ao2 && ao2.length === ax.length ? ao2 : new Float32Array(ax.length).fill(1), 1));
+      if (s.group === 'muscle' || s.group === 'retinaculum or fascia' || s.group === 'ligament') s.focus = T.focus(P, fd);
     }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
     const mat = T.material(C, s), op = mat.opacity;
-    const o = new THREE.Mesh(g, mat);
+    const o = new THREE.Mesh(g, mat); o.castShadow = op >= 1; o.receiveShadow = s.group !== 'skin';
     o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.label(s.name), s.group);
   }
-  /* median nerve as a tube through its outlines, coloured by the FA of each level */
-  const n = m.nerve, ng = new THREE.BufferGeometry(), np = pos(n.pos), nc = new Float32Array(np.length);
-  for (let i = 0; i < n.fa.length; i++) { const c = n.accepted[i] ? facol(n.fa[i]) : [0.5, 0.5, 0.5]; for (let a = 0; a < n.ring; a++) nc.set(c, 3 * (i * n.ring + a)); }
-  ng.setAttribute('position', new THREE.BufferAttribute(np, 3)); ng.setAttribute('color', new THREE.BufferAttribute(nc, 3)); ng.setIndex(new THREE.BufferAttribute(new Uint16Array(A.b64(n.idx).buffer), 1)); ng.computeVertexNormals();
-  const tube = new THREE.Mesh(ng, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92}));
-  tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines, coloured by FA', 'nerve', 'tube');
+  /* median nerve as a smooth tube through its outlines (4 rings interpolated between levels), drawn as a nerve or coloured by the FA of each level */
+  const n = m.nerve, ng = new THREE.BufferGeometry(), np0 = pos(n.pos), RG = n.ring, NL = n.fa.length, SUB = 4, NR = (NL - 1) * SUB + 1, np = new Float32Array(NR * RG * 3), nc = new Float32Array(NR * RG * 3), na = new Float32Array(NR * RG * 3), ni = [];
+  const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+  for (let r = 0; r < NR; r++) { const i = Math.min(NL - 2, Math.floor(r / SUB)), t = r / SUB - i, i0 = Math.max(0, i - 1), i3 = Math.min(NL - 1, i + 2), lv = t < 0.5 ? i : i + 1;
+    const c = n.accepted[lv] ? facol(n.fa[i] + (n.fa[i + 1] - n.fa[i]) * (n.accepted[i] && n.accepted[i + 1] ? t : (lv === i ? 0 : 1))) : [0.5, 0.5, 0.5];
+    for (let a = 0; a < RG; a++) { const k = 3 * (r * RG + a); for (let d = 0; d < 3; d++) np[k + d] = cr(np0[3 * (i0 * RG + a) + d], np0[3 * (i * RG + a) + d], np0[3 * ((i + 1) * RG + a) + d], np0[3 * (i3 * RG + a) + d], t);
+      const w = 0.93 + 0.07 * Math.cos(a / RG * 6.2832 * 5 + r * 0.05); nc.set(c, k); na.set([0.90 * w, 0.80 * w, 0.50 * w], k); } }
+  for (let r = 0; r < NR - 1; r++) for (let a = 0; a < RG; a++) { const b = (a + 1) % RG, p = r * RG, q = (r + 1) * RG; ni.push(p + a, q + a, q + b, p + a, q + b, p + b); }
+  ng.setAttribute('position', new THREE.BufferAttribute(np, 3)); ng.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(S.nerve3d === 'anat' ? na : nc), 3)); ng.setIndex(ni); ng.computeVertexNormals();
+  const tube = new THREE.Mesh(ng, new THREE.MeshPhongMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92, shininess: 24, specular: new THREE.Color(0.14, 0.14, 0.14)}));
+  tube.userData.cols = {fa: nc, anat: na}; tube.castShadow = true; tube.receiveShadow = true;
+  tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines', 'nerve', 'tube'); tube.userData.cols = {fa: nc, anat: na};
   /* streamlines, coloured by direction as in standard tractography displays */
   const ax = [m.radial, m.palmar, m.distal];
   const lines = (t, kind, tipOf) => {
@@ -247,12 +293,13 @@ T.visibility = function () {
   const C = T.built; if (!C) return; const fib = !!C.meshes.fibres;
   for (const o of T.objs) {
     const u = o.userData; let v = !S.hiddenGroups.has(u.group) && !S.hidden3d.has(u.sname);
-    if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube';
+    if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube' && S.nerve3d !== 'anat';
     if (S.tractOnly && u.group === 'nerve' && (u.kind === 'surface' || u.kind === 'tube') && T.lineNames.has(u.sname)) v = false;     /* preset: a nerve with streamlines is drawn as tractography only */
-    if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both'; o.material.opacity = both ? 0.3 : 0.92; o.material.depthWrite = !both; }
+    if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both', an = S.nerve3d === 'anat'; o.material.opacity = both ? 0.3 : an ? 1 : 0.92; o.material.transparent = !an; o.material.depthWrite = !both; o.material.needsUpdate = true; const ca = o.geometry.getAttribute('color'); ca.array.set(an ? u.cols.anat : u.cols.fa); ca.needsUpdate = true; }
     if (u.sname === S.sel && u.kind === 'surface') v = true;
     o.visible = v;
   }
+  if (T.uCover) T.uCover.value = S.hiddenGroups.has('muscle') ? 0 : 1;
   T.render();
 };
 T.hit = function (e) {
