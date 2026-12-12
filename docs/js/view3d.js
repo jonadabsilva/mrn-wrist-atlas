@@ -120,7 +120,7 @@ const LOOK = {
   'flexor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1.4},
   'extensor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1.4},
   ligament: {col: [0.82, 0.80, 0.76], mix: 0.05, shine: 26, spec: 0.14, sss: [0.2, 0.18, 0.18], tint: [0.58, 0.58, 0.64], streak: 1.0},
-  'retinaculum or fascia': {col: [0.86, 0.85, 0.82], mix: 0.03, shine: 18, spec: 0.09, opacity: 0.86, sss: [0.16, 0.14, 0.14], tint: [0.60, 0.60, 0.66], streak: 0.9},
+  'retinaculum or fascia': {col: [0.86, 0.85, 0.82], mix: 0.03, shine: 18, spec: 0.09, sss: [0.16, 0.14, 0.14], tint: [0.60, 0.60, 0.66], streak: 0.9},
   nerve: {col: [0.86, 0.74, 0.42], mix: 0.08, shine: 20, spec: 0.12, sss: [0.3, 0.22, 0.1], tint: [0.58, 0.5, 0.38], streak: 1.4},
   artery: {col: [0.66, 0.19, 0.17], mix: 0.06, shine: 26, spec: 0.16, sss: [0.35, 0.08, 0.08], tint: [0.45, 0.24, 0.3]},
   vein: {col: [0.33, 0.36, 0.55], mix: 0.06, shine: 26, spec: 0.14, sss: [0.2, 0.14, 0.28], tint: [0.4, 0.34, 0.5]},
@@ -170,7 +170,7 @@ T.material = function (C, s) {
           ${streak ? `/* fibres along tendons, nerves, ligaments and retinacula */
             vec3 q = ${tube ? 'vec3(normalize(vT.xy + 1e-5) * 2.4, vT.z * 0.1)' : '(uFocus.w > 3999.0 ? vec3(dot(vObj, normalize(vB + 1e-5)) * 1.4, dot(vObj, vFd) * 0.3, 0.0) : normalize(vObj - uFocus.xyz) * uFocus.w * 0.8)'}; float s1 = vnoise(q), s2 = vnoise(q * 2.9 + 1.3), s3 = vnoise(q * 7.0);${tube ? '' : ' float qa = uFocus.w > 3999.0 ? clamp(0.45 / max(length(fwidth(q.xy)), 1e-4) - 0.35, 0.0, 1.0) : 1.0; s1 = mix(0.5, s1, qa); s2 *= qa; s3 *= qa;   /* where a sheet curves the streak coordinate runs fast: fade it there, no hatch */'}
             float sk = 0.45 * s1 + 0.35 * s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.2 * s3 * LOD(${tube ? '4.0' : '9.0'});
-            diffuseColor.rgb *= 1.0 - ${(0.26 * Math.min(streak, 1.8)).toFixed(3)} * sk; hb = ${(0.035 * streak).toFixed(3)} * (s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.5 * s3 * LOD(${tube ? '4.0' : '9.0'}));` : ''}
+            diffuseColor.rgb *= 1.0 - ${(0.26 * Math.min(streak, 1.8)).toFixed(3)} * sk; hb = ${tube ? '0.0' : (0.035 * streak).toFixed(3)} * (s2 * LOD(${tube ? '1.5' : '3.8'}) + 0.5 * s3 * LOD(${tube ? '4.0' : '9.0'}));` : ''}
           ${bone ? 'diffuseColor.rgb *= 0.93 + 0.07 * vnoise(vObj * 1.6) + 0.04 * vnoise(vObj * 5.0) * LOD(5.0); float ca = smoothstep(0.25, 0.9, vAux); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.80, 0.86), ca * 0.7); hb = 0.02 * vnoise(vObj * 6.0) * LOD(6.0) * (1.0 - ca);' : ''}
           ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1));' : ''}
           if (isCut > 0.5) { float cell = vnoise(vObj * 2.6) * 0.6 + vnoise(vObj * 6.5) * 0.4; diffuseColor.rgb = ${cut}; diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 0.35, cd); hb = 0.0; td = 0.0; }   /* face cut by the end of the slab */
