@@ -269,10 +269,17 @@ T.build = function (C) {
       NP = cat(xp, np, cap); NC = cat(xc, nc, capC); NA = cat(xa, na, capA); NRX = NR + K; CAP = NRX * RG; } }
   for (let r = 0; r < NRX - 1; r++) for (let a = 0; a < RG; a++) { const b = (a + 1) % RG, p = r * RG, q = (r + 1) * RG; ni.push(p + a, q + a, q + b, p + a, q + b, p + b); }
   if (CAP !== null) for (let a = 0; a < RG; a++) ni.push(CAP + RG, CAP + a, CAP + (a + 1) % RG);
+  /* anatomical look: the same tube smoothed along its length (one slice spacing = SUB rows), so the outlines' level-to-level
+     wobble does not draw a corrugated nerve; the end rings stay where they are. The FA and streamline displays keep the outlines as measured. */
+  const NPS = new Float32Array(NP.length);
+  { const W = SUB, row = (r) => Math.max(0, Math.min(NRX - 1, r)), tmp = new Float32Array(NP.length);
+    const box = (src, dst, h) => { for (let r = 0; r < NRX; r++) for (let a = 0; a < RG; a++) for (let d = 0; d < 3; d++) { let acc = 0, n = 0; for (let q = -h; q <= h; q++) { acc += src[3 * (row(r + q) * RG + a) + d]; n++; } dst[3 * (r * RG + a) + d] = acc / n; } };
+    box(NP, tmp, W / 2); box(tmp, NPS, W / 2);
+    for (let r = 0; r < NRX; r++) { const w = Math.min(1, Math.min(r, NRX - 1 - r) / W); for (let k = 3 * r * RG; k < 3 * (r + 1) * RG; k++) NPS[k] = NP[k] + (NPS[k] - NP[k]) * w; } }
   ng.setAttribute('position', new THREE.BufferAttribute(NP, 3)); ng.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(S.nerve3d === 'anat' ? NA : NC), 3)); ng.setIndex(ni); ng.computeVertexNormals();
   const tube = new THREE.Mesh(ng, new THREE.MeshPhongMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92, shininess: 20, specular: new THREE.Color(0.12, 0.12, 0.12)}));
-  tube.userData.cols = {fa: NC, anat: NA}; tube.castShadow = true; tube.receiveShadow = true;
-  tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines', 'nerve', 'tube'); tube.userData.cols = {fa: NC, anat: NA};
+  tube.userData.cols = {fa: NC, anat: NA}; tube.userData.pos = {fa: NP, anat: NPS}; tube.castShadow = true; tube.receiveShadow = true;
+  tube.renderOrder = 2; add(tube, MEDIAN, 'Median nerve: tube through its outlines', 'nerve', 'tube'); tube.userData.cols = {fa: NC, anat: NA}; tube.userData.pos = {fa: NP, anat: NPS};
   /* streamlines, coloured by direction as in standard tractography displays */
   const ax = [m.radial, m.palmar, m.distal];
   const lines = (t, kind, tipOf) => {
@@ -318,7 +325,8 @@ T.visibility = function () {
     const u = o.userData; let v = !S.hiddenGroups.has(u.group) && !S.hidden3d.has(u.sname);
     if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube' && S.nerve3d !== 'anat'; else if (u.kind === 'line') v = v && S.nerve3d !== 'anat';
     if (S.tractOnly && u.group === 'nerve' && (u.kind === 'surface' || u.kind === 'tube') && T.lineNames.has(u.sname)) v = false;     /* preset: a nerve with streamlines is drawn as tractography only */
-    if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both', an = S.nerve3d === 'anat'; o.material.opacity = both ? 0.3 : an ? 1 : 0.92; o.material.transparent = !an; o.material.depthWrite = !both; o.material.needsUpdate = true; const ca = o.geometry.getAttribute('color'); ca.array.set(an ? u.cols.anat : u.cols.fa); ca.needsUpdate = true; }
+    if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both', an = S.nerve3d === 'anat'; o.material.opacity = both ? 0.3 : an ? 1 : 0.92; o.material.transparent = !an; o.material.depthWrite = !both; o.material.needsUpdate = true; const ca = o.geometry.getAttribute('color'); ca.array.set(an ? u.cols.anat : u.cols.fa); ca.needsUpdate = true;
+      const pa = o.geometry.getAttribute('position'), pw = an ? u.pos.anat : u.pos.fa; if (pa.array !== pw) { o.geometry.setAttribute('position', new window.THREE.BufferAttribute(pw, 3)); o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } }
     if (u.sname === S.sel && u.kind === 'surface') v = true;
     o.visible = v;
   }
