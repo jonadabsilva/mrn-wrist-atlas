@@ -121,9 +121,9 @@ const LOOK = {
   'extensor tendon': {col: [0.84, 0.83, 0.80], mix: 0.05, shine: 30, spec: 0.2, sss: [0.1, 0.09, 0.1], tint: [0.56, 0.57, 0.66], streak: 1.4},
   ligament: {col: [0.82, 0.80, 0.76], mix: 0.05, shine: 26, spec: 0.14, sss: [0.2, 0.18, 0.18], tint: [0.58, 0.58, 0.64], streak: 1.0},
   'retinaculum or fascia': {col: [0.86, 0.85, 0.82], mix: 0.03, shine: 18, spec: 0.09, opacity: 0.86, sss: [0.16, 0.14, 0.14], tint: [0.60, 0.60, 0.66], streak: 0.9},
-  nerve: {col: [0.86, 0.74, 0.42], mix: 0.08, shine: 20, spec: 0.12, sss: [0.3, 0.22, 0.1], tint: [0.58, 0.5, 0.38], streak: 1},
+  nerve: {col: [0.86, 0.74, 0.42], mix: 0.08, shine: 20, spec: 0.12, sss: [0.3, 0.22, 0.1], tint: [0.58, 0.5, 0.38], streak: 1.4},
   artery: {col: [0.66, 0.19, 0.17], mix: 0.06, shine: 26, spec: 0.16, sss: [0.35, 0.08, 0.08], tint: [0.45, 0.24, 0.3]},
-  vein: {col: [0.28, 0.32, 0.56], mix: 0.06, shine: 26, spec: 0.14, sss: [0.2, 0.14, 0.28], tint: [0.4, 0.34, 0.5]},
+  vein: {col: [0.33, 0.36, 0.55], mix: 0.06, shine: 26, spec: 0.14, sss: [0.2, 0.14, 0.28], tint: [0.4, 0.34, 0.5]},
   bone: {col: [0.88, 0.81, 0.69], mix: 0.03, shine: 14, spec: 0.08, grain: 1, sss: [0.2, 0.16, 0.1], tint: [0.56, 0.5, 0.44]},
   skin: {col: [0.88, 0.72, 0.64], mix: 0.0, shine: 12, spec: 0.05, opacity: 0.3, sss: [0.5, 0.22, 0.16], tint: [0.6, 0.42, 0.4]}
 };
@@ -175,11 +175,11 @@ T.material = function (C, s) {
           ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.52, 0.47), 0.3 * vnoise(vObj * 0.1));' : ''}
           if (isCut > 0.5) { float cell = vnoise(vObj * 2.6) * 0.6 + vnoise(vObj * 6.5) * 0.4; diffuseColor.rgb = ${cut}; diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 0.35, cd); hb = 0.0; td = 0.0; }   /* face cut by the end of the slab */
           float aoa = clamp(vAo, 0.0, 1.0) * mix(1.0, clamp(vAo2, 0.0, 1.0), uCover);
-          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), 0.2 + 0.8 * smoothstep(0.0, 0.9, aoa));      /* coloured shadow where structures touch */`)
+          diffuseColor.rgb *= mix(${v3(L.tint)}, vec3(1.0), ${s.group === 'retinaculum or fascia' ? '0.65 + 0.35' : '0.2 + 0.8'} * smoothstep(0.0, 0.9, aoa));      /* a thin sheet is not shadowed on its outer face by what lies under it */      /* coloured shadow where structures touch */`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           ${mus || streak || bone ? 'normal = bumpN(-vViewPosition, normal, hb, faceDirection);' : ''}`)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-          ${mus ? 'material.specularColor *= (0.5 + 0.9 * smoothstep(0.4, 0.7, fib)) * (1.0 + 2.0 * td); material.specularShininess = mix(material.specularShininess, 40.0, td);' : ''}${bone ? 'material.specularColor *= 1.0 + 0.6 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 30.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
+          ${mus ? 'material.specularColor *= (0.5 + 0.9 * smoothstep(0.4, 0.7, fib)) * (1.0 + 2.0 * td); material.specularShininess = mix(material.specularShininess, 40.0, td);' : ''}${bone ? 'material.specularColor *= 1.0 + 0.3 * smoothstep(0.25, 0.9, vAux); material.specularShininess = mix(material.specularShininess, 24.0, smoothstep(0.25, 0.9, vAux));' : ''}`)
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
           float nl = dot(normal, normalize(vec3(0.4, 0.6, 1.0))), nv = abs(dot(normal, normalize(vViewPosition)));
           outgoingLight += diffuseColor.rgb * ${v3(L.sss)} * (1.0 - smoothstep(-0.3, 0.8, nl));                 /* light scattered under the surface */
