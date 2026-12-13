@@ -105,6 +105,7 @@ T.legend = function () {
   if (C.meta.mirrored) h += 'Left wrist: the slices are mirrored, the 3D view is not. ';
   if (S.look === 'anat' && m.look) h += 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). ';
   if (m.structures.some((s) => s.shape)) h += S.thenar3d === 'label' ? 'Thenar muscles as labelled on the slices. ' : 'Thenar muscles drawn as flat layers at textbook thickness inside the labelled eminence (idealised, not measured). ';
+  if (C.meta.postop && S.content && S.content.release_legend && m.structures.some((s) => A.released(C, s.name))) h += A.esc(S.content.release_legend) + ' ';
   if (m.note3d) h += A.esc(m.note3d) + ' ';
   T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
 };
@@ -241,7 +242,7 @@ T.build = function (C) {
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
     const mat = T.material(C, s), op = mat.opacity;
     const o = new THREE.Mesh(g, mat); o.castShadow = op >= 1; o.receiveShadow = s.group !== 'skin';
-    o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.label(s.name), s.group, 'surface', s.shape);
+    o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.labelIn(C, s.name), s.group, 'surface', s.shape);
   }
   /* median nerve as a smooth tube through its outlines (4 rings interpolated between levels), drawn as a nerve or coloured by the FA of each level */
   const n = m.nerve, ng = new THREE.BufferGeometry(), np0 = pos(n.pos), RG = n.ring, NL = n.fa.length, SUB = 4, NR = (NL - 1) * SUB + 1, np = new Float32Array(NR * RG * 3), nc = new Float32Array(NR * RG * 3), na = new Float32Array(NR * RG * 3), ni = [];

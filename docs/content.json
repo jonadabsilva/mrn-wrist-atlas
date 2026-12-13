@@ -306,6 +306,9 @@
  },
  "limit_note": "It can be too thin to see on these images; where it is not seen, the label shows where anatomy places it.",
  "atlas_note": "† Not in the article: seen on the images of this atlas; to be confirmed by the authors.",
+ "release_tip": ", divided at carpal tunnel release",
+ "release_note": "This examination was made after carpal tunnel release: the retinaculum is divided, and the 3D reconstruction shows it in two pieces.",
+ "release_legend": "After carpal tunnel release: the flexor retinaculum is divided and drawn in two pieces.",
  "structures": {
   "radius": {
    "label": "Radius",

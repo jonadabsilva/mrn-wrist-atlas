@@ -336,7 +336,7 @@ P.move = function (e) {
   S.cursor = inside ? {x: p.x, y: p.y, src: this.i, side: this.side(), n: A.vpSlice(this.i), P: C.toScene(p.x, p.y, this.sl(C))} : null;
   const say = S.names && !A.secret() && S.tool !== 'measure' ? name : null;
   if (say !== S.hover) { S.hover = say; clearTimeout(tipTimer); tip(''); }
-  if (say) { if (S.mode === 'demand') { clearTimeout(tipTimer); tipTimer = setTimeout(() => tip(A.label(say), e), 350); } else tip(A.label(say), e); }
+  if (say) { if (S.mode === 'demand') { clearTimeout(tipTimer); tipTimer = setTimeout(() => tip(A.labelIn(C, say), e), 350); } else tip(A.labelIn(C, say), e); }
   A.emit('cursor');
 };
 P.up = function (e, cancelled) {

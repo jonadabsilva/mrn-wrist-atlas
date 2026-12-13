@@ -49,6 +49,7 @@ function structurePanel() {
   let h = '<h2>' + sw(A.colour(C, name)) + esc(A.label(name)) + '</h2><div class="muted small">' + esc(A.groupName(g)) + (st && st.short ? ' · short name ' + esc(st.short) : '') + '</div>';
   h += '<p>' + esc(st ? st.what : 'No description yet.') + '</p>';
   if (st && st.limit) h += '<p class="small" style="color:var(--warn)">' + esc(S.content.limit_note) + '</p>';
+  if (A.released(C, name) && S.content.release_note) h += '<p class="small">' + esc(S.content.release_note) + '</p>';
   if (tis && Object.keys(tis.signal).length) {
     let atlas = false;
     h += '<h3>How it looks (' + esc(tis.name.toLowerCase()) + ')</h3><dl class="sig">' + cols.filter((c) => tis.signal[c[0]]).map((c) => { const s = tis.signal[c[0]]; if (s.src === 'atlas') atlas = true; return '<dt>' + esc(c[1]) + '</dt><dd>' + esc(s.t) + (s.src === 'atlas' ? ' †' : '') + '</dd>'; }).join('') + '</dl>';

@@ -41,6 +41,9 @@ A.WL_PRESETS = {default: {c: 127.5, w: 255}, narrow: {c: 90, w: 140}, wide: {c: 
 A.struct = (name) => (S.content.structures || {})[name] || null;
 A.label = (name) => { const s = A.struct(name); return s ? s.label : name.charAt(0).toUpperCase() + name.slice(1); };
 A.short = (name) => { const s = A.struct(name); return s ? s.short : ''; };
+/* an examination made after carpal tunnel release shows the flexor retinaculum divided: its name says so */
+A.released = (C, name) => !!(C && C.meta && C.meta.postop && name === 'flexor retinaculum (transverse carpal ligament)');
+A.labelIn = (C, name) => A.label(name) + (A.released(C, name) ? (S.content.release_tip || '') : '');
 A.groupOf = (C, name) => { const s = A.struct(name); if (s && s.group) return s.group; const id = C && C.byName[name]; return (id && C.meta.labels.groups[id]) || 'other'; };
 A.colour = (C, name) => { const s = A.struct(name); if (s && s.colour) return s.colour; const id = C && C.byName[name]; return (id && C.meta.labels.colours[id]) || '#c8c8c8'; };
 A.groupName = (g) => (S.content.groups || {})[g] || (g.charAt(0).toUpperCase() + g.slice(1));
