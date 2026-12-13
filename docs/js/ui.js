@@ -402,6 +402,7 @@ let marksTimer = 0;
 function side(open) {
   document.body.classList.toggle('noside', !open);
   $('b-side').setAttribute('aria-pressed', open); $('b-drawer').setAttribute('aria-expanded', open);
+  if (A.compact() && S.cur) A.layoutGrid();
   A.redraw(); setTimeout(() => { if (A.T3) A.T3.size(); }, 30);
 }
 function moreMenu(open) { $('more').hidden = !open; $('b-more').setAttribute('aria-expanded', open); }

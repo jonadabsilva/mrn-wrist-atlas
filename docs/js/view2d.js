@@ -18,6 +18,8 @@ A.halo = halo;
 A.secret = () => S.mode === 'test' && S.quiz && S.quiz.q && !S.quiz.q.answered;
 A.isSeq = (k) => k !== 'map' && k !== '3d';
 A.compact = () => document.body.classList.contains('compact');
+/* on a small screen the panel is a drawer that takes the lower half */
+A.drawerOpen = () => A.compact() && !document.body.classList.contains('noside');
 /* names of what a viewport can show: full, or short for small screens */
 A.kindLabel = (k, short) => k === 'map' ? (short ? 'Map' : 'Anatomy map') : k === '3d' ? (short ? '3D' : '3D reconstruction') : (short ? A.seq(k).short || A.seq(k).name : A.seq(k).name);
 const SERIES = 'text/x-atlas-series';
@@ -386,7 +388,7 @@ A.layoutGrid = function () {
   const grid = $('grid'), vis = A.visibleVps();
   let [r, c] = S.enlarged >= 0 ? [1, 1] : A.layouts[S.layout];
   /* on a phone held upright, columns become rows: the slices are wider than tall */
-  if (A.compact() && window.innerHeight > window.innerWidth) { if (c > r) [r, c] = [c, r]; else if (r === 2 && c === 2) [r, c] = [4, 1]; }   /* (2 x 2 as four rows: each slice gets twice the area) */
+  if (A.compact() && window.innerHeight > window.innerWidth) { if (c > r) [r, c] = [c, r]; else if (r === 2 && c === 2 && !(A.drawerOpen && A.drawerOpen())) [r, c] = [4, 1]; }   /* (2 x 2 as four rows: each slice gets twice the area; with the drawer open the rows would be too low, so 2 x 2 stays) */
   grid.style.gridTemplateColumns = 'repeat(' + c + ', minmax(0, 1fr))'; grid.style.gridTemplateRows = 'repeat(' + r + ', minmax(0, 1fr))';
   const tall = S.enlarged < 0 && !!A.tall[S.layout] && c === A.layouts[S.layout][1];      /* not on a phone held upright, where the columns became rows */
   VP.forEach((v) => { const t = tall && v.i === 7; v.root.style.gridColumn = t ? String(c) : ''; v.root.style.gridRow = t ? '1 / span ' + r : ''; });

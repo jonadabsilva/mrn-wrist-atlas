@@ -70,7 +70,7 @@ T.size = function () {
 T.mount = function (vp) {
   if (!vp) { if (T.canvas && T.canvas.parentNode) T.canvas.parentNode.removeChild(T.canvas); T.host = null; return; }
   T.host = vp;
-  if (!T.init()) { vp.note.textContent = 'The 3D reconstruction needs WebGL, which this browser did not provide.'; return; }
+  if (!T.init()) { vp.note.textContent = 'The 3D reconstruction needs WebGL, which this browser did not provide.'; vp.root.classList.add('nogl'); return; }
   if (T.canvas.parentNode !== vp.host3d) vp.host3d.appendChild(T.canvas);
   T.controls(vp);
   const C = S.cur; if (!C) return;

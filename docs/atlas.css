@@ -226,6 +226,7 @@ body.compact .pane{flex:none; overflow:visible; min-height:auto}
 body.compact .tab{padding:8px 3px}
 body.compact #b-sideclose{flex:none; padding:8px 12px; color:var(--ink)}
 body.compact .vp.is3d .vp-note{display:none}
+body.compact .vp.is3d.nogl .vp-note{display:block; margin:8px}      /* the one note that must show: 3D is not available in this browser */
 body.compact .vp-bar{left:2px; top:2px; right:2px; gap:3px; flex-wrap:nowrap; overflow:hidden}
 body.compact .vp.is3d .vp-bar{margin:2px 2px 0}
 body.compact .vp-extra{flex-wrap:nowrap; gap:3px}
@@ -241,6 +242,16 @@ body.compact #modal{padding:8px}
   body.compact #main{flex-direction:row}
   body.compact #side{width:min(330px, 42vw); height:auto; border-top:0; border-left:1px solid var(--line)}
   body.compact #more{top:42px}
+}
+/* phones narrower than about 420 px: the toolbar and the row of series no longer fit on one line at the sizes above,
+   so their buttons get less padding, and whatever still does not fit goes to a second line instead of off the screen */
+@media (max-width:420px) and (orientation:portrait){
+  body.compact #toolbar{flex-wrap:wrap; gap:3px 2px; padding:4px 3px}
+  body.compact #toolbar .btn{padding:2px 4px; font-size:12px}
+  body.compact #toolbar select.btn{padding:2px 2px; max-width:74px}
+  body.compact #seriesbar{padding:3px 3px}
+  body.compact #series{flex-wrap:wrap; gap:2px}
+  body.compact .ser{padding:2px 2px 5px; font-size:11.5px}
 }
 /* 3D presets and families of groups in the structure list (round 8) */
 .presets, .fams{display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 8px}

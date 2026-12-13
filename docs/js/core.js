@@ -3,6 +3,8 @@
 "use strict";
 (function () {
 const A = window.Atlas = {};
+/* the release tag of this script (?v=… in index.html), passed on to the text of the atlas so that script and text are always of one release */
+const VER = (function () { try { return new URL(document.currentScript.src).search || ''; } catch (e) { return ''; } })();
 const $ = A.$ = (id) => document.getElementById(id);
 A.el = function (tag, attrs, html) {
   const e = document.createElement(tag);
@@ -448,7 +450,7 @@ A.select = function (name, opt) {
   A.emit('select', opt); A.redraw();
 };
 A.loadIndex = async function () {
-  const [content, index] = await Promise.all([fetch('content.json').then((r) => { if (!r.ok) throw new Error('Could not load the text of the atlas (content.json).'); return r.json(); }), A.fetchData('cases', 'json')]);
+  const [content, index] = await Promise.all([fetch('content.json' + VER).then((r) => { if (!r.ok) throw new Error('Could not load the text of the atlas (content.json).'); return r.json(); }), A.fetchData('cases', 'json')]);
   S.content = content; S.index = index.cases;
 };
 A.openCase = async function (id, opt) {
