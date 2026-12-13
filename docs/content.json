@@ -826,6 +826,15 @@
    "what": "Arterial arch on the bases of the metacarpals, deep to the flexor tendons, fed mainly by the radial artery.",
    "limit": true
   },
+  "perforating branches with the dorsal carpal arch": {
+   "label": "Perforating branches with the dorsal carpal arch",
+   "short": "Perf",
+   "group": "artery",
+   "tissue": "vessel",
+   "colour": "#a1304f",
+   "what": "Arteries that pass between the bases of the metacarpals and link the deep palmar arch with the dorsal carpal arch on the back of the wrist. Named in 3D in one wrist only (patient 5, left, examination 1), where the vessel outlined as the deep palmar arch leaves the palm between the second and third metacarpal bases, crosses behind the third and returns between the third and fourth. On the slices this stretch carries the label of the deep palmar arch.",
+   "limit": true
+  },
   "superficial veins": {
    "label": "Superficial veins",
    "short": "V",
