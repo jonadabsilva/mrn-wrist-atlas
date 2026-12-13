@@ -196,7 +196,7 @@ P.corners = function (g, C, n, k, map) {
   const room = w - pad - Math.max(this.kindw.offsetWidth + 10, w / 2 + g.measureText(word[up]).width / 2 + 8);
   let ex = A.examText(C, 0); if (g.measureText(ex).width > room) ex = A.examText(C, 1); if (g.measureText(ex).width > room) ex = A.examText(C, 2);
   halo(g, ex, w - pad, top, S.cmp ? (C === S.cmp ? '#ffd98a' : '#bfe0ff') : ink, fs, 'normal', 'right');
-  halo(g, word[up], w / 2, top, dim, fs, 'normal');
+  halo(g, word[up], w / 2, this.kindw.offsetWidth + 10 > w / 2 - g.measureText(word[up]).width / 2 - 4 ? top + lh + 4 : top, dim, fs, 'normal');      /* a line lower where the series and plane menus reach the middle */
   /* the bottom word goes up a line, or two, where the corner text would touch it */
   const pos = C.isPlane ? (small ? A.PLANE_SHORT[C.p] : A.PLANE_NAMES[C.p]) + ' ' + (n * C.meta.grid.dz).toFixed(0) + ' mm' : A.posText(C, n), wl = !map && C.has(k) ? A.wl(k) : null, wlt = wl ? 'W ' + Math.round(wl.w) + '  L ' + Math.round(wl.c) + (wl.inv ? '  inv' : '') : '', zt = (small ? '' : 'Zoom ') + this.view().z.toFixed(1) + '×';
   const half = (w - g.measureText(word[opp[up]]).width) / 2 - 6, clear = (a, b) => pad + g.measureText(a).width < half && pad + g.measureText(b).width < half;

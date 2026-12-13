@@ -309,6 +309,18 @@
  "release_tip": ", divided at carpal tunnel release",
  "release_note": "This examination was made after carpal tunnel release: the retinaculum is divided, and the 3D reconstruction shows it in two pieces.",
  "release_legend": "After carpal tunnel release: the flexor retinaculum is divided and drawn in two pieces.",
+ "inferred_legend": "Dorsal carpometacarpal ligaments and the course of the thenar motor branch are inferred, not outlined on the images.",
+ "family_note": "The branches of one nerve division share its colour.",
+ "absent": {
+  "palmaris longus": {
+   "group": "flexor tendon",
+   "note": "Not seen in this wrist. Palmaris longus is absent in some people, a normal variant.",
+   "exams": {
+    "p3-l-e1": "Not outlined in this examination; it is outlined in the other examination of this wrist.",
+    "p5-l-e1": "Not outlined in this examination; it is outlined in the other examination of this wrist."
+   }
+  }
+ },
  "structures": {
   "radius": {
    "label": "Radius",
@@ -355,7 +367,7 @@
    "short": "P",
    "group": "bone",
    "tissue": "bone",
-   "colour": "#f5d78e",
+   "colour": "#c5e0b4",
    "what": "Small bone on the palmar surface of the triquetrum, within the tendon of flexor carpi ulnaris. It marks the inlet of the carpal tunnel and is the zero level of the distances in this atlas."
   },
   "capitate": {
@@ -517,7 +529,7 @@
    "short": "FDS3",
    "group": "flexor tendon",
    "tissue": "tendon",
-   "colour": "#ffe082",
+   "colour": "#ccc9ed",
    "what": "Tendon of flexor digitorum superficialis to the middle finger. One of the nine flexor tendons that cross the carpal tunnel with the median nerve; the superficialis tendons lie palmar to the profundus tendons."
   },
   "flexor digitorum profundus, middle finger": {
@@ -525,7 +537,7 @@
    "short": "FDP3",
    "group": "flexor tendon",
    "tissue": "tendon",
-   "colour": "#ffa000",
+   "colour": "#4a3fb0",
    "what": "Tendon of flexor digitorum profundus to the middle finger. One of the nine flexor tendons of the carpal tunnel; the profundus tendons lie dorsal to the superficialis tendons."
   },
   "flexor digitorum superficialis, ring finger": {
@@ -745,7 +757,7 @@
    "short": "PIN",
    "group": "nerve",
    "tissue": "nerve",
-   "colour": "#fff9c4",
+   "colour": "#ffee58",
    "what": "End of the posterior interosseous nerve on the dorsal surface of the radius, in the floor of the fourth extensor compartment.",
    "limit": true
   },
@@ -778,7 +790,7 @@
    "short": "TMB",
    "group": "nerve",
    "tissue": "nerve",
-   "colour": "#ff7043",
+   "colour": "#c6ff00",
    "what": "Motor branch of the median nerve to the thenar muscles, the “million-dollar nerve”. Its course in relation to the flexor retinaculum varies: extraligamentous, subligamentous or transligamentous. In this atlas it was not tracked. Its origin is taken from the images where they show it, and its course from there into the thenar muscles is drawn after the typical anatomy, because the images do not resolve it."
   },
   "ulnar artery": {
@@ -1019,7 +1031,7 @@
    "short": "FDP m",
    "group": "muscle",
    "tissue": "muscle",
-   "colour": "#c62828",
+   "colour": "#8a570f",
    "what": "Distal end of the muscle belly of flexor digitorum profundus in the forearm, proximal to its tendon."
   },
   "extensor digitorum (muscle belly)": {
@@ -1101,7 +1113,7 @@
    "group": "retinaculum or fascia",
    "tissue": "fibrous",
    "colour": "#90caf9",
-   "what": "Fibrous sheet under the skin of the palm, continuous with palmaris longus and superficial to the flexor retinaculum."
+   "what": "Fibrous sheet under the skin of the palm, continuous with palmaris longus and superficial to the flexor retinaculum. The 3D reconstruction shows the part outlined on the images, not the whole sheet."
   },
   "triangular fibrocartilage complex": {
    "label": "Triangular fibrocartilage complex",
@@ -1155,6 +1167,14 @@
    "colour": "#4dd0e1",
    "what": "Ligament from the dorsal rim of the radius to the ulnar side of the carpus.",
    "limit": true
+  },
+  "dorsal carpometacarpal ligaments (inferred)": {
+   "label": "Dorsal carpometacarpal ligaments (inferred)",
+   "short": "DCM",
+   "group": "ligament",
+   "tissue": "fibrous",
+   "colour": "#c8c8c8",
+   "what": "Short ligaments on the dorsal side of the carpometacarpal joints. They are not outlined on the images. The 3D reconstruction shows them as one thin sheet over the joints, placed where anatomy puts them: inferred, not measured."
   },
   "skin": {
    "label": "Skin",

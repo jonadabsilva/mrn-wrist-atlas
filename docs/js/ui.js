@@ -78,12 +78,16 @@ function listPanel() {
   const box = $('p-list'), C = S.cur; if (!C) return;
   if (A.secret()) { box.innerHTML = '<p class="muted">Hidden while a question is open.</p>'; return; }
   if (!box.querySelector('#search')) {
-    box.innerHTML = '<input id="search" type="search" placeholder="Search a structure or a short name" aria-label="Search a structure"><div class="row"><label class="tog"><input type="checkbox" id="here"> Only those on this slice</label><span class="grow"></span><button class="btn" id="all3d" title="Show every structure in 3D again">Show all in 3D</button></div><div id="groups"></div><p class="small muted">Click a name to select the structure and go to it. “3D” shows or hides it in the 3D reconstruction; the slices always show every label. Short names are those written on the anatomy map.</p>';
+    box.innerHTML = '<input id="search" type="search" placeholder="Search a structure or a short name" aria-label="Search a structure"><div class="row"><label class="tog"><input type="checkbox" id="here"> Only those on this slice</label><span class="grow"></span><button class="btn" id="all3d" title="Show every structure in 3D again">Show all in 3D</button></div><div id="groups"></div><p class="small muted">Click a name to select the structure and go to it. “3D” shows or hides it in the 3D reconstruction; the slices always show every label. Short names are those written on the anatomy map. ' + esc(S.content.family_note || '') + '</p>';
     $('search').addEventListener('input', (e) => { filter = e.target.value.trim().toLowerCase(); listPanel(); });
     $('here').addEventListener('change', (e) => { onlyHere = e.target.checked; listPanel(); });
     $('all3d').addEventListener('click', () => { S.hidden3d.clear(); S.hiddenGroups.clear(); A.T3.visibility(); listPanel(); });
   }
   const by = {}; for (const n of Object.keys(C.byName)) (by[A.groupOf(C, n)] || (by[A.groupOf(C, n)] = [])).push(n);
+  /* structures that exist only in the 3D reconstruction (inferred, not outlined on the slices) are listed with their group */
+  if (C.meshes) for (const s of C.meshes.structures) if (!C.byName[s.name] && A.struct(s.name) && !(by[A.groupOf(C, s.name)] || []).includes(s.name)) (by[A.groupOf(C, s.name)] || (by[A.groupOf(C, s.name)] = [])).push(s.name);
+  /* structures that this wrist does not have, or that were not outlined: one line in their group, so that nobody looks for them */
+  const gone = {}; for (const n in (S.content.absent || {})) { const a = S.content.absent[n]; if (!C.byName[n] && !filter && !onlyHere) (gone[a.group] || (gone[a.group] = [])).push('<div class="gone" title="' + esc((a.exams && a.exams[C.id]) || a.note) + '"><span class="sh">' + esc(A.short(n)) + '</span><span class="nm">' + esc(A.label(n)) + ': ' + esc((a.exams && a.exams[C.id]) || a.note) + '</span></div>'); }
   const order = Object.keys(S.content.groups).filter((g) => by[g]).concat(Object.keys(by).filter((g) => !S.content.groups[g]));
   /* 3D: presets, then families of groups (each switches its groups together), then the groups and their structures */
   let h = '<div class="presets"><div class="grp-h"><span>3D views</span></div>' + PRESETS.map((p) => '<button class="btn mini" data-p="' + p.id + '" aria-pressed="' + (S.preset === p.id) + '" title="' + esc(p.tip) + '">' + esc(p.name) + '</button>').join('') + '</div>';
@@ -91,9 +95,9 @@ function listPanel() {
   for (const g of order) {
     const names = by[g].filter((n) => (!filter || A.label(n).toLowerCase().indexOf(filter) >= 0 || A.short(n).toLowerCase().indexOf(filter) >= 0 || n.toLowerCase().indexOf(filter) >= 0) && (!onlyHere || C.area(n, S.n) > 0));
     if (!names.length) continue;
-    names.sort((a, b) => C.byName[a] - C.byName[b]);
+    names.sort((a, b) => (C.byName[a] || 1e9) - (C.byName[b] || 1e9));
     h += '<div class="grp"><div class="grp-h"><span>' + esc(A.groupName(g)) + ' (' + names.length + ')</span><button class="eye" data-g="' + esc(g) + '" aria-pressed="' + (!S.hiddenGroups.has(g)) + '" title="Show or hide this group in 3D">3D</button></div>' +
-      names.map((n) => '<div class="item' + (n === S.sel ? ' sel' : '') + (C.areas && C.area(n, S.n) <= 0 ? ' away' : '') + '" data-n="' + esc(n) + '">' + sw(A.colour(C, n)) + '<span class="sh">' + esc(A.short(n)) + '</span><span class="nm">' + esc(A.label(n)) + '</span><button class="eye" data-e="' + esc(n) + '" aria-pressed="' + (!S.hidden3d.has(n) && !S.hiddenGroups.has(g)) + '" title="Show or hide in 3D">3D</button></div>').join('') + '</div>';
+      names.map((n) => '<div class="item' + (n === S.sel ? ' sel' : '') + (C.areas && C.area(n, S.n) <= 0 ? ' away' : '') + '" data-n="' + esc(n) + '">' + sw(A.colour(C, n)) + '<span class="sh">' + esc(A.short(n)) + '</span><span class="nm">' + esc(A.label(n)) + '</span><button class="eye" data-e="' + esc(n) + '" aria-pressed="' + (!S.hidden3d.has(n) && !S.hiddenGroups.has(g)) + '" title="Show or hide in 3D">3D</button></div>').join('') + (gone[g] || []).join('') + '</div>';
   }
   $('groups').innerHTML = h || '<p class="muted">No structure matches.</p>';
   $('groups').querySelectorAll('.item').forEach((r) => r.addEventListener('click', (e) => {
@@ -435,7 +439,7 @@ A.on('loading', (e) => { $('caselabel').textContent = 'Loading ' + e.label + '�
 A.on('slice', () => { sliceText(); listMarks(); if (S.panel === 'structure') structurePanel(); if (S.panel === 'nerve') { drawChart(); levelValues(); } });
 A.on('select', () => { if (S.panel === 'structure') structurePanel(); else if (S.sel && !A.secret() && S.mode !== 'tour') A.showPanel('structure', true); listMarks(); drawerLabel(); });
 A.on('labels', (C) => { if (C === S.cur) { if (S.panel === 'list') listPanel(); if (S.panel === 'structure') structurePanel(); } });
-A.on('meshes', (C) => { if (C === S.cur && S.panel === 'structure') structurePanel(); });
+A.on('meshes', (C) => { if (C !== S.cur) return; if (S.panel === 'structure') structurePanel(); else if (S.panel === 'list') listPanel(); });
 A.on('toolbar', toolbar);
 A.on('sync', toolbar); A.on('active', () => { seriesBar(); wlBar(); }); A.on('wl', wlBar);
 A.on('mode', () => { drawerLabel(); if (A.compact() && S.mode !== 'explore') side(true); });

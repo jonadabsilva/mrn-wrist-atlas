@@ -106,6 +106,7 @@ T.legend = function () {
   if (S.look === 'anat' && m.look) h += 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). ';
   if (m.structures.some((s) => s.shape)) h += S.thenar3d === 'label' ? 'Thenar muscles as labelled on the slices. ' : 'Thenar muscles drawn as flat layers at textbook thickness inside the labelled eminence (idealised, not measured). ';
   if (C.meta.postop && S.content && S.content.release_legend && m.structures.some((s) => A.released(C, s.name))) h += A.esc(S.content.release_legend) + ' ';
+  if (S.content && S.content.inferred_legend && m.structures.some((s) => /\(inferred\)|course inferred/.test(s.name))) h += A.esc(S.content.inferred_legend) + ' ';
   if (m.note3d) h += A.esc(m.note3d) + ' ';
   T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
 };
@@ -349,7 +350,7 @@ T.hit = function (e) {
 T.view = function (k) {
   const C = T.built; if (!C) return; const m = C.meshes, v = k === 'radial' ? m.radial : k === 'dorsal' ? m.palmar.map((x) => -x) : m.palmar, c = T.centre, asp = T.cam.aspect || 1;
   /* far enough to see the whole reconstruction: its length along the hand sets the height, its width the breadth */
-  const d = Math.max(T.extent[0] * 0.56, T.extent[1] * 0.56 / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * 0.5;
+  const d = Math.max(T.extent[0] * 0.56, T.extent[1] * (asp < 0.75 ? 0.52 : 0.56) / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * (asp < 0.75 ? 0.3 : 0.5);      /* a tall, narrow panel: less margin at the sides */
   T.lastView = k; T.cam.up.set(m.distal[0], m.distal[1], m.distal[2]); T.cam.position.set(c.x + v[0] * d, c.y + v[1] * d, c.z + v[2] * d); T.ctl.target.copy(c); T.ctl.update(); T.render();
 };
 /* move the plane to the current slice and paint the slice on it */
