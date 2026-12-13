@@ -17,7 +17,7 @@ A.signed = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d 
 A.PACK = window.ATLAS_PACK || null;
 
 /* ------------------------------------------------------------------ state */
-/* the hanging protocol: four sequences side by side; the anatomy map and 3D are loaded on request */
+/* the hanging protocol: four sequences side by side; the anatomy map and 3D follow (the opening layout puts 3D in a tall panel on the right) */
 A.HANG = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF', 'FA', 'map', '3d'];
 const S = A.S = {
   content: null, index: null, cur: null, cmp: null, n: 0,

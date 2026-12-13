@@ -450,8 +450,10 @@ async function boot() {
     await A.loadIndex();
     const c = S.content; $('title').textContent = c.title; $('subtitle').textContent = c.subtitle + ' ·'; $('notice').textContent = c.notice; document.title = c.title;
     S.tool = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'scroll' : 'window';
-    S.layout = window.innerWidth >= 1400 && !A.compact() ? '2x4' : '2x2';      /* wide screens: all the main sequences, the anatomy map and 3D at once */
-    arrange(); wire(); toolbar();
+    arrange();
+    /* a computer opens with the 3D reconstruction as a tall panel on the right, a guide to where the slice lies; wide screens add PSIF and the anatomy map */
+    S.layout = A.compact() ? '2x2' : window.innerWidth >= 1400 ? '2x3+3d' : '2x2+3d';
+    wire(); toolbar();
     const h = location.hash.slice(1), first = S.index.some((x) => x.id === h) ? h : (A.article('article1') || S.index[0].id);
     await A.openCase(first);
     if (!/[?&](quiet|qa)\b/.test(location.search)) welcome();

@@ -11,7 +11,7 @@
   "title": "MR Neurography Atlas of the Wrist",
   "text": [
    "A teaching atlas that accompanies the review article “Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas”.",
-   "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist.",
+   "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist. The 3D reconstruction opens on the right as a guide: its plane marks the current slice, and a click on a structure brings the slices to its level.",
    "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
    "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
   ]
@@ -2078,7 +2078,7 @@
  ],
  "help": {
   "title": "Help",
-  "intro": "The images open as on a workstation: four sequences side by side, linked by Sync. The active viewport has a blue frame; the series bar loads another series, the anatomy map or the 3D reconstruction into it.",
+  "intro": "The images open as on a workstation: four sequences side by side, linked by Sync, with the 3D reconstruction in a tall panel on the right. The active viewport has a blue frame; the series bar loads another series, the anatomy map or the 3D reconstruction into it.",
   "sections": [
    {
     "title": "Mouse",

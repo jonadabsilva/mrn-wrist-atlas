@@ -377,8 +377,10 @@ P.wheel = function (e) {
 };
 
 /* ------------------------------------------------------------------ the grid of viewports */
-A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3], '2x4': [2, 4]};
-A.visibleVps = function () { if (S.enlarged >= 0) return [S.enlarged]; const [r, c] = A.layouts[S.layout]; return Array.from({length: r * c}, (v, i) => i); };
+A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3], '2x4': [2, 4], '2x2+3d': [2, 3], '2x3+3d': [2, 4]};
+/* layouts with the 3D reconstruction as a tall panel: viewport 7 fills the last column over both rows, the other cells follow the hanging protocol */
+A.tall = {'2x2+3d': [0, 1, 2, 3, 7], '2x3+3d': [0, 1, 2, 3, 4, 6, 7]};
+A.visibleVps = function () { if (S.enlarged >= 0) return [S.enlarged]; if (A.tall[S.layout]) return A.tall[S.layout].slice(); const [r, c] = A.layouts[S.layout]; return Array.from({length: r * c}, (v, i) => i); };
 A.buildGrid = function () { const grid = $('grid'); for (let i = 0; i < 8; i++) { const v = new Viewport(i); VP.push(v); grid.append(v.root); } };
 A.layoutGrid = function () {
   const grid = $('grid'), vis = A.visibleVps();
@@ -386,6 +388,8 @@ A.layoutGrid = function () {
   /* on a phone held upright, columns become rows: the slices are wider than tall */
   if (A.compact() && window.innerHeight > window.innerWidth) { if (c > r) [r, c] = [c, r]; else if (r === 2 && c === 2) [r, c] = [4, 1]; }   /* (2 x 2 as four rows: each slice gets twice the area) */
   grid.style.gridTemplateColumns = 'repeat(' + c + ', minmax(0, 1fr))'; grid.style.gridTemplateRows = 'repeat(' + r + ', minmax(0, 1fr))';
+  const tall = S.enlarged < 0 && !!A.tall[S.layout] && c === A.layouts[S.layout][1];      /* not on a phone held upright, where the columns became rows */
+  VP.forEach((v) => { const t = tall && v.i === 7; v.root.style.gridColumn = t ? String(c) : ''; v.root.style.gridRow = t ? '1 / span ' + r : ''; });
   let host = null;
   VP.forEach((v) => { const on = vis.includes(v.i); v.root.hidden = !on; if (on) { v.fillKinds(); if (v.kind() === '3d' && !host) host = v; } });
   VP.forEach((v) => { v.note.textContent = ''; v.extra.innerHTML = ''; if (!v.root.hidden && v.kind() === '3d' && v !== host) v.note.textContent = 'The 3D reconstruction is shown in another viewport.'; });
@@ -393,7 +397,8 @@ A.layoutGrid = function () {
   if (A.T3) A.T3.mount(host);
   A.emit('layout'); A.redraw();
 };
-A.setLayout = function (name) { if (!A.layouts[name]) return; S.layout = name; S.enlarged = -1; A.layoutGrid(); };
+A.hang3d = function () { const j = S.vps.indexOf('3d'); if (j !== 7) { if (j >= 0) S.vps[j] = S.vps[7]; S.vps[7] = '3d'; } };      /* the tall panel is viewport 7 */
+A.setLayout = function (name) { if (!A.layouts[name]) return; S.layout = name; S.enlarged = -1; if (A.tall[name]) A.hang3d(); A.layoutGrid(); };
 A.setKind = function (i, kind) {
   if (kind === '3d') { const other = A.visibleVps().find((j) => j !== i && S.vps[j] === '3d'); if (other !== undefined) S.vps[other] = S.vps[i] === '3d' ? 'T1' : S.vps[i]; }
   S.vps[i] = kind; A.layoutGrid();
