@@ -56,7 +56,7 @@ function structurePanel() {
     if (atlas) h += '<p class="small muted">' + esc(S.content.atlas_note) + '</p>';
   }
   const a = C.area(name, S.n), k = C.areas ? C.nearestSlice(name, S.n, 0) : -1, in3d = C.meshes ? C.meshes.structures.some((s) => s.name === name) || name === 'median nerve (outlines)' : true;
-  h += '<h3>In this examination</h3><p class="small">' + (a > 0 ? 'On this slice: ' + fmt(a, 1) + ' mm².' : k >= 0 ? 'Not on this slice.' : C.areas ? 'Not labelled on the slices of this examination.' : '') + '</p><div class="row">';
+  h += '<h3>In this examination</h3><p class="small">' + (a > 0 ? 'On this slice: ' + fmt(a, 1) + ' mm².' + (name === 'median nerve (outlines)' && !C.levelBySlice[S.n] ? ' This outline is for anatomy only; the level is not measured.' : '') : k >= 0 ? 'Not on this slice.' : C.areas ? 'Not labelled on the slices of this examination.' : '') + '</p><div class="row">';
   if (a <= 0 && k >= 0) h += '<button class="btn" id="s-go">Go to the nearest slice with it</button>';
   if (in3d) h += '<button class="btn" id="s-3d" aria-pressed="' + (!S.hidden3d.has(name)) + '">Shown in 3D</button>';
   h += '<button class="btn" id="s-clear">Clear selection</button></div>';
@@ -156,7 +156,7 @@ function nervePanel() {
 }
 function levelValues() {
   const C = S.cur, box = $('levelvals'); if (!C || !box) return; const L = C.levelBySlice[S.n];
-  if (!L) { box.innerHTML = '<h3>At this level (' + A.signed(C.mm(S.n)) + ' mm)</h3><p class="small muted">' + (C.meta.unconfirmed.indexOf(S.n) >= 0 ? 'The outline of the nerve was not confirmed at this level, so nothing is measured here.' : 'No outline of the nerve at this level.') + '</p>'; return; }
+  if (!L) { box.innerHTML = '<h3>At this level (' + A.signed(C.mm(S.n)) + ' mm)</h3><p class="small muted">' + (C.areas && C.area('median nerve (outlines)', S.n) > 0 ? (C.meta.unconfirmed.indexOf(S.n) >= 0 ? 'The outline shown at this level was drawn from the images in a later pass. The internal check did not confirm it, so nothing is measured here.' : 'This level lies outside the measured stretch of the nerve. The outline shown was drawn from the images for anatomy only, and nothing is measured here.') : C.meta.unconfirmed.indexOf(S.n) >= 0 ? 'The outline of the nerve was not confirmed at this level, so nothing is measured here.' : 'No outline of the nerve at this level.') + '</p>'; return; }
   box.innerHTML = '<h3>At this level (' + A.signed(L.mm) + ' mm)</h3><div class="kv"><span>Cross-sectional area</span><span>' + fmt(L.area, 1) + ' mm²</span><span>Long × short axis</span><span>' + fmt(L.long, 1) + ' × ' + fmt(L.short, 1) + ' mm</span><span>Flattening ratio</span><span>' + fmt(L.flattening) + '</span><span>FA</span><span>' + fmt(L.FA) + '</span><span>MD</span><span>' + fmt(L.MD) + ' × 10⁻³ mm²/s</span><span>Nerve to muscle, T2-FS-TSE</span><span>' + fmt(L.T2) + '</span><span>Nerve to muscle, STIR</span><span>' + fmt(L.STIR) + '</span></div>';
 }
 function drawChart() {

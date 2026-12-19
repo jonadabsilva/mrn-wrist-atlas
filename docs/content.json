@@ -706,7 +706,7 @@
    "group": "nerve",
    "tissue": "nerve",
    "colour": "#ffd21f",
-   "what": "The nerve of the carpal tunnel. It runs beneath the flexor retinaculum, palmar to the flexor tendons, and divides distal to the retinaculum. In this atlas it is the outline drawn at each axial level, inside which the cross-sectional area, the flattening ratio, FA and MD are measured."
+   "what": "The nerve of the carpal tunnel. It runs beneath the flexor retinaculum, palmar to the flexor tendons, and divides distal to the retinaculum. In this atlas it is the outline drawn at each axial level, inside which the cross-sectional area, the flattening ratio, FA and MD are measured. On levels that are not measured, an outline may still be shown for anatomy only."
   },
   "ulnar nerve": {
    "label": "Ulnar nerve",
@@ -2026,7 +2026,7 @@
      "h": "Median nerve"
     },
     {
-     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 5 the outlines are those of the article; in the other examinations they are semi-automated. The cross-sectional area depends on where the border of the nerve is drawn: an automatic fit to the signal of the nerve-selective sequences gave an area more than 30% different from these outlines at most levels, mostly larger. Read the values as an illustration of the method, not as reference values. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the outline was left out: the nerve is then not labelled on the slice, it has no value on the chart, and it is gray in 3D. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline of the nerve on T2-FS-TSE, the sequence on which the outlines were drawn; on the other sequences the yellow outline shows the nerve as fitted to that sequence. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
+     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 5 the outlines are those of the article; in the other examinations they are semi-automated. The cross-sectional area depends on where the border of the nerve is drawn: an automatic fit to the signal of the nerve-selective sequences gave an area more than 30% different from these outlines at most levels, mostly larger. Read the values as an illustration of the method, not as reference values. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the level is not measured: it has no value on the chart and is gray in 3D. On most of these slices, and on the forearm slices proximal to the measured stretch, the nerve is still outlined for anatomy only, from a later slice-by-slice pass over the images; the panel of the level says so, and only measured levels carry the yellow outline. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline of the nerve on T2-FS-TSE, the sequence on which the outlines were drawn; on the other sequences the yellow outline shows the nerve as fitted to that sequence. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
     },
     {
      "h": "Landmarks"
