@@ -14,7 +14,10 @@
    "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist. The 3D reconstruction opens on the right as a guide: its plane marks the current slice, and a click on a structure brings the slices to its level.",
    "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
    "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
-  ]
+  ],
+  "headline": "Follow the median nerve through the carpal tunnel",
+  "lead": "Eighteen MR neurography examinations of ten wrists with carpal tunnel syndrome, eight of them scanned before and after release. Nerves, tendons, muscles, vessels, ligaments and bones are outlined slice by slice on each sequence and shown in 3D.",
+  "note": "All wrists are from patients; none is a healthy control. The outlines were drawn with semi-automated tools and can be wrong. For teaching, not for diagnosis."
  },
  "sequences": {
   "T1": {
@@ -1272,6 +1275,14 @@
    "tissue": "nerve",
    "colour": "#fff176",
    "what": "Branch of the radial division of the median nerve toward the thumb (the common origin of its palmar digital nerves). Drawn from anatomy where it is too thin to follow on the images."
+  },
+  "brachioradialis": {
+   "label": "Brachioradialis tendon",
+   "short": "BR",
+   "group": "flexor tendon",
+   "tissue": "tendon",
+   "colour": "#ffd54f",
+   "what": "Tendon of brachioradialis, a flat band on the radial border of the distal forearm. It inserts on the lateral side of the distal radius, just proximal to the styloid process. The superficial branch of the radial nerve and the radial artery run close to it."
   }
  },
  "scopes": [

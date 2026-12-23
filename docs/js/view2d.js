@@ -102,7 +102,7 @@ P.size = function () {
 };
 /* tile pixels to viewport pixels: X = ox + x * s */
 P.xf = function (C) {
-  const f = C.meta.fit, v = this.view(), s = Math.min(this.w / ((f[2] - f[0]) * 1.1), this.h / ((f[3] - f[1]) * 1.1)) * v.z;
+  const f = C.meta.fit, v = this.view(), s = Math.min(this.w / ((f[2] - f[0]) * 1.04), this.h / ((f[3] - f[1]) * 1.04)) * v.z;
   return {s: s, ox: this.w / 2 - ((f[0] + f[2]) / 2 + v.dx) * s, oy: this.h / 2 - ((f[1] + f[3]) / 2 + v.dy) * s};
 };
 P.tileAt = function (e) {
@@ -195,10 +195,10 @@ P.corners = function (g, C, n, k, map) {
   if (C.isPlane) { const pw = A.planeWords(C, C.p, small); word.u = pw.up; word.d = pw.down; word.l = pw.left; word.r = pw.right; up = 'u'; left = 'l'; opp.u = 'd'; opp.l = 'r'; }
   /* top right: the examination, as long as there is room beside the name at the top left and the orientation */
   g.font = 'normal ' + fs + 'px ' + FONT;
-  const room = w - pad - Math.max(this.kindw.offsetWidth + 10, w / 2 + g.measureText(word[up]).width / 2 + 8);
+  const room = w - pad - Math.max(this.kindw.offsetWidth + this.planew.offsetWidth + 14, w / 2 + g.measureText(word[up]).width / 2 + 8);
   let ex = A.examText(C, 0); if (g.measureText(ex).width > room) ex = A.examText(C, 1); if (g.measureText(ex).width > room) ex = A.examText(C, 2);
   halo(g, ex, w - pad, top, S.cmp ? (C === S.cmp ? '#ffd98a' : '#bfe0ff') : ink, fs, 'normal', 'right');
-  halo(g, word[up], w / 2, this.kindw.offsetWidth + 10 > w / 2 - g.measureText(word[up]).width / 2 - 4 ? top + lh + 4 : top, dim, fs, 'normal');      /* a line lower where the series and plane menus reach the middle */
+  halo(g, word[up], w / 2, this.kindw.offsetWidth + this.planew.offsetWidth + 14 > w / 2 - g.measureText(word[up]).width / 2 - 4 ? top + lh + 4 : top, dim, fs, 'normal');      /* a line lower where the series and plane menus reach the middle */
   /* the bottom word goes up a line, or two, where the corner text would touch it */
   const pos = C.isPlane ? (small ? A.PLANE_SHORT[C.p] : A.PLANE_NAMES[C.p]) + ' ' + (n * C.meta.grid.dz).toFixed(0) + ' mm' : A.posText(C, n), wl = !map && C.has(k) ? A.wl(k) : null, wlt = wl ? 'W ' + Math.round(wl.w) + '  L ' + Math.round(wl.c) + (wl.inv ? '  inv' : '') : '', zt = (small ? '' : 'Zoom ') + this.view().z.toFixed(1) + '×';
   const half = (w - g.measureText(word[opp[up]]).width) / 2 - 6, clear = (a, b) => pad + g.measureText(a).width < half && pad + g.measureText(b).width < half;
@@ -379,9 +379,9 @@ P.wheel = function (e) {
 };
 
 /* ------------------------------------------------------------------ the grid of viewports */
-A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3], '2x4': [2, 4], '2x2+3d': [2, 3], '2x3+3d': [2, 4]};
+A.layouts = {'1x1': [1, 1], '1x2': [1, 2], '1x3': [1, 3], '2x2': [2, 2], '2x3': [2, 3], '2x4': [2, 4], '2x1+3d': [2, 2], '2x2+3d': [2, 3], '2x3+3d': [2, 4]};
 /* layouts with the 3D reconstruction as a tall panel: viewport 7 fills the last column over both rows, the other cells follow the hanging protocol */
-A.tall = {'2x2+3d': [0, 1, 2, 3, 7], '2x3+3d': [0, 1, 2, 3, 4, 6, 7]};
+A.tall = {'2x1+3d': [0, 1, 7], '2x2+3d': [0, 1, 2, 3, 7], '2x3+3d': [0, 1, 2, 3, 4, 6, 7]};
 A.visibleVps = function () { if (S.enlarged >= 0) return [S.enlarged]; if (A.tall[S.layout]) return A.tall[S.layout].slice(); const [r, c] = A.layouts[S.layout]; return Array.from({length: r * c}, (v, i) => i); };
 A.buildGrid = function () { const grid = $('grid'); for (let i = 0; i < 8; i++) { const v = new Viewport(i); VP.push(v); grid.append(v.root); } };
 A.layoutGrid = function () {
@@ -389,7 +389,7 @@ A.layoutGrid = function () {
   let [r, c] = S.enlarged >= 0 ? [1, 1] : A.layouts[S.layout];
   /* on a phone held upright, columns become rows: the slices are wider than tall */
   if (A.compact() && window.innerHeight > window.innerWidth) { if (c > r) [r, c] = [c, r]; else if (r === 2 && c === 2 && !(A.drawerOpen && A.drawerOpen())) [r, c] = [4, 1]; }   /* (2 x 2 as four rows: each slice gets twice the area; with the drawer open the rows would be too low, so 2 x 2 stays) */
-  grid.style.gridTemplateColumns = 'repeat(' + c + ', minmax(0, 1fr))'; grid.style.gridTemplateRows = 'repeat(' + r + ', minmax(0, 1fr))';
+  grid.style.gridTemplateColumns = S.layout === '2x1+3d' && c === 2 && r === 2 ? 'minmax(0, 1.25fr) minmax(0, 1fr)' : 'repeat(' + c + ', minmax(0, 1fr))'; grid.style.gridTemplateRows = 'repeat(' + r + ', minmax(0, 1fr))';
   const tall = S.enlarged < 0 && !!A.tall[S.layout] && c === A.layouts[S.layout][1];      /* not on a phone held upright, where the columns became rows */
   VP.forEach((v) => { const t = tall && v.i === 7; v.root.style.gridColumn = t ? String(c) : ''; v.root.style.gridRow = t ? '1 / span ' + r : ''; });
   let host = null;

@@ -15,7 +15,7 @@ T.init = function () {
   const THREE = window.THREE, c = T.canvas = document.createElement('canvas'); c.className = 'three';
   try { T.r = new THREE.WebGLRenderer({canvas: c, antialias: true}); } catch (e) { T.failed = true; return false; }
   T.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  T.sc = new THREE.Scene(); T.sc.background = new THREE.Color(0x0b0c0e);
+  T.sc = new THREE.Scene(); T.sc.background = new THREE.Color(0x0d0d0c);
   T.cam = new THREE.PerspectiveCamera(32, 1, 1, 3000); T.sc.add(T.cam);
   T.sc.add(new THREE.AmbientLight(0xffffff, 0.14)); T.sc.add(new THREE.HemisphereLight(0xfff4ec, 0x4a4042, 0.30));
   /* key light from the upper left of the viewer, with soft shadows; a weak cool light from the lower right */
@@ -108,7 +108,7 @@ T.legend = function () {
   if (C.meta.postop && S.content && S.content.release_legend && m.structures.some((s) => A.released(C, s.name))) h += A.esc(S.content.release_legend) + ' ';
   if (S.content && S.content.inferred_legend && m.structures.some((s) => /\(inferred\)|course inferred/.test(s.name))) h += A.esc(S.content.inferred_legend) + ' ';
   if (m.note3d) h += A.esc(m.note3d) + ' ';
-  T.host.note.innerHTML = h + 'Drag to turn, wheel to zoom, click to select.';
+  T.host.note.innerHTML = 'Drag to turn, wheel to zoom, click to select. ' + (h ? '<details><summary>How this model was made</summary>' + h + '</details>' : '');
 };
 T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } T.grp = null; T.built = null; T.objs = []; T.plane = null; T.render(); };
 
@@ -350,7 +350,7 @@ T.hit = function (e) {
 T.view = function (k) {
   const C = T.built; if (!C) return; const m = C.meshes, v = k === 'radial' ? m.radial : k === 'dorsal' ? m.palmar.map((x) => -x) : m.palmar, c = T.centre, asp = T.cam.aspect || 1;
   /* far enough to see the whole reconstruction: its length along the hand sets the height, its width the breadth */
-  const d = Math.max(T.extent[0] * 0.56, T.extent[1] * (asp < 0.75 ? 0.52 : 0.56) / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * (asp < 0.75 ? 0.3 : 0.5);      /* a tall, narrow panel: less margin at the sides */
+  const d = Math.max(T.extent[0] * 0.51, T.extent[1] * (asp < 0.75 ? 0.5 : 0.53) / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * (asp < 0.75 ? 0.3 : 0.5);      /* a tall, narrow panel: less margin at the sides */
   T.lastView = k; T.cam.up.set(m.distal[0], m.distal[1], m.distal[2]); T.cam.position.set(c.x + v[0] * d, c.y + v[1] * d, c.z + v[2] * d); T.ctl.target.copy(c); T.ctl.update(); T.render();
 };
 /* move the plane to the current slice and paint the slice on it */

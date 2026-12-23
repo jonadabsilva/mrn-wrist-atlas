@@ -260,6 +260,7 @@ function help() {
   openModal(H.title, '<article><p>' + esc(H.intro) + '</p>' + H.sections.map((s) => '<h3>' + esc(s.title) + '</h3><table class="t keys">' + s.rows.map((r) => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>').join('') + '</article>');
 }
 function welcome() {
+  if (A.opening && A.opening({tour: () => A.setMode('tour'), made: () => reference('methods')})) return;
   const Wc = S.content.welcome;
   openModal(Wc.title, '<article class="welcome">' + Wc.text.map((t) => '<p>' + esc(t) + '</p>').join('') + '<div class="row"><button class="btn" id="w-start" aria-pressed="true">Start</button><button class="btn" id="w-tour">Take a tour first</button><button class="btn" id="w-limits">How it was made, and its limits</button></div></article>');
   $('w-start').onclick = closeModal; $('w-tour').onclick = () => { closeModal(); A.setMode('tour'); }; $('w-limits').onclick = () => reference('methods');
@@ -410,7 +411,7 @@ function moreMenu(open) { $('more').hidden = !open; $('b-more').setAttribute('ar
 function drawerLabel() { const b = $('b-drawer'); b.textContent = S.sel && !A.secret() ? A.label(S.sel) : 'Panel'; }
 /* on a small screen the controls of the header and the less used ones of the toolbar move into the More menu,
    and the window bar sits above the slice bar; on a large screen they go back where they came from */
-const MOVE = [['casebtn', 'case'], ['modes', 'modes'], ['t-measure', 'tools'], ['b-reset', 'tools'], ['labelmodes', 'labels'], ['opacitytog', 'labels'], ['nervetog', 'labels'], ['namestog', 'labels'], ['b-side', 'pages'], ['b-ref', 'pages'], ['b-help', 'pages']];
+const MOVE = [['casebtn', 'case'], ['modes', 'modes'], ['t-measure', 'tools'], ['b-reset', 'tools'], ['b-sync', 'tools'], ['labelmodes', 'labels'], ['opacitytog', 'labels'], ['nervetog', 'labels'], ['namestog', 'labels'], ['b-side', 'pages'], ['b-ref', 'pages'], ['b-help', 'pages']];
 const homes = new Map();
 function arrange() {
   const c = !!(window.matchMedia && window.matchMedia(COMPACT).matches), was = document.body.classList.contains('compact');
@@ -456,8 +457,8 @@ async function boot() {
     const c = S.content; $('title').textContent = c.title; $('subtitle').textContent = c.subtitle + ' ·'; $('notice').textContent = c.notice; document.title = c.title;
     S.tool = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'scroll' : 'window';
     arrange();
-    /* a computer opens with the 3D reconstruction as a tall panel on the right, a guide to where the slice lies; wide screens add PSIF and the anatomy map */
-    S.layout = A.compact() ? '2x2' : window.innerWidth >= 1400 ? '2x3+3d' : '2x2+3d';
+    /* a computer opens with two large sequences and the 3D reconstruction as a tall panel on the right, a guide to where the slice lies */
+    S.layout = A.compact() ? '2x2' : '2x1+3d';
     wire(); toolbar();
     const h = location.hash.slice(1), first = S.index.some((x) => x.id === h) ? h : (A.article('article1') || S.index[0].id);
     await A.openCase(first);

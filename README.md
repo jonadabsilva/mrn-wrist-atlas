@@ -15,9 +15,12 @@ radiologist.
 
 ## What it does
 
-- **Viewports as on a workstation.** The atlas opens with four sequences side by side (T1-TSE, T2-FS-TSE,
-  3D SPACE-FS-PD, 3D T2-SPACE-STIR). The series bar loads any sequence (also 3D DW-PSIF, DWI b = 800, FA map,
-  MD map), the anatomy map of the slice or the 3D reconstruction into the active viewport (blue frame) with one
+- **An opening scene.** The 3D wrist is taken apart layer by layer, from the skin to the median nerve.
+- **Nerve strip.** A reformat curved along the median nerve, from the forearm to the palm, stands beside the images:
+  dragging on it changes the level, and it gives the cross-sectional area where the nerve is measured.
+- **Viewports as on a workstation.** On a computer the atlas opens with T1-TSE and T2-FS-TSE beside the 3D
+  reconstruction (on a phone with four sequences). Layouts and links between viewports are under Display. The series bar loads any sequence (also 3D DW-PSIF, DWI b = 800, FA map,
+  MD map), the anatomy map of the slice or the 3D reconstruction into the active viewport (yellow frame) with one
   click or tap; on a computer a series can also be dragged onto a viewport. Layouts 1×1, 1×2, 1×3, 2×2, 2×3 and 2×4
   (on an upright phone the columns become rows); double click or double tap enlarges a viewport, and back.
 - **Synchronized, or not.** With Sync on (the default) every viewport shows the same slice (by level), zoom and pan,
