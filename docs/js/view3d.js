@@ -240,10 +240,12 @@ T.build = function (C) {
       if (B >= 11) g.setAttribute('ao2', new THREE.BufferAttribute(ao2 && ao2.length === ax.length ? ao2 : new Float32Array(ax.length).fill(1), 1));
       if (s.group === 'muscle' || s.group === 'retinaculum or fascia' || s.group === 'ligament') s.focus = T.focus(P, fd);
     }
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1));
+    if (s.nrm) { const q = new Int8Array(A.b64(s.nrm).buffer), nm = new Float32Array(q.length); for (let i = 0; i < q.length; i++) nm[i] = q[i] / 127; g.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); }   /* pieces of one branching surface share their normals: no seam where the name changes */
+    else g.computeVertexNormals();
     const mat = T.material(C, s), op = mat.opacity;
     const o = new THREE.Mesh(g, mat); o.castShadow = op >= 1; o.receiveShadow = s.group !== 'skin';
-    o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.labelIn(C, s.name), s.group, 'surface', s.shape);
+    o.renderOrder = op < 0.3 ? 5 : op < 1 ? 4 : 1; add(o, s.name, A.labelIn(C, s.name), s.group, s.trunk ? 'trunk' : 'surface', s.shape);
   }
   /* median nerve as a smooth tube through its outlines (4 rings interpolated between levels), drawn as a nerve or coloured by the FA of each level */
   const n = m.nerve, ng = new THREE.BufferGeometry(), np0 = pos(n.pos), RG = n.ring, NL = n.fa.length, SUB = 4, NR = (NL - 1) * SUB + 1, np = new Float32Array(NR * RG * 3), nc = new Float32Array(NR * RG * 3), na = new Float32Array(NR * RG * 3), ni = [];
@@ -330,7 +332,7 @@ T.visibility = function () {
   const C = T.built; if (!C) return; const fib = !!C.meshes.fibres;
   for (const o of T.objs) {
     const u = o.userData; let v = !S.hiddenGroups.has(u.group) && !S.hidden3d.has(u.sname);
-    if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib'); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube' && S.nerve3d !== 'anat'; else if (u.kind === 'line') v = v && S.nerve3d !== 'anat';
+    if (u.kind === 'trunk') v = v && S.nerve3d === 'anat'; else if (u.kind === 'tube') v = v && (!fib || S.nerve3d !== 'fib') && !(S.nerve3d === 'anat' && T.objs.some((q) => q.userData.kind === 'trunk')); else if (u.kind === 'fib') v = v && S.nerve3d !== 'tube' && S.nerve3d !== 'anat'; else if (u.kind === 'line') v = v && S.nerve3d !== 'anat';
     if (S.tractOnly && u.group === 'nerve' && (u.kind === 'surface' || u.kind === 'tube') && T.lineNames.has(u.sname)) v = false;     /* preset: a nerve with streamlines is drawn as tractography only */
     if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both', an = S.nerve3d === 'anat'; o.material.opacity = both ? 0.3 : an ? 1 : 0.92; o.material.transparent = !an; o.material.depthWrite = !both; o.material.needsUpdate = true; const ca = o.geometry.getAttribute('color'); ca.array.set(an ? u.cols.anat : u.cols.fa); ca.needsUpdate = true;
       const pa = o.geometry.getAttribute('position'), pw = an ? u.pos.anat : u.pos.fa; if (pa.array !== pw) { o.geometry.setAttribute('position', new window.THREE.BufferAttribute(pw, 3)); o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } }
