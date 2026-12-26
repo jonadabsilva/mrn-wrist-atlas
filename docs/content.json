@@ -11,13 +11,19 @@
   "title": "MR Neurography Atlas of the Wrist",
   "text": [
    "A teaching atlas that accompanies the review article “Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas”.",
-   "Scroll through the slices, choose one or more sequences as on a workstation, and point at or click a structure to name it. The anatomy map and the 3D reconstruction show the labelled structures of the same wrist. The 3D reconstruction opens on the right as a guide: its plane marks the current slice, and a click on a structure brings the slices to its level.",
-   "Look first, then confirm: “Labels on demand” hides every label until you ask, “Test yourself” asks you to name or find structures, and the guided tours walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
+   "Scroll through the slices; the names stand beside the images, each with a line to its structure. Point at or click a structure to read about it and to see it on every sequence and in 3D. “Read this wrist” goes through the five features of the article, one click each.",
+   "To check yourself, hold the space bar to hide the labels, use “Labels on demand” under Display, or “Test yourself”. The guided tours walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
    "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
   ],
   "headline": "Follow the median nerve through the carpal tunnel",
   "lead": "Eighteen MR neurography examinations of ten wrists with carpal tunnel syndrome, eight of them scanned before and after release. Nerves, tendons, muscles, vessels, ligaments and bones are outlined slice by slice on each sequence and shown in 3D.",
-  "note": "All wrists are from patients; none is a healthy control. The outlines were drawn with semi-automated tools and can be wrong. For teaching, not for diagnosis."
+  "note": "All wrists are from patients; none is a healthy control. The outlines were drawn with semi-automated tools and can be wrong. For teaching, not for diagnosis.",
+  "text_touch": [
+   "A teaching atlas that accompanies the review article “Unlocking the Carpal Tunnel: The Five Keys Framework for MR Neurography and an Interactive Digital Atlas”.",
+   "Swipe up or down on an image to scroll through the slices; the names stand beside the image, each with a line to its structure. Tap a structure to select it: the button at the lower right then opens its description. “Read this wrist”, in the same panel, goes through the five features of the article, one tap each.",
+   "To check yourself, open “More” and choose “Test yourself”. The guided tours, in the same menu, walk through the sequences, the carpal tunnel, the Five Keys and the pitfalls.",
+   "All examinations are from patients with carpal tunnel syndrome; there is no healthy wrist in the atlas. The labels come from a semi-automated reconstruction and can be wrong. This is a teaching tool, not for diagnosis."
+  ]
  },
  "sequences": {
   "T1": {
@@ -83,6 +89,14 @@
    "acq": "Computed from the DTI acquisition; brighter is higher",
    "shows": "The average amount of diffusion over all directions.",
    "why": "Quantitative. Pooled normal MD of the median nerve in asymptomatic adults: 1.138 × 10⁻³ mm²/s (95% CI: 1.101-1.174); MD is higher in carpal tunnel syndrome (Rojoa et al., 2021)."
+  },
+  "DEC": {
+   "name": "Fibre direction",
+   "short": "Direction",
+   "long": "Color map of the main diffusion direction, from DTI",
+   "acq": "Computed from the DTI acquisition (10 directions at b 800), averaged over about one voxel; brighter where FA is higher",
+   "shows": "Red: radial–ulnar. Green: palmar–dorsal. Blue: proximal–distal. Muscles differ by the course of their fibres: pronator quadratus runs across the forearm (red), the flexor bellies in front of it along the forearm (blue); adductor pollicis runs across the interossei. The median nerve is blue.",
+   "why": "It tells neighboring muscles apart where no fat plane is visible, and it was used for that when the outlines were drawn. With ten directions, crossing fibres within a voxel cannot be separated."
   }
  },
  "signal_columns": [
@@ -174,7 +188,7 @@
      "src": "article"
     },
     "STIR": {
-     "t": "Suppressed homogeneously (inversion recovery); unsuppressed fat of T2-FS-TSE is darker here.",
+     "t": "Suppressed more homogeneously than on T2-FS-TSE (inversion recovery); fat left bright on T2-FS-TSE is less conspicuous here.",
      "src": "article"
     },
     "PSIF": {
@@ -305,23 +319,117 @@
   "ligament": "Ligaments",
   "joint and sheath": "Joints and sheaths",
   "fat": "Fat",
-  "skin": "Skin"
+  "skin": "Skin",
+  "connective tissue": "Connective tissue"
  },
- "limit_note": "It can be too thin to see on these images; where it is not seen, the label shows where anatomy places it.",
+ "limit_note": "At the limit of the resolution of these images: the outline follows a small spot or a thin band from slice to slice, and single slices can be wrong.",
  "atlas_note": "† Not in the article: seen on the images of this atlas; to be confirmed by the authors.",
- "release_tip": ", divided at carpal tunnel release",
- "release_note": "This examination was made after carpal tunnel release: the retinaculum is divided, and the 3D reconstruction shows it in two pieces.",
- "release_legend": "After carpal tunnel release: the flexor retinaculum is divided and drawn in two pieces.",
- "inferred_legend": "Dorsal carpometacarpal ligaments and the course of the thenar motor branch are inferred, not outlined on the images.",
+ "release": {
+  "leaves": {
+   "tip": ", in two leaves after release",
+   "note": "This examination was made after carpal tunnel release. On slices {slices} the retinaculum is seen in two leaves, with fat or scar between them.",
+   "legend": "After carpal tunnel release: the flexor retinaculum is drawn as it is seen on the images, in two leaves."
+  },
+  "one": {
+   "tip": ", after release",
+   "note": "This examination was made after carpal tunnel release. On these images the retinaculum is seen as one continuous band again.",
+   "legend": "After carpal tunnel release: the flexor retinaculum is drawn as it is seen on the images, as one band again."
+  },
+  "ends": {
+   "tip": "",
+   "note": "On slices {slices} the retinaculum is not seen as one band: its two ends stand apart.",
+   "legend": "The flexor retinaculum is drawn as it is seen on the images: on slices {slices} its two ends stand apart."
+  },
+  "exams": {
+   "p1-r-e2": [
+    "leaves",
+    "18 to 24"
+   ],
+   "p2-r-e2": [
+    "leaves",
+    "23 to 25"
+   ],
+   "p3-l-e2": [
+    "leaves",
+    "20 to 25"
+   ],
+   "p4-l-e2": [
+    "leaves",
+    "21 to 26"
+   ],
+   "p7-r-e2": [
+    "leaves",
+    "20 to 24"
+   ],
+   "p5-l-e3": [
+    "one"
+   ],
+   "p6-l-e2": [
+    "one"
+   ],
+   "p8-l-e2": [
+    "one"
+   ],
+   "p5-r-e2": [
+    "ends",
+    "23 to 25"
+   ]
+  }
+ },
+ "inferred_legend": "Of the thenar motor branch only the origin is outlined, where the images show it. Its course into the muscles is inferred.",
  "family_note": "The branches of one nerve division share its colour.",
  "absent": {
   "palmaris longus": {
    "group": "flexor tendon",
-   "note": "Not seen in this wrist. Palmaris longus is absent in some people, a normal variant.",
-   "exams": {
-    "p3-l-e1": "Not outlined in this examination; it is outlined in the other examination of this wrist.",
-    "p5-l-e1": "Not outlined in this examination; it is outlined in the other examination of this wrist."
-   }
+   "note": "Not seen in this wrist. Palmaris longus is absent in some people, a normal variant."
+  },
+  "extensor digitorum, little finger": {
+   "group": "extensor tendon",
+   "note": "Not seen in this wrist. The slip of extensor digitorum to the little finger is often missing, a normal variant."
+  },
+  "radial division of the median nerve, branch to the thumb": {
+   "group": "nerve",
+   "note": "Not outlined in this wrist. It cannot be told from the vessels beside it."
+  },
+  "thenar motor branch (origin seen, course inferred)": {
+   "group": "nerve",
+   "note": "Not outlined in this wrist. Its origin cannot be identified with confidence on these images."
+  },
+  "posterior interosseous nerve (terminal part)": {
+   "group": "nerve",
+   "note": "Not outlined in this wrist. It cannot be told from the vessels beside it."
+  },
+  "abductor pollicis longus (muscle belly)": {
+   "group": "muscle",
+   "note": "Ends proximal to the images of this wrist. Only its tendon is seen here."
+  },
+  "extensor digitorum (muscle belly)": {
+   "group": "muscle",
+   "note": "Ends proximal to the images of this wrist. Only its tendon is seen here."
+  },
+  "extensor digiti minimi (muscle belly)": {
+   "group": "muscle",
+   "note": "Ends proximal to the images of this wrist. Only its tendon is seen here."
+  },
+  "distal phalanx 1": {
+   "group": "bone",
+   "note": "Outside the field of view of these images."
+  },
+  "proximal phalanx 2": {
+   "group": "bone",
+   "note": "Outside the field of view of these images."
+  },
+  "proximal phalanx 3": {
+   "group": "bone",
+   "note": "Outside the field of view of these images."
+  },
+  "proximal phalanx 4": {
+   "group": "bone",
+   "note": "Outside the field of view of these images."
+  },
+  "middle phalanx 5": {
+   "group": "bone",
+   "note": "Outside the field of view of these images."
   }
  },
  "structures": {
@@ -717,7 +825,7 @@
    "group": "nerve",
    "tissue": "nerve",
    "colour": "#ffe082",
-   "what": "Runs with the ulnar artery on the ulnar side of the wrist, superficial to the flexor retinaculum and radial to the pisiform, outside the carpal tunnel."
+   "what": "Runs with the ulnar artery on the ulnar side of the wrist, superficial to the flexor retinaculum and radial to the pisiform, outside the carpal tunnel. Between the pisiform and the hook of the hamate it lies in the Guyon canal (ulnar tunnel)."
   },
   "superficial branch of the ulnar nerve": {
    "label": "Superficial branch of the ulnar nerve",
@@ -725,7 +833,7 @@
    "group": "nerve",
    "tissue": "nerve",
    "colour": "#ffcc80",
-   "what": "Sensory branch that the ulnar nerve gives off near the pisiform; it continues into the palm toward the little and ring fingers.",
+   "what": "Sensory branch that the ulnar nerve gives off near the pisiform, in the Guyon canal; it continues into the palm toward the little and ring fingers.",
    "limit": true
   },
   "deep branch of the ulnar nerve": {
@@ -734,7 +842,7 @@
    "group": "nerve",
    "tissue": "nerve",
    "colour": "#ffab40",
-   "what": "Motor branch that the ulnar nerve gives off near the pisiform; it turns around the hook of the hamate into the deep palm.",
+   "what": "Motor branch that the ulnar nerve gives off near the pisiform, in the Guyon canal; it turns around the hook of the hamate into the deep palm.",
    "limit": true
   },
   "common palmar digital nerve 4": {
@@ -802,7 +910,7 @@
    "group": "artery",
    "tissue": "vessel",
    "colour": "#e53935",
-   "what": "Runs with the ulnar nerve on the ulnar side of the wrist, superficial to the flexor retinaculum. It continues as the superficial palmar arch."
+   "what": "Runs with the ulnar nerve on the ulnar side of the wrist, superficial to the flexor retinaculum, and passes with it through the Guyon canal. It continues as the superficial palmar arch."
   },
   "radial artery": {
    "label": "Radial artery",
@@ -884,7 +992,7 @@
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#ef6c00",
-   "what": "Thenar muscle beside abductor pollicis brevis, arising from the flexor retinaculum and the trapezium. The thenar muscles are supplied by the median nerve: look here for loss of volume and fatty replacement on T1-TSE and for increased signal on STIR."
+   "what": "Thenar muscle beside abductor pollicis brevis, arising from the flexor retinaculum and the trapezium. Its superficial head is supplied by the median nerve, its deep head usually by the deep branch of the ulnar nerve. Toward the thumb joint it takes the place of opponens pollicis on the sections; where no fat plane separates the two, their border is an estimate. Look here for loss of volume and fatty replacement on T1-TSE and for increased signal on STIR."
   },
   "opponens pollicis": {
    "label": "Opponens pollicis",
@@ -900,7 +1008,7 @@
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#e57373",
-   "what": "Deep muscle of the first web space, from the capitate and the third metacarpal to the thumb."
+   "what": "Deep muscle of the first web space, from the capitate and the third metacarpal to the thumb. In most examinations the fibres of the strip beside metacarpal 1 run along the thumb instead of toward it. This strip may be a small muscle of its own (the deep head of flexor pollicis brevis, or a palmar interosseous of the thumb); it has no outline of its own here."
   },
   "abductor digiti minimi": {
    "label": "Abductor digiti minimi",
@@ -932,31 +1040,55 @@
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#ffb74d",
-   "what": "Muscle between the first and second metacarpals."
+   "what": "Muscle with two heads between metacarpals 1 and 2. Its tendon goes to the thumb side of the index finger."
   },
   "dorsal interosseous 2": {
-   "label": "Interossei of the second space",
-   "short": "IO2",
+   "label": "Dorsal interosseous 2",
+   "short": "DI2",
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#a1887f",
-   "what": "Dorsal interosseous 2 and palmar interosseous 1, between the second and third metacarpals. No plane between the two is visible at this resolution, so they carry one label."
+   "what": "Muscle with two heads between metacarpals 2 and 3. Its tendon goes to the thumb side of the middle finger. Palmar interosseous 1 lies palmar to it. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice."
   },
   "dorsal interosseous 3": {
-   "label": "Interossei of the third space",
-   "short": "IO3",
+   "label": "Dorsal interosseous 3",
+   "short": "DI3",
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#e53935",
-   "what": "Dorsal interosseous 3 and palmar interosseous 2, between the third and fourth metacarpals. No plane between the two is visible at this resolution, so they carry one label."
+   "what": "Muscle with two heads between metacarpals 3 and 4. Its tendon goes to the ulnar side of the middle finger. Palmar interosseous 2 lies palmar to it. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice."
   },
   "dorsal interosseous 4": {
-   "label": "Interossei of the fourth space",
-   "short": "IO4",
+   "label": "Dorsal interosseous 4",
+   "short": "DI4",
    "group": "muscle",
    "tissue": "muscle",
    "colour": "#d81b60",
-   "what": "Dorsal interosseous 4 and palmar interosseous 3, between the fourth and fifth metacarpals. No plane between the two is visible at this resolution, so they carry one label."
+   "what": "Muscle with two heads between metacarpals 4 and 5. Its tendon goes to the ulnar side of the ring finger. Palmar interosseous 3 lies palmar to it. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice."
+  },
+  "palmar interosseous 1": {
+   "label": "Palmar interosseous 1",
+   "short": "PI1",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#7e57c2",
+   "what": "Runs along metacarpal 2 to the index finger, palmar to dorsal interosseous 2. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice. Some texts count a palmar interosseous of the thumb as the first; here the count starts at the index finger."
+  },
+  "palmar interosseous 2": {
+   "label": "Palmar interosseous 2",
+   "short": "PI2",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#ffa726",
+   "what": "Runs along metacarpal 4 to the ring finger, palmar to dorsal interosseous 3. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice."
+  },
+  "palmar interosseous 3": {
+   "label": "Palmar interosseous 3",
+   "short": "PI3",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#fb8c00",
+   "what": "Runs along metacarpal 5 to the little finger, palmar to dorsal interosseous 4. In the proximal third a thin fat plane separates the two on many slices, and distally each has a tendon of its own. Between these places their border is an estimate, continued from slice to slice."
   },
   "lumbrical 1": {
    "label": "Lumbrical 1",
@@ -1156,14 +1288,6 @@
    "what": "Ligament from the dorsal rim of the radius to the ulnar side of the carpus.",
    "limit": true
   },
-  "dorsal carpometacarpal ligaments (inferred)": {
-   "label": "Dorsal carpometacarpal ligaments (inferred)",
-   "short": "DCM",
-   "group": "ligament",
-   "tissue": "fibrous",
-   "colour": "#c8c8c8",
-   "what": "Short ligaments on the dorsal side of the carpometacarpal joints. They are not outlined on the images. The 3D reconstruction shows them as one thin sheet over the joints, placed where anatomy puts them: inferred, not measured."
-  },
   "skin": {
    "label": "Skin",
    "short": "Skin",
@@ -1250,7 +1374,7 @@
    "group": "nerve",
    "tissue": "nerve",
    "colour": "#fff176",
-   "what": "Branch of the radial division of the median nerve toward the thumb (the common origin of its palmar digital nerves). Drawn from anatomy where it is too thin to follow on the images."
+   "what": "Branch of the radial division of the median nerve to the thumb, the origin of its palmar digital nerves. It runs along the ulnar border of flexor pollicis brevis toward the tendon of flexor pollicis longus."
   },
   "brachioradialis": {
    "label": "Brachioradialis tendon",
@@ -1259,7 +1383,90 @@
    "tissue": "tendon",
    "colour": "#ffd54f",
    "what": "Tendon of brachioradialis, a flat band on the radial border of the distal forearm. It inserts on the lateral side of the distal radius, just proximal to the styloid process. The superficial branch of the radial nerve and the radial artery run close to it."
+  },
+  "joint cartilage and fluid": {
+   "label": "Joint cartilage and fluid",
+   "short": "Cart",
+   "group": "joint and sheath",
+   "tissue": "sheath",
+   "colour": "#9fd8e8",
+   "what": "Cartilage that covers the joint surfaces, and the fluid between them. It is gray on T1-TSE and brighter than bone on the fat-suppressed sequences, and it is not part of the bone."
+  },
+  "joint capsule and small ligaments": {
+   "label": "Joint capsule and small ligaments",
+   "short": "Caps",
+   "group": "joint and sheath",
+   "tissue": "fibrous",
+   "colour": "#8fa7d9",
+   "what": "Fibrous capsule of the joints, with the collateral and other small ligaments that cannot be told from it on these images."
+  },
+  "tendon sheaths and synovial tissue": {
+   "label": "Tendon sheaths and synovial tissue",
+   "short": "Syn",
+   "group": "joint and sheath",
+   "tissue": "sheath",
+   "colour": "#c9b6e4",
+   "what": "Sheaths of the tendons, the bursae of the carpal tunnel and the loose tissue between the tendons. Thickened or bright tissue here is a sign of tenosynovitis."
+  },
+  "fascia and connective tissue": {
+   "label": "Fascia and connective tissue",
+   "short": "CT",
+   "group": "connective tissue",
+   "tissue": "fibrous",
+   "colour": "#b9c2cc",
+   "what": "Fascia, septa and loose connective tissue between the muscles, tendons and vessels. After carpal tunnel release the scar between the two leaves of the flexor retinaculum belongs here."
+  },
+  "middle phalanx 5": {
+   "label": "Middle phalanx 5 (little finger)",
+   "short": "MP5",
+   "group": "bone",
+   "tissue": "bone",
+   "colour": "#cfe3b0",
+   "what": "Second bone of the little finger, beyond the proximal interphalangeal joint."
+  },
+  "accessory extensor muscle (probable extensor digitorum brevis manus)": {
+   "label": "Accessory extensor muscle, probably extensor digitorum brevis manus",
+   "short": "EDBM",
+   "group": "muscle",
+   "tissue": "muscle",
+   "colour": "#f48fb1",
+   "what": "Extra muscle belly on the back of the wrist, between the extensor tendons and distal to the extensor retinaculum. It has the signal of muscle on every sequence, which tells it from a ganglion."
   }
+ },
+ "aliases": {
+  "median nerve (outlines)": "carpal tunnel",
+  "flexor retinaculum (transverse carpal ligament)": "carpal tunnel roof tcl",
+  "flexor pollicis longus": "carpal tunnel",
+  "ulnar nerve": "guyon canal ulnar tunnel",
+  "superficial branch of the ulnar nerve": "guyon canal ulnar tunnel",
+  "deep branch of the ulnar nerve": "guyon canal ulnar tunnel motor branch",
+  "ulnar artery": "guyon canal ulnar tunnel",
+  "thenar motor branch (origin seen, course inferred)": "recurrent branch million dollar nerve",
+  "abductor pollicis brevis": "thenar muscle eminence",
+  "flexor pollicis brevis": "thenar muscle eminence",
+  "opponens pollicis": "thenar muscle eminence",
+  "adductor pollicis": "thenar muscle",
+  "abductor digiti minimi": "hypothenar muscle",
+  "flexor digiti minimi brevis": "hypothenar muscle",
+  "opponens digiti minimi": "hypothenar muscle",
+  "palmaris brevis": "hypothenar",
+  "abductor pollicis longus": "first compartment de quervain",
+  "extensor pollicis brevis": "first compartment de quervain",
+  "radial artery": "snuffbox",
+  "superficial branch of the radial nerve": "wartenberg",
+  "triangular fibrocartilage complex": "tfc",
+  "synovial sheaths of the flexor tendons": "tenosynovium carpal tunnel",
+  "flexor digitorum superficialis, index finger": "carpal tunnel",
+  "flexor digitorum profundus, index finger": "carpal tunnel",
+  "flexor digitorum superficialis, middle finger": "carpal tunnel",
+  "flexor digitorum profundus, middle finger": "carpal tunnel",
+  "flexor digitorum superficialis, ring finger": "carpal tunnel",
+  "flexor digitorum profundus, ring finger": "carpal tunnel",
+  "flexor digitorum superficialis, little finger": "carpal tunnel",
+  "flexor digitorum profundus, little finger": "carpal tunnel",
+  "palmar interosseous 1": "first palmar interosseous volar interosseous 1",
+  "palmar interosseous 2": "second palmar interosseous volar interosseous 2",
+  "palmar interosseous 3": "third palmar interosseous volar interosseous 3"
  },
  "scopes": [
   {
@@ -1366,7 +1573,8 @@
      },
      "labels": "off",
      "select": "median nerve (outlines)",
-     "text": "Fat-suppressed T2-weighted turbo spin echo is fluid-sensitive and has high in-plane resolution. Suppressing the fat keeps it from masking changes in nerve signal. Read nerve caliber, signal intensity and the fascicular pattern here; because of its slice thickness this 2D acquisition is not suited to reformation in other planes."
+     "text": "Fat-suppressed T2-weighted turbo spin echo is fluid-sensitive and has high in-plane resolution. Suppressing the fat keeps it from masking changes in nerve signal. Read nerve caliber, signal intensity and the fascicular pattern here; because of its slice thickness this 2D acquisition is not suited to reformation in other planes.",
+     "near": "nerve"
     },
     {
      "title": "3D SPACE-FS-PD",
@@ -1380,7 +1588,9 @@
      },
      "labels": "off",
      "select": "median nerve (outlines)",
-     "text": "A 3D turbo spin echo sequence with isotropic voxels and good contrast between the nerves and the surrounding tissues. It was acquired in the coronal plane and is shown here reformatted in the axial plane. It shows the boundaries of the nerve, its course and the length of an abnormal segment, and it helps in surgical planning."
+     "text": "A 3D turbo spin echo sequence with isotropic voxels and good contrast between the nerves and the surrounding tissues. It was acquired in the coronal plane and is shown here reformatted in the axial plane. It shows the boundaries of the nerve, its course and the length of an abnormal segment, and it helps in surgical planning.",
+     "near": "nerve",
+     "vol": "The wheel moves this image in steps of 0.5 mm; T1-TSE and T2-FS-TSE stay on the nearest acquired slice and say how far away it is."
     },
     {
      "title": "3D T2-SPACE-STIR",
@@ -1394,7 +1604,8 @@
      },
      "labels": "off",
      "select": "median nerve (outlines)",
-     "text": "Inversion recovery suppresses fat homogeneously and is sensitive to water content. A normal nerve is slightly hyperintense to normal muscle; a damaged nerve is moderately to markedly hyperintense, similar to adjacent veins. STIR is also the sequence on which denervated muscle becomes bright."
+     "text": "Inversion recovery suppresses fat homogeneously and is sensitive to water content. A normal nerve is slightly hyperintense to normal muscle; a damaged nerve is moderately to markedly hyperintense, similar to adjacent veins. STIR is also the sequence on which denervated muscle becomes bright.",
+     "near": "nerve"
     },
     {
      "title": "3D DW-PSIF",
@@ -1408,7 +1619,8 @@
      },
      "labels": "off",
      "select": "median nerve (outlines)",
-     "text": "A heavily T2-weighted steady-state sequence with diffusion weighting and good vascular suppression: nerves are bright and adjacent vessels are dark. It is used to follow the course of a nerve and its small branches, including the thenar motor branch. Small vessels, less than 3 to 5 mm, can remain bright."
+     "text": "A heavily T2-weighted steady-state sequence with diffusion weighting and good vascular suppression: nerves are bright and adjacent vessels are dark. It is used to follow the course of a nerve and its small branches, including the thenar motor branch. Small vessels, less than 3 to 5 mm, can remain bright.",
+     "near": "nerve"
     },
     {
      "title": "Diffusion tensor imaging",
@@ -1423,7 +1635,8 @@
      },
      "labels": "line",
      "select": "median nerve (outlines)",
-     "text": "On the image at b = 800 s/mm² the nerve is bright. Fractional anisotropy (FA) expresses how strongly diffusion follows a single direction, from 0 to 1; mean diffusivity (MD) is the average diffusion over all directions. In carpal tunnel syndrome FA is lower and MD is higher than in asymptomatic adults (pooled values: FA 0.58, MD 1.138 × 10⁻³ mm²/s; Rojoa et al., 2021). In this wrist, at this level, FA is {FA@pisiform} and MD is {MD@pisiform} × 10⁻³ mm²/s."
+     "text": "On the image at b = 800 s/mm² the nerve is bright. Fractional anisotropy (FA) expresses how strongly diffusion follows a single direction, from 0 to 1; mean diffusivity (MD) is the average diffusion over all directions. In carpal tunnel syndrome FA is lower and MD is higher than in asymptomatic adults (pooled values: FA 0.58, MD 1.138 × 10⁻³ mm²/s; Rojoa et al., 2021). In this wrist, at this level, FA is {FA@pisiform} and MD is {MD@pisiform} × 10⁻³ mm²/s.",
+     "near": "nerve"
     },
     {
      "title": "Reading them together",
@@ -1441,7 +1654,7 @@
      },
      "labels": "off",
      "select": "median nerve (outlines)",
-     "text": "All sequences are shown on one slice grid, so the same point can be compared on each of them: move the pointer over one image and the cursor follows in the others. When the full protocol is not available, axial T1-weighted and fat-suppressed T2-weighted images still allow assessment of nerve caliber, nerve signal, the flexor retinaculum and the thenar muscles."
+     "text": "The images are linked, so the same point can be compared on every sequence: move the pointer over one image and the cursor follows in the others. When the full protocol is not available, axial T1-weighted and fat-suppressed T2-weighted images still allow assessment of nerve caliber, nerve signal, the flexor retinaculum and the thenar muscles."
     }
    ]
   },
@@ -1553,7 +1766,8 @@
      "labels": "off",
      "select": "median nerve (outlines)",
      "panel": "nerve",
-     "text": "A normal median nerve does not change caliber abruptly along its course. In this wrist the outlined cross-sectional area is {area@druj} mm² at the distal radioulnar joint, {area@pisiform} mm² at the pisiform and {area@hamate} mm² at the hook of the hamate, where the flattening ratio is {flattening@hamate}. Reported thresholds depend on the level of measurement: a CSA of at least 10.9 mm² at the pisiform (Vo et al., 2023), or greater than 15 mm² proximal to the tunnel (Ng et al., 2020)."
+     "text": "A normal median nerve does not change caliber abruptly along its course. In this wrist the outlined cross-sectional area is {area@druj} mm² at the distal radioulnar joint, {area@pisiform} mm² at the pisiform and {area@hamate} mm² at the hook of the hamate, where the flattening ratio is {flattening@hamate}. Reported thresholds depend on the level of measurement: a CSA of at least 10.9 mm² at the pisiform (Vo et al., 2023), or greater than 15 mm² proximal to the tunnel (Ng et al., 2020).",
+     "near": "nerve"
     },
     {
      "title": "2. Signal intensity",
@@ -1568,7 +1782,8 @@
      "labels": "off",
      "select": "median nerve (outlines)",
      "panel": "nerve",
-     "text": "On fluid-sensitive sequences a normal nerve is isointense to slightly hyperintense to muscle; an affected nerve is moderately to markedly hyperintense. The signal can change along the nerve as the triple B sign: bright proximal to the compression, dark at the compression site, bright again distally (Chhabra et al., 2018). In this wrist the nerve-to-muscle signal ratio on T2-FS-TSE is {T2@pisiform} at the pisiform and {T2@hamate} at the hook of the hamate. Scroll along the nerve and compare."
+     "text": "On fluid-sensitive sequences a normal nerve is isointense to slightly hyperintense to muscle; an affected nerve is moderately to markedly hyperintense. The signal can change along the nerve as the triple B sign: bright proximal to the compression, dark at the compression site, bright again distally (Chhabra et al., 2018). In this wrist the nerve-to-muscle signal ratio on T2-FS-TSE is {T2@pisiform} at the pisiform and {T2@hamate} at the hook of the hamate. Scroll along the nerve and compare.",
+     "near": "nerve"
     },
     {
      "title": "3. Fascicles",
@@ -1602,7 +1817,8 @@
      "labels": "off",
      "select": "thenar motor branch (origin seen, course inferred)",
      "view3d": "palmar",
-     "text": "The motor branch of the median nerve to the thenar muscles. Its course is extraligamentous in 75.2%, subligamentous in 13.5% and transligamentous in 11.3% of hands (pooled prevalence; Henry et al., 2015), and a course through or beneath the retinaculum may predispose to injury during carpal tunnel release. It is sought on 3D DW-PSIF and T2-FS-TSE at the outlet of the tunnel. In this wrist the branch was not tracked: its origin was identified on the images 25.5 mm distal to the pisiform, distal to the retinaculum, and its course from there is drawn after the typical extraligamentous anatomy."
+     "text": "The motor branch of the median nerve to the thenar muscles. Its course is extraligamentous in 75.2%, subligamentous in 13.5% and transligamentous in 11.3% of hands (pooled prevalence; Henry et al., 2015), and a course through or beneath the retinaculum may predispose to injury during carpal tunnel release. It is sought on 3D DW-PSIF and T2-FS-TSE at the outlet of the tunnel. In this wrist the branch was not tracked: its origin was identified on the images {tmb}, beyond the retinaculum, and its course from there is drawn after the typical extraligamentous anatomy.",
+     "near": "nerve"
     },
     {
      "title": "5. Surrounding structures",
@@ -1640,7 +1856,7 @@
      },
      "labels": "off",
      "select": null,
-     "text": "Spectral fat saturation is sensitive to magnetic field nonuniformity and can fail at the periphery of the wrist, leaving subcutaneous fat bright on T2-FS-TSE. Here the fat at the ulnar border (on the right of the image) stays bright. It is recognized because it has the distribution of fat on T1-TSE and is darker on STIR. It should not be reported as edema or fluid."
+     "text": "Spectral fat saturation is sensitive to magnetic field nonuniformity and can fail at the periphery of the wrist, leaving subcutaneous fat bright on T2-FS-TSE. Here the fat at the ulnar border (on the right of the image) stays brighter than the fat of the palm. It is recognized because it has the position and the shape of the fat on T1-TSE. STIR is less sensitive to field nonuniformity and often settles the question; in this wrist the same fat is still bright on STIR, so the comparison with T1-TSE decides. It should not be reported as edema or fluid."
     },
     {
      "title": "Coil-related intensity gradient",
@@ -1745,7 +1961,7 @@
      }
     },
     {
-     "p": "In the atlas every sequence is shown on one grid of 40 axial slices 3.5 mm apart with a pixel of 0.31 mm, so that all viewports show the same slice. The 3D sequences and the diffusion images are therefore reformatted, and they are less sharp here than in their plane of acquisition."
+     "p": "In the atlas every sequence is shown on one grid of 40 axial slices 3.5 mm apart with a pixel of 0.31 mm, so that all viewports show the same slice. The 3D sequences and the diffusion images are therefore reformatted, and they are less sharp here than in their plane of acquisition. Where an examination has its full volumes, the 3D sequences can be scrolled in steps of 0.5 mm."
     }
    ]
   },
@@ -1989,31 +2205,55 @@
      "h": "What it holds"
     },
     {
-     "p": "{n_exams} MR neurography examinations of {n_wrists} wrists of {n_patients} patients with carpal tunnel syndrome, examined at 3 T with the protocol of Table 1. Several patients were examined more than once: the case list gives the examination number and the months since the first examination of that patient. All examinations are from patients with carpal tunnel syndrome. The atlas holds no examination of a healthy wrist, so it shows no normal reference. It gives no clinical information about the patients, such as symptoms, electrodiagnostic results or treatment between examinations."
+     "p": "{n_exams} MR neurography examinations of {n_wrists} wrists of {n_patients} patients with carpal tunnel syndrome, examined at 3 T with the protocol of Table 1. Several patients were examined more than once: the case list gives the examination number and the months since the first examination of that patient. All examinations are from patients with carpal tunnel syndrome. The atlas holds no examination of a healthy wrist, so it shows no normal reference. It says which examinations were made after carpal tunnel release, and gives no other clinical information about the patients, such as symptoms or electrodiagnostic results."
     },
     {
      "h": "Images"
     },
     {
-     "p": "Each sequence was aligned with the axial T1-TSE images (rigid registration, then a deformable match of the tissues) and resampled on one grid of 40 axial slices 3.5 mm apart. T1-TSE and T2-FS-TSE are 2.5-mm slices; the 3D sequences (PD-FS, STIR, DW-PSIF) are shown as the mean over the same 2.5 mm, so that every sequence shows the same section and a structure that runs obliquely looks the same on all of them. Distances are given from the level of the pisiform, positive toward the fingers. Left wrists are shown mirrored on the slices, so that the radial (thumb) side is on the left and the palm at the top in every case; the 3D reconstruction is not mirrored. Unlike the figures of the article, the images of the atlas are shown without the correction of residual fat signal, so that the pitfalls remain visible."
+     "p": "T1-TSE and T2-FS-TSE are two-dimensional sequences with slices of 2.5 mm, 3.5 mm apart: these 40 slices are the slices of the atlas. PD-FS, STIR and DW-PSIF were acquired as volumes and are shown in planes every 0.5 mm, axial, coronal and sagittal. Their mean over the 2.5 mm of each T1 slice can be chosen instead; it has less noise and shows the same section as T1-TSE. The intensity gradient of the coil was corrected, and all sequences were aligned with T1-TSE (rigid registration, then a match of the tissues that moves them by a few tenths of a millimetre in most places). Each sequence has its own distortion, so small differences remain. They are left in the images; the outlines of each sequence follow its own image."
     },
     {
-     "h": "Labels"
+     "p": "Distances are given from the level of the pisiform, positive toward the fingers. Left wrists are shown mirrored on the slices, so that the radial (thumb) side is on the left and the palm at the top in every case; the 3D reconstruction is not mirrored. Residual fat signal was not removed, so that the pitfalls remain visible."
     },
     {
-     "p": "The labels come from a semi-automated reconstruction that combined the sequences. The anatomy of one wrist (Patient 1, examination 1) was segmented and corrected, carried to the other examinations by registration, and then corrected against the images of each examination, structure by structure. Last, the borders were refitted to the edges of the images on each slice: first on all sequences together (by up to 1 mm), then on each sequence alone, so that every sequence is shown with its own labels (by up to 0.6 mm, the median nerve included). Each label map is twice as fine as the images, with smooth borders. Diffusion images and maps are shown with the labels of T2-FS-TSE. Every structure was also reviewed in 3D against its anatomy: bones, tendons, nerves, arteries, ligaments and retinacula are single continuous pieces; branches (palmar arches, digital nerves, the radial division and the motor branch) reach the vessel or nerve they come from, across a gap of up to 7 mm where needed, or were left out when shorter than 5 mm; small loose pieces of capsules, synovial sheaths, plates, collateral ligaments and extensor hoods (under 15 mm³, or 4 mm³ for the small plates, collateral ligaments and hoods, or not on their tendons or bone) and short pieces of superficial veins (under 15 mm) were removed. Then each structure was drawn on the sequence that shows it best: its contrast with the tissue around it was measured on every sequence, its outline was taken from the map of that sequence and carried to the other sequences, and the borders were refitted to each sequence again (by up to 0.6 mm); the same was done in 3D on the three 3D sequences (by up to 1 mm), without cutting any structure, and the review in 3D was repeated, joining nerves, arteries and tendons that the fusion had broken. Bones are single pieces at least 1 mm apart; the joint space is left unlabelled (cartilage and joint fluid are not drawn). The thenar and hypothenar muscles, palmaris brevis, pronator quadratus, the interossei and the lumbricals were kept to where they lie (on their side of the median nerve; above the head of the ulna; beyond the bases of the metacarpals or the flexor retinaculum). Last, the contours were fitted on every image, slice by slice and sequence by sequence, to that image's own contrast (a graph cut: each structure's intensity in that image, weighted by how clearly it stands apart there, and its distance from the previous contour; borders follow the edges of the image), and no contour may lie outside the limb on its image. Joint capsules, synovial sheaths, palmar plates, collateral ligaments and extensor hoods are not drawn. Superficial veins are drawn only as continuous vessels across the field. After carpal tunnel release the flexor retinaculum is shown divided at the usual site of an open release (taken from anatomy, not seen). The outline of the median nerve on T2-FS-TSE was redrawn from the image at the few levels where a compact outline fitted the image clearly better; in the examination of the article's figures it was not changed, so its areas are those of the article. The coronal and sagittal reformats show the 3D sequences with the 3D label map; the 3D surfaces are drawn from the same map (tendons, nerves, arteries, veins and muscles as smooth tubes and bellies that follow the course and size of each structure; anatomically continuous structures joined, tendons run to their insertions or out of the field, muscles narrow to their attachments; flexor and extensor retinaculum and palmar aponeurosis as thin membranes attached to the bones), and their fibres, tendinous parts, cartilage and surface relief (muscle fascicles a few tenths of a millimetre deep, skin lines and wrinkles) are illustrative. In the latest round the labels were redrawn with three sources of information: the signal of each tissue on the five sequences together, the slices above and below, and the other examination of the same wrist, registered to it. How precisely each sequence shows the edge of each structure was measured, and the borders were placed with the sequences weighted accordingly: T1-TSE carries most of the information at borders with fat, the T2-weighted fat-suppressed images for the deep flexor tendons, proton density and PSIF where bone meets muscle, and STIR for nerves that run beside muscle. A rule keeps the outlines regular. Tendons are followed on T1-TSE and on the T2-weighted fat-suppressed images together, because a tendon can turn bright on one of them (magic angle effect), and nerves, arteries and tendons are carried through short gaps along their course. Where two muscles touch without a visible plane, the border is an estimate; the palmar and dorsal interossei of each space share one label for that reason. The slice level of each sequence was compared with T1-TSE, and the labels were shifted along the hand (by up to 3.5 mm) where the levels differ. In 3D the nerves, arteries and tendons are drawn as continuous surfaces smoothed along their course. The passage of a muscle into its tendon and the flattening of tendons and muscles onto the bone are drawn from anatomy, not measured. The labels have not been verified structure by structure by a radiologist. Expect errors, above all in small structures and at both ends of the field of view."
+     "h": "Outlines and names"
+    },
+    {
+     "p": "The outlines were made by computer programs and a large language model. They began with the labels of the earlier versions of this atlas and were gone through again slice by slice. Each border was placed on the edge that the five sequences show together, read with the slices above and below and with the other examination of the same wrist. The sequence that shows an edge best counts most: T1-TSE at borders with fat, the fat-suppressed sequences where bone, tendon or nerve meets muscle. The outlines were then carried to each sequence and fitted to its image. Bones were separated from each other in three dimensions, because a joint that lies flat in the slice is blurred there."
+    },
+    {
+     "p": "Water diffuses more easily along muscle fibres than across them, so the diffusion series shows how the fibres run. In the 16 examinations with diffusion directions a tensor was fitted in every voxel, and each muscle was given a smooth field of directions from the voxels inside its outline. It was used twice. Where two muscles touch and no fat plane is visible, their border was placed where the direction changes, for example between pronator quadratus and the deep flexors in front of it, or between adductor pollicis and the interossei. In 3D, the fibres on the muscles follow it."
+    },
+    {
+     "p": "Where a wrist was examined twice, the images and the directions of both examinations were read together, so that the same muscle has the same border before and after release. In the thenar and hypothenar groups neighbouring fibres run in much the same direction and often no plane is visible; there the border runs midway between the two readings and is continued from slice to slice. The series has ten directions at b 800: enough for one main direction per voxel, too few to separate fibres that cross. Two examinations have no diffusion directions; their fibres follow the other examination of the wrist or the mean of the other wrists, as the legend of the 3D view says."
+    },
+    {
+     "p": "Every space inside the limb has a name. The skin is a closed layer around the hand and around each finger, also where the thumb or two fingers lie against each other. What is not bone, muscle, tendon, nerve, vessel or ligament is fat, joint cartilage and fluid, joint capsule, tendon sheath or connective tissue: point at it to read its name; it has no outline of its own. Diffusion images and maps are shown with the outlines of T2-FS-TSE."
+    },
+    {
+     "p": "Other runs of the model, which had not drawn the outlines, then reviewed every slice of each hand, and once more the coronal and sagittal planes of the 3D sequences; their corrections were made after a look at the images. No radiologist has verified the outlines yet. Expect errors, above all in small structures and at both ends of the field of view. Where two muscles touch without a visible plane and their fibres run in much the same direction, their border is an estimate. This holds for the middle part of the palmar and dorsal interossei too: proximally a thin fat plane separates them on many slices, distally each has its own tendon. The outlines of a second examination were started from those of the first, so agreement between the two is not independent evidence."
     },
     {
      "h": "Seen on the images, or drawn from anatomy"
     },
     {
-     "p": "Bones, tendons, muscles, the median and ulnar nerves, the radial and ulnar arteries and the retinacula are seen on the images. Other structures are at the limit of the resolution and can be too thin to see: the branches of the ulnar nerve, the common palmar digital nerve 4, the superficial branch of the radial nerve, the end of the posterior interosseous nerve, the deep palmar arch, the scapholunate, lunotriquetral, pisohamate and radiocarpal ligaments, palmaris brevis and the sesamoid bones of the thumb. Where such a structure is not seen, its label shows where anatomy places it; these structures carry a note in their description. The thenar motor branch was not tracked: its origin is taken from the images where they show it, and its course from there is drawn after the typical anatomy."
+     "p": "Bones, tendons, muscles, the median and ulnar nerves, the radial and ulnar arteries and the retinacula are seen on the images. At the limit of the resolution are the superficial branch of the radial nerve, the branches of the ulnar nerve, the common palmar digital nerve 4, the deep palmar arch, the small ligaments of the wrist, palmaris brevis and the sesamoid bones; they carry a note in their description. The end of the posterior interosseous nerve is outlined in one wrist only (Patient 3); in the others it could not be told from the vessels beside it. The thenar motor branch was not tracked: its origin is taken from the images where they show it, and its course from there is drawn after the typical anatomy."
+    },
+    {
+     "h": "Flexor retinaculum after release"
+    },
+    {
+     "p": "Eight wrists were examined again 9 to 24 months after carpal tunnel release. The retinaculum is drawn as it is seen on each slice: in two leaves, with fat or scar between them, in five of these wrists, and as one continuous band again in three. This is a reading of the images; it was not compared with the operation reports."
     },
     {
      "h": "Median nerve"
     },
     {
-     "p": "The nerve is outlined at axial levels 3.5 mm apart. In the wrist of Figures 1 to 5 the outlines are those of the article; in the other examinations they are semi-automated. The cross-sectional area depends on where the border of the nerve is drawn: an automatic fit to the signal of the nerve-selective sequences gave an area more than 30% different from these outlines at most levels, mostly larger. Read the values as an illustration of the method, not as reference values. Where an internal check could not identify the nerve with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the level is not measured: it has no value on the chart and is gray in 3D. On most of these slices, and on the forearm slices proximal to the measured stretch, the nerve is still outlined for anatomy only, from a later slice-by-slice pass over the images; the panel of the level says so, and only measured levels carry the yellow outline. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio are measured inside the outline of the nerve on T2-FS-TSE, the sequence on which the outlines were drawn; on the other sequences the yellow outline shows the nerve as fitted to that sequence. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
+     "p": "The nerve is outlined at axial levels 3.5 mm apart, with one outline per level for all sequences. On the other sequences this outline is moved with the image but keeps its shape, so that the area drawn is the area in the table. In the wrist of Figures 1 to 5 the outlines are those of the article; in the other examinations they were made like the other outlines, along the dark rim of the nerve. The cross-sectional area depends on where this border is drawn: the outlines of this version are larger than those of the version before it (median area over 260 levels of 17 examinations, 12.0 mm², range 4.8 to 23.4; before, 10.3 mm², range 1.9 to 20.4). Read the values as an illustration of the method, not as reference values."
+    },
+    {
+     "p": "Where the nerve could not be identified with confidence, mostly in the distal forearm, or where the level lies beyond the trunk of the nerve, the level is not measured: it has no value on the chart and is gray in 3D. The nerve is still outlined there for anatomy, and the panel of the level says so; only measured levels carry the yellow outline. Cross-sectional area, long and short axis, flattening ratio (long axis divided by short axis), FA, MD and the nerve-to-muscle signal ratio on T2-FS-TSE are measured inside the outline. In the wrist of the article the area of a fitted outline carries an uncertainty of 4% to 15% (Supplemental Data of the article)."
     },
     {
      "h": "Landmarks"
@@ -2025,7 +2265,13 @@
      "h": "3D reconstruction and tractography"
     },
     {
-     "p": "Every structure is drawn as a smooth surface fitted to its labels, because a surface taken straight from the voxels shows steps that are not anatomy; a 3D shape can therefore differ slightly from the labels on the slices. The streamlines were computed inside the labels of the nerves after the diffusion images had been aligned with the anatomical images. They display the diffusion measurements along the nerve and are not an independent tracing of its course, and their number and thickness carry no information on the number of axons."
+     "p": "Between two T1 slices every structure follows its tissue from plane to plane in the 0.5-mm images of the 3D sequences. Its surface is then moved, by 0.9 mm at most, to the edge that these images show in the axial, coronal and sagittal directions. The surfaces are smooth, because a surface taken straight from the voxels shows steps that are not anatomy; a 3D shape can therefore differ slightly from the outlines. A muscle and its tendons are drawn as one body that narrows into the tendons."
+    },
+    {
+     "p": "Retinacula, palmar aponeurosis and palmaris brevis are drawn as sheets, and nerves, arteries and veins as tubes along their course; pieces of superficial veins shorter than 9 mm are left out. The pisohamate ligament, cut on one to three slices only, is drawn from bone to bone through its outlines. In six hands a stretch of the deep palmar arch, 5 to 17 mm long, has no outline; there the tube follows the course that looks most like the vessel on the 3D sequences. The direction of the muscle fibres is measured (see above); their relief, the pale ends of the muscles, cartilage and the relief of the other surfaces are illustrative."
+    },
+    {
+     "p": "The streamlines were computed inside the labels of the nerves after the diffusion images had been aligned with the anatomical images. They display the diffusion measurements along the nerve and are not an independent tracing of its course, and their number and thickness carry no information on the number of axons."
     },
     {
      "h": "Not for diagnosis"
@@ -2094,54 +2340,100 @@
  ],
  "help": {
   "title": "Help",
-  "intro": "The images open as on a workstation: four sequences side by side, linked by Sync, with the 3D reconstruction in a tall panel on the right. The active viewport has a blue frame; the series bar loads another series, the anatomy map or the 3D reconstruction into it.",
+  "intro": "The atlas opens with two large images and the 3D reconstruction. A click on a sequence in the row at the top loads it into the image with the yellow frame. Everything is linked: slice, zoom and pointer.",
+  "intro_touch": "The atlas opens with two images. A tap on a sequence in the row above them loads it into the image with the yellow frame. Everything is linked: slice and zoom.",
   "sections": [
+   {
+    "title": "Reading",
+    "rows": [
+     [
+      "Guide",
+      "The five features of the article for this wrist, with its measurements. Each one sets the level, the sequences and the zoom, and leads to the next"
+     ],
+     [
+      "Before and after release",
+      "The two examinations of the wrist side by side at the same level, the earlier one on the left; B again gives your screen back"
+     ],
+     [
+      "Find a structure",
+      "Type a name, a short name or a word of the clinic (FPL, ulnar nerve, Guyon). The atlas goes to the slice where the structure is largest"
+     ],
+     [
+      "Names, Outlines, Filled",
+      "What is drawn on the images; they can be combined"
+     ],
+     [
+      "Nerves, Arteries, Veins …",
+      "Under the images: the colour of each tissue, and a switch for its labels. Shift + click shows one tissue alone, and all of them again"
+     ],
+     [
+      "Hand, Tunnel, Nerve",
+      "How close. Tunnel keeps the carpal tunnel in the centre while you scroll, Nerve the median nerve; a further button does the same for the structure selected"
+     ],
+     [
+      "Nerve strip (left)",
+      "The median nerve from end to end; click or drag to go to a level"
+     ],
+     [
+      "Display",
+      "Layouts, planes (MPR), window, colours, labels on demand, a link to the present view"
+     ]
+    ]
+   },
    {
     "title": "Mouse",
     "rows": [
      [
       "Wheel",
-      "Previous or next slice"
+      "Down: the next image, toward the fingers. Up: the previous one"
+     ],
+     [
+      "3D series: PD-FS, STIR, PSIF",
+      "They were acquired as volumes and have an image every 0.5 mm, where the examination has its volumes. The wheel moves them in steps of 0.5 mm; T1 and T2-FS (a slice every 3.5 mm) stay on the nearest slice and say how far away it is. “2.5 mm mean”, on the image or under Display, shows the mean over each T1 slice, with less noise"
+     ],
+     [
+      "Point",
+      "Name of the structure; its line in the margin lights up"
+     ],
+     [
+      "Click",
+      "Select a structure: it is highlighted on every image and in 3D and described in the panel. A click on a name in the margin does the same"
+     ],
+     [
+      "Hold the space bar",
+      "The images without any label, for as long as it is held"
      ],
      [
       "Drag",
-      "The tool chosen in the toolbar: scroll, W/L (window and level), pan, zoom or measure"
+      "The tool chosen in the toolbar: scroll, W/L (window and level), length or area; pan and zoom also have the keys P and Z"
      ],
      [
       "Right drag, or Ctrl + drag",
-      "Window and level, whatever the tool: left and right change the contrast (window width), up and down the brightness (level)"
+      "Window and level, whatever the tool: left and right change the contrast, up and down the brightness"
      ],
      [
       "Middle button drag",
-      "Pan"
+      "Move the image"
      ],
      [
       "Ctrl + wheel",
       "Zoom at the pointer"
      ],
      [
-      "Point",
-      "Name the structure under the pointer"
-     ],
-     [
-      "Click",
-      "Select a structure: it is highlighted in every viewport and in 3D; the other planes move to the point clicked"
-     ],
-     [
       "Double click",
-      "Enlarge the viewport, and return"
+      "Enlarge the image, and return"
      ],
      [
-      "Plane menu (beside the series name)",
-      "Axial slices, or coronal or sagittal reformats of the 3D sequences; MPR in the toolbar puts the active sequence in the three planes"
+      "Length",
+      "Click the two ends, or drag from one to the other: mm. The result stands in the margin"
      ],
      [
-      "Series bar",
-      "Click a series to load it into the active viewport, or drag it onto any viewport"
+      "Area",
+      "Draw around a structure: mm², with the area of the atlas outline beside it. Delete removes the last measurement, “Clear measurements” all of them"
      ],
      [
-      "Measure",
-      "Click the two ends of a distance, or drag from one to the other; the length is given in mm. Reset removes the measurements"
+      "Magnifier",
+      "The tissue around the pointer three times larger, at the same point on every sequence"
      ],
      [
       "3D: drag, wheel, right drag",
@@ -2150,6 +2442,14 @@
      [
       "3D: click",
       "Select the structure and bring the slices to that level"
+     ],
+     [
+      "3D: Show or hide",
+      "The list of structures, with what is shown in 3D. A structure can also be hidden, or shown alone, from its description"
+     ],
+     [
+      "3D: Cut at slice",
+      "Takes away the finger side of the model, so that the image lies on the cut"
      ]
     ]
    },
@@ -2158,7 +2458,7 @@
     "rows": [
      [
       "Drag with one finger",
-      "Scroll through the slices, or the tool chosen in the toolbar: W/L, Pan or Zoom"
+      "Scroll through the images: slices, or steps of 0.5 mm in a 3D series"
      ],
      [
       "Two fingers",
@@ -2166,27 +2466,137 @@
      ],
      [
       "Tap",
-      "Select a structure: its name is written on the image. The button below the images (Panel, or the name of the structure) opens its description"
+      "Select a structure; the button at the lower right opens its description"
      ],
      [
       "Double tap",
-      "Enlarge the viewport, and return"
+      "Enlarge the image, and return"
      ],
      [
-      "Series bar",
-      "Tap a series to load it into the active viewport"
+      "Names",
+      "Names on the images, on or off"
      ],
      [
-      "W/L",
-      "Drag left and right for contrast, up and down for brightness, or use the Brightness and Contrast sliders, the presets and Invert below the images"
-     ],
-     [
-      "Labels",
-      "Show or hide the labels on the images; outlines or filled under More"
+      "Hand, Tunnel, Nerve",
+      "How close; Tunnel and Nerve stay in the centre while you scroll"
      ],
      [
       "More",
-      "Examination, ways of working, measuring, labels, the panel, reference pages and this help"
+      "Examination, before and after, search, tests and tours, window and level, measuring, outlines, tissues, reference pages and this help"
+     ]
+    ],
+    "id": "touch"
+   },
+   {
+    "title": "Keyboard",
+    "rows": [
+     [
+      "↓ →  /  ↑ ←",
+      "Next image (toward the fingers) / previous image of the active series"
+     ],
+     [
+      "Page Down, Page Up",
+      "Five slices on or back; in a 3D series 3.5 mm"
+     ],
+     [
+      ",  .",
+      "Previous and next landmark: radioulnar joint, pisiform, hook of the hamate, end of the retinaculum"
+     ],
+     [
+      "Home, End",
+      "First and last slice"
+     ],
+     [
+      "Space (hold)",
+      "Hide every label"
+     ],
+     [
+      "/",
+      "Find a structure"
+     ],
+     [
+      "1 to 9",
+      "Sequence of the active image"
+     ],
+     [
+      "N",
+      "Names on the images"
+     ],
+     [
+      "L",
+      "Outlines, filled, none"
+     ],
+     [
+      "F",
+      "Hand, Tunnel, Nerve, and the structure selected"
+     ],
+     [
+      "B",
+      "Before and after, and back"
+     ],
+     [
+      "Q",
+      "Magnifier"
+     ],
+     [
+      "E, A",
+      "Length, area"
+     ],
+     [
+      "Delete",
+      "Remove the last measurement"
+     ],
+     [
+      "S, W, P, Z",
+      "Dragging scrolls, windows, pans or zooms"
+     ],
+     [
+      "M, D",
+      "Anatomy map, or 3D reconstruction, in the active image"
+     ],
+     [
+      "X, K",
+      "Three planes (MPR), and back; reference lines"
+     ],
+     [
+      "[  ]",
+      "Opacity of the filled labels"
+     ],
+     [
+      "O",
+      "Measured outline of the median nerve"
+     ],
+     [
+      "I, V, Y",
+      "Invert, cine, sync"
+     ],
+     [
+      "+  −",
+      "Zoom in, zoom out"
+     ],
+     [
+      "R",
+      "Reset window, zoom and measurements"
+     ],
+     [
+      "Enter",
+      "Enlarge the active image, and return"
+     ],
+     [
+      "Esc",
+      "Cancel, return, or clear the selection"
+     ],
+     [
+      "T, G, C",
+      "Test yourself, tours, cases"
+     ],
+     [
+      "In a test: 1 to 4, Space",
+      "Choose an answer, next question"
+     ],
+     [
+      "In a tour: Space, Backspace",
+      "Next step, previous step"
      ]
     ]
    },
@@ -2199,11 +2609,11 @@
      ],
      [
       "Top right",
-      "The examination; on a small screen “Pt 1 · R · ex 2” is patient 1, right wrist, examination 2"
+      "The examination; side by side, which one is before and which after release. Left wrists are shown mirrored, with the thumb side on the left. On a small screen “Pt 1 · R · ex 2” is patient 1, right wrist, examination 2"
      ],
      [
       "Bottom left",
-      "Image number (“Im 14/40”) and distance from the level of the pisiform, positive toward the fingers, with the landmark when the slice is one (pisiform, hamate, DRUJ)"
+      "Image number (“Im 14/40”; “Im 95/274, 0.5 mm” in a 3D series) and distance from the level of the pisiform, positive toward the fingers, with the landmark when the slice is one (pisiform, hamate, DRUJ). In yellow above them: how far this slice lies from the position of the others"
      ],
      [
       "Bottom right",
@@ -2211,140 +2621,23 @@
      ],
      [
       "Edges",
-      "Orientation: palmar, dorsal, radial, ulnar; on a small screen P, D, R, U"
-     ],
-     [
-      "Blue frame",
-      "The active viewport: the series bar, the Brightness and Contrast sliders, Invert and the keys act on it"
+      "Orientation: palmar, dorsal, radial, ulnar"
      ],
      [
       "Sync",
       "On: slice, zoom, pan and pointer are linked in every viewport. Off: each viewport scrolls, zooms and pans on its own. Window and level always belong to the sequence, in every viewport that shows it"
      ],
      [
-      "Window presets",
-      "Default: as acquired. Narrow: more contrast. Wide: less contrast. Invert: white becomes black"
-     ],
-     [
-      "Under the slider",
-      "Landmarks, a click goes there: DRUJ (D, distal radioulnar joint), Pisiform (Pis, P), Hamate (Ham, H, hook of the hamate) and Edge (E, distal edge of the flexor retinaculum)"
-     ],
-     [
-      "Cine",
-      "Plays through the slices, forward and back, until pressed again"
-     ],
-     [
       "Dashed lines",
       "Reference lines: where the other planes on screen cut this slice (yellow axial, blue coronal, pink sagittal)"
-     ]
-    ]
-   },
-   {
-    "title": "Keyboard",
-    "rows": [
-     [
-      "↑ →  /  ↓ ←",
-      "Next slice (toward the fingers) / previous slice (in a coronal or sagittal viewport: its own slices)"
      ],
      [
-      "Page Up, Page Down",
-      "Five slices"
+      "Yellow frame",
+      "The active image: the sequences in the top row, window and level, and the keys act on it"
      ],
      [
-      "Home, End",
-      "First and last slice"
-     ],
-     [
-      "1 to 8",
-      "Sequence of the active viewport"
-     ],
-     [
-      "M",
-      "Anatomy map in the active viewport"
-     ],
-     [
-      "D",
-      "3D reconstruction in the active viewport"
-     ],
-     [
-      "X",
-      "MPR: the sequence of the active viewport in axial, coronal and sagittal planes"
-     ],
-     [
-      "K",
-      "Reference lines on or off"
-     ],
-     [
-      "L",
-      "Labels: on demand, outlines, filled"
-     ],
-     [
-      "[  ]",
-      "Opacity of the filled labels"
-     ],
-     [
-      "N",
-      "Name under the pointer on or off"
-     ],
-     [
-      "O",
-      "Outline of the median nerve on or off"
-     ],
-     [
-      "S, W, P, Z, E",
-      "Tool: scroll, window and level, pan, zoom, measure"
-     ],
-     [
-      "Y",
-      "Sync on or off"
-     ],
-     [
-      "I",
-      "Invert the grey scale of the active viewport's sequence"
-     ],
-     [
-      "V",
-      "Cine on or off"
-     ],
-     [
-      "+  −",
-      "Zoom in, zoom out"
-     ],
-     [
-      "R",
-      "Reset window, zoom, pan and measurements"
-     ],
-     [
-      "Enter",
-      "Enlarge the active viewport, and return"
-     ],
-     [
-      "Esc",
-      "Cancel a measurement, return from an enlarged viewport, or clear the selection"
-     ],
-     [
-      "T",
-      "Test yourself"
-     ],
-     [
-      "G",
-      "Guided tours"
-     ],
-     [
-      "C",
-      "Cases"
-     ],
-     [
-      "?",
-      "This help"
-     ],
-     [
-      "In a test: 1 to 4, Space",
-      "Choose an answer, next question"
-     ],
-     [
-      "In a tour: Space, Backspace",
-      "Next step, previous step"
+      "Under the slider (phone)",
+      "Landmarks; a tap goes there: DRUJ (D, distal radioulnar joint), Pisiform (Pis, P), Hamate (Ham, H, hook of the hamate) and Edge (E, distal edge of the flexor retinaculum)"
      ]
     ]
    },
@@ -2371,7 +2664,8 @@
       "Export, Import",
       "The edits, statuses and notes as a file for the authors; nothing is sent anywhere"
      ]
-    ]
+    ],
+    "id": "qa"
    }
   ]
  }

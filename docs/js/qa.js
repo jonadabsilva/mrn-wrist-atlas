@@ -7,7 +7,7 @@
 if (!/[?&]qa\b/.test(location.search)) return;
 const A = window.Atlas, S = A.S, $ = A.$, Case = A.Case;
 const STORE = 'mrn-wrist-atlas-qa-v1', FMT = 'mrn-wrist-atlas-qa';
-const AX_SEQ = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF'], LABKEY = {T1: 'T1', T2FS: 'T2FS', PD: 'PD', STIR: 'STIR', PSIF: 'PSIF', b800: 'T2FS', FA: 'T2FS', MD: 'T2FS'};
+const AX_SEQ = ['T1', 'T2FS', 'PD', 'STIR', 'PSIF'], LABKEY = {T1: 'T1', T2FS: 'T2FS', PD: 'PD', STIR: 'STIR', PSIF: 'PSIF', b800: 'T2FS', FA: 'T2FS', MD: 'T2FS', DEC: 'T2FS'};
 const Q = S.qa = {tool: null, label: 0, rmm: 0.8, scope: 'seq', reviewer: '', edits: new Map(), undo: [], redo: [], notes: {}, status: {}, log: []};
 /* edits: key "case|plane|map|slice" -> Map(fine pixel index in the tile -> label). map: a sequence (axial, its own map), 'all' (axial, every
    sequence and the common map) or the plane ('cor', 'sag'). Axial edits are kept on the fine grid of the per-sequence maps (factor 2). */
@@ -105,7 +105,7 @@ document.addEventListener('pointerdown', (e) => {
   e.stopPropagation(); e.preventDefault(); A.setActive(vp.i);
   const p = vp.tileAt(e), t = target(vp);
   if (Q.tool === 'pick') { const id = p.C.idAt(vp.sl(p.C), p.x, p.y, vp.kind() === 'map' ? null : vp.kind()); if (id) { Q.label = id; panel(); } return; }
-  if (!t) { A.fail(new Error('The labels of this viewport are still loading.')); return; }
+  if (!t) { A.fail(new Error(p.C instanceof A.Cut ? 'This plane is cut from the volume and cannot be painted on. Edit the axial slices.' : 'The labels of this viewport are still loading.')); return; }
   if (Q.tool === 'brush' && !Q.label) { A.fail(new Error('Choose the structure to paint first (QA bar, or the picker).')); return; }
   stroke = {ch: [], seen: new Set(), v: Q.tool === 'erase' ? 0 : Q.label}; cur = {vp: vp, t: t, last: [p.x, p.y], id: e.pointerId};
   try { vp.root.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }

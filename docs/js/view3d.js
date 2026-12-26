@@ -5,7 +5,7 @@
 const A = window.Atlas, S = A.S, $ = A.$;
 const T = A.T3 = {r: null, canvas: null, host: null, built: null, objs: [], lineNames: new Set(), plane: null, failed: false};
 const MEDIAN = 'median nerve (outlines)';
-const SOFT = ['skin', 'fat', 'retinaculum or fascia', 'joint and sheath'];
+const SOFT = ['skin', 'fat', 'retinaculum or fascia', 'joint and sheath', 'connective tissue'];
 /* FA 0.2 to 0.6 as blue, cyan, green, yellow, red; gray without a value */
 const facol = (f) => { if (f < 0) return [0.5, 0.5, 0.5]; const t = Math.max(0, Math.min(1, (f - 0.2) / 0.4)), st = [[0.19, 0.28, 0.75], [0.12, 0.72, 0.86], [0.35, 0.86, 0.36], [0.98, 0.84, 0.18], [0.90, 0.22, 0.14]], x = t * 4, i = Math.min(3, Math.floor(x)), u = x - i; return st[i].map((a, j) => a + (st[i + 1][j] - a) * u); };
 
@@ -22,11 +22,11 @@ T.init = function () {
   T.r.shadowMap.enabled = true; T.r.shadowMap.type = THREE.PCFSoftShadowMap;
   const dl = T.key = new THREE.DirectionalLight(0xfff6ec, 0.64); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); dl.shadow.bias = -0.0006; dl.shadow.normalBias = 0.35; dl.shadow.radius = 3; T.sc.add(dl); T.sc.add(dl.target);
   const fl = new THREE.DirectionalLight(0xdfe8ff, 0.12); fl.position.set(-0.5, -0.4, 0.8); T.cam.add(fl);
-  T.uCover = {value: 1};
+  T.uCover = {value: 1}; T.uDim = {value: 1};      /* uDim: how bright everything is that is not selected */
   T.ctl = new THREE.OrbitControls(T.cam, c); T.ctl.addEventListener('change', T.render); T.ctl.addEventListener('start', () => { T.moved = true; });
   T.ray = new THREE.Raycaster(); T.ray.params.Line.threshold = 0.7;
   let down = null;
-  c.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; A.setActive(T.host ? T.host.i : 0); if (S.panel !== 'list' && !A.secret()) A.showPanel('list'); });     /* the side panel shows what can be shown or hidden in 3D */
+  c.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; A.setActive(T.host ? T.host.i : 0); });
   c.addEventListener('pointermove', (e) => {
     if (e.buttons || e.pointerType === 'touch') { A.tip(''); return; }
     const h = T.hit(e);
@@ -40,7 +40,7 @@ T.init = function () {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0 || A.secret()) return;
     const h = T.hit(e); if (!h || !S.cur) return;
     const p = S.cur.fromScene([h.point.x, h.point.y, h.point.z]);
-    A.setSlice(Math.round(p[2])); A.select(h.object.userData.sname || null);
+    A.goPos(p[2]); A.select(h.object.userData.sname || null);
   });
   c.addEventListener('contextmenu', (e) => e.preventDefault());
   if (window.ResizeObserver) new ResizeObserver(() => T.size()).observe(c);
@@ -77,24 +77,31 @@ T.mount = function (vp) {
   if (!C.meshes) { vp.note.textContent = C.meshState === 3 ? 'The 3D reconstruction could not be loaded.' : 'Loading the 3D reconstruction…'; C.loadMeshes(); T.clear(); }
   else if (T.built !== C) T.build(C); else { T.legend(); T.size(); }
 };
-/* the controls of the 3D viewport, in one row: buttons on a computer, three short menus on a small screen */
+/* the controls of the 3D viewport, in one row: three views, the cut at the present slice, and a menu with the rest */
 T.controls = function (vp) {
-  const C = S.cur, fib = C && C.meta.has3d && C.meta.has3d.fibres, sm = A.compact(), two = !!(C && C.meshes && C.meshes.structures.some((s) => s.shape));
-  const opt = (v, long, short) => '<option value="' + v + '">' + (sm ? short : long) + '</option>';
-  vp.extra.innerHTML = (sm ? '<select class="mini" data-k="view" title="View from" aria-label="View from">' + opt('palmar', '', 'Palm') + opt('radial', '', 'Thumb') + opt('dorsal', '', 'Back') + '</select>'
-      : '<button class="mini" data-v="palmar" title="View from the palm">Palm</button><button class="mini" data-v="radial" title="View from the thumb side">Thumb side</button><button class="mini" data-v="dorsal" title="View from the back of the hand">Back</button>') +
-    '<select class="mini" data-k="nerve" title="How the median nerve is drawn" aria-label="How the median nerve is drawn">' + opt('anat', 'Nerve: anatomical', 'Nerve') + opt('tube', 'Nerve: tube (FA)', 'FA') + (fib ? opt('fib', 'Nerve: streamlines', 'Fibres') + opt('both', 'Nerve: streamlines and FA', 'Both') : '') + '</select>' +
-    '<select class="mini" data-k="plane" title="Plane of the current slice" aria-label="Plane of the current slice">' + opt('image', 'Slice: image', 'Slice') + opt('frame', 'Slice: frame', 'Frame') + opt('off', 'Slice: off', 'None') + '</select>' +
-    '<select class="mini" data-k="look" title="How the structures are drawn: as in a dissection (muscle fascicles, tendinous parts, cartilage, skin relief; illustrative), or one flat colour each" aria-label="How the structures are drawn">' + opt('anat', 'Look: anatomical', 'Anat.') + opt('plain', 'Look: plain colours', 'Plain') + '</select>' +
-    (two ? '<select class="mini" data-k="thenar" title="Shape of the thenar muscles: flat layers at textbook thickness inside the labelled eminence (idealised), or the shapes that follow the labels" aria-label="Shape of the thenar muscles">' + opt('ideal', 'Thenar: textbook layers', 'Layers') + opt('label', 'Thenar: as labelled', 'Labels') + '</select>' : '');
-  vp.extra.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => T.view(b.dataset.v)));
-  const vs = vp.extra.querySelector('[data-k=view]'); if (vs) { vs.value = T.lastView || 'palmar'; vs.addEventListener('change', () => T.view(vs.value)); }
-  const ns = vp.extra.querySelector('[data-k=nerve]'), ps = vp.extra.querySelector('[data-k=plane]');
-  if (sm) for (const sel of vp.extra.querySelectorAll('select')) { const fit = () => A.fitSelect(sel, '11.5px Arial, Helvetica, sans-serif', 19); sel.addEventListener('change', fit); setTimeout(fit, 0); }
-  if (ns) { if (!fib && (S.nerve3d === 'fib' || S.nerve3d === 'both')) S.nerve3d = 'anat'; ns.value = S.nerve3d; ns.addEventListener('change', () => { S.nerve3d = ns.value; T.visibility(); T.legend(); }); }
-  ps.value = S.plane3d; ps.addEventListener('change', () => { S.plane3d = ps.value; T.planeChanged(); });
-  const ls = vp.extra.querySelector('[data-k=look]'); ls.value = S.look; ls.addEventListener('change', () => { S.look = ls.value; T.relook(); });
-  const ts = vp.extra.querySelector('[data-k=thenar]'); if (ts) { ts.value = S.thenar3d === 'label' ? 'label' : 'ideal'; ts.addEventListener('change', () => { S.thenar3d = ts.value; T.visibility(); T.select(); T.legend(); }); }
+  const C = S.cur, fib = C && C.meta.has3d && C.meta.has3d.fibres, meas = !!(C && C.meshes && C.meshes.look && C.meshes.look.muscle_fibres === 'measured'), sm = A.compact(), two = !!(C && C.meshes && C.meshes.structures.some((s) => s.shape));
+  const was = vp.extra.querySelector('.menu3d'), open = was && !was.hidden, pick = (k, t, o) => '<label>' + t + '<select data-k="' + k + '">' + o.map((x) => '<option value="' + x[0] + '">' + x[1] + '</option>').join('') + '</select></label>';
+  vp.extra.innerHTML = '<span class="seg3d">' + [['palmar', 'Palm', 'View from the palm'], ['radial', 'Thumb', 'View from the thumb side'], ['dorsal', 'Back', 'View from the back of the hand']].map((v) => '<button class="mini" type="button" data-v="' + v[0] + '" title="' + v[2] + '" aria-pressed="' + (T.lastView === v[0]) + '">' + v[1] + '</button>').join('') + '</span>' +
+    '<button class="mini" type="button" data-cut aria-pressed="' + !!S.cut3d + '" title="Takes away everything on the finger side of the present slice, so that the image lies on the cut">Cut at slice</button>' +
+    '<button class="mini" type="button" data-list title="The list of structures, with what is shown and hidden in 3D">Show or hide</button>' +
+    '<button class="mini" type="button" data-menu aria-expanded="' + !!open + '" title="How nerves, slice and muscles are drawn">Options</button>' +
+    '<div class="menu3d"' + (open ? '' : ' hidden') + '>' + pick('nerve', 'Median nerve', [['anat', 'Anatomical'], ['tube', 'Tube coloured by FA']].concat(fib ? [['fib', 'Streamlines'], ['both', 'Streamlines and FA']] : [])) + pick('plane', 'Present slice', [['image', 'Image'], ['frame', 'Frame'], ['off', 'Not shown']]) + pick('look', 'Surfaces', [['anat', 'As in a dissection']].concat(meas ? [['dti', 'Muscles by fibre direction']] : [], [['plain', 'Plain colours']])) + (two ? pick('thenar', 'Thenar muscles', [['ideal', 'Textbook layers'], ['label', 'As outlined']]) : '') + '</div>';
+  vp.extra.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { T.moved = false; if (S.cut3d) { S.cut3d = false; vp.extra.querySelector('[data-cut]').setAttribute('aria-pressed', false); T.planeChanged(); } T.view(b.dataset.v); vp.extra.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+  vp.extra.querySelector('[data-cut]').addEventListener('click', (e) => { S.cut3d = !S.cut3d; e.target.setAttribute('aria-pressed', S.cut3d); T.planeChanged(); T.moved = false; T.view(S.cut3d ? 'cut' : T.lastView || 'palmar'); });
+  vp.extra.querySelector('[data-list]').addEventListener('click', () => { A.showPanel('list'); const f = document.querySelector('#groups details.v3d'); if (f) f.open = true; });
+  const menu = vp.extra.querySelector('.menu3d'), mb = vp.extra.querySelector('[data-menu]'); mb.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; mb.setAttribute('aria-expanded', !menu.hidden); });
+  const on = (k, v, f) => { const x = vp.extra.querySelector('[data-k=' + k + ']'); if (!x) return; x.value = v; x.addEventListener('change', () => f(x.value)); };
+  if (!fib && (S.nerve3d === 'fib' || S.nerve3d === 'both')) S.nerve3d = 'anat';
+  on('nerve', S.nerve3d, (v) => { S.nerve3d = v; T.visibility(); T.legend(); }); on('plane', S.plane3d, (v) => { S.plane3d = v; T.planeChanged(); }); if (S.look === 'dti' && !meas) S.look = 'anat'; on('look', S.look, (v) => { S.look = v; T.relook(); });
+  on('thenar', S.thenar3d === 'label' ? 'label' : 'ideal', (v) => { S.thenar3d = v; T.visibility(); T.select(); T.legend(); });
+};
+document.addEventListener('pointerdown', (e) => { if (e.target.closest && (e.target.closest('.menu3d') || e.target.closest('[data-menu]'))) return; document.querySelectorAll('.menu3d').forEach((m) => { m.hidden = true; const b = m.parentNode.querySelector('[data-menu]'); if (b) b.setAttribute('aria-expanded', false); }); });
+/* everything on the finger side of the present slice taken away */
+T.cut = function (quiet) {
+  if (!T.r || !T.built) return; const on = !!S.cut3d, C = T.built, THREE = window.THREE;
+  if (on) { const d = C.meshes.distal, im = T.image(), p = im.C.toScene(0, 0, im.n), n = new THREE.Vector3(-d[0], -d[1], -d[2]); if (!T.clip) T.clip = new THREE.Plane(); T.clip.setFromNormalAndCoplanarPoint(n, new THREE.Vector3(p[0], p[1], p[2])); }
+  T.r.localClippingEnabled = on; for (const o of T.objs.concat(T.hl ? T.hl.children : [])) if (o.material) { const has = !!(o.material.clippingPlanes && o.material.clippingPlanes.length); if (has !== on) { o.material.clippingPlanes = on ? [T.clip] : null; o.material.clipShadows = on; o.material.needsUpdate = true; } }
+  if (!quiet) T.render();
 };
 T.legend = function () {
   if (!T.host) return; const C = S.cur, m = C && C.meshes; if (!m) return;
@@ -103,12 +110,13 @@ T.legend = function () {
   if (m.fibres && (S.nerve3d === 'fib' || S.nerve3d === 'both')) h += 'Streamlines by direction: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
   if (S.nerve3d === 'tube' || S.nerve3d === 'both') h += 'Nerve tube by FA: ' + sw('#4a62d8', '0.2') + ' ' + sw('#1eb8db', '0.3') + ' ' + sw('#59db5c', '0.4') + ' ' + sw('#fad62e', '0.5') + ' ' + sw('#f04a34', '0.6') + ', gray: no value or outline not confirmed. ';
   if (C.meta.mirrored) h += 'Left wrist: the slices are mirrored, the 3D view is not. ';
-  if (S.look === 'anat' && m.look) h += 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). ';
+  if (S.look === 'dti') h += 'Muscles by the direction of their fibres, measured with diffusion tensor imaging: ' + sw('#ff6a5a', 'radial–ulnar') + ' ' + sw('#5cdc5c', 'palmar–dorsal') + ' ' + sw('#7a9cff', 'proximal–distal') + '. ';
+  if (S.look !== 'plain' && m.look) { const f = m.look.muscle_fibres; h += (f === 'measured' ? 'Muscle fibres follow the direction measured with diffusion tensor imaging in this examination. ' : f === 'other examination' ? 'This examination has no diffusion directions: muscle fibres follow those measured in the other examination of this wrist. ' : f === 'other wrists' ? 'This examination has no diffusion directions: muscle fibres follow the mean of the other wrists. ' : '') + (f ? 'Their relief, the tendinous parts and cartilage are drawn (illustrative). ' : 'Fibres, tendinous parts and cartilage are drawn from the shape of each structure (illustrative). '); }
   if (m.structures.some((s) => s.shape)) h += S.thenar3d === 'label' ? 'Thenar muscles as labelled on the slices. ' : 'Thenar muscles drawn as flat layers at textbook thickness inside the labelled eminence (idealised, not measured). ';
-  if (C.meta.postop && S.content && S.content.release_legend && m.structures.some((s) => A.released(C, s.name))) h += A.esc(S.content.release_legend) + ' ';
+  const rel = m.structures.map((s) => A.release(C, s.name)).find(Boolean); if (rel) h += A.esc(rel.legend) + ' ';
   if (S.content && S.content.inferred_legend && m.structures.some((s) => /\(inferred\)|course inferred/.test(s.name))) h += A.esc(S.content.inferred_legend) + ' ';
   if (m.note3d) h += A.esc(m.note3d) + ' ';
-  T.host.note.innerHTML = 'Drag to turn, wheel to zoom, click to select. ' + (h ? '<details><summary>How this model was made</summary>' + h + '</details>' : '');
+  T.host.note.innerHTML = '<details><summary>Built from the outlines. How it was made</summary>Drag to turn, wheel to zoom, click to select. ' + h + '</details>';
 };
 T.clear = function () { if (T.grp) { T.sc.remove(T.grp); T.grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } T.grp = null; T.built = null; T.objs = []; T.plane = null; T.render(); };
 
@@ -140,22 +148,22 @@ S.look = S.look || 'anat';
 const v3 = (a) => 'vec3(' + a.map((x) => x.toFixed(3)).join(', ') + ')';
 T.material = function (C, s) {
   const THREE = window.THREE, op0 = s.opacity === undefined ? 1 : s.opacity, base = new THREE.Color(A.colour(C, s.name)), L = LOOK[s.group];
-  if (S.look !== 'anat' || !L) return new THREE.MeshLambertMaterial({color: base, side: THREE.DoubleSide, transparent: op0 < 1, opacity: op0, depthWrite: op0 >= 1});
+  if (S.look === 'plain' || !L) return new THREE.MeshLambertMaterial({color: base, side: THREE.DoubleSide, transparent: op0 < 1, opacity: op0, depthWrite: op0 >= 1});
   const col = new THREE.Color(L.col[0], L.col[1], L.col[2]).lerp(base, L.mix), op = L.opaque ? 1 : L.opacity !== undefined ? Math.min(L.opacity, Math.max(op0, 0.5)) : op0;
   const mat = new THREE.MeshPhongMaterial({color: col, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, shininess: L.shine, specular: new THREE.Color(L.spec, L.spec, L.spec)});
   if (s.group === 'muscle' && s.attr) mat.side = THREE.FrontSide;   /* closed, outward-facing surface: folded slivers are not lit from inside */
-  if (s.group === 'muscle') { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -4; }   /* a muscle wins where its surface meets a sheet or tendon (no white specks) */
+  if (s.group === 'muscle') { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -28; }   /* a muscle wins where its surface lies on a bone, sheet or tendon (about 0.2 mm: no specks along the line where they meet) */
   const has = !!s.attr, B = (C.meshes.look && C.meshes.look.attr_bytes) || 4, mus = s.group === 'muscle' && has, bone = s.group === 'bone', skin = s.group === 'skin', streak = L.streak && has ? L.streak : 0;
   const tube = has && B >= 9 && (s.group === 'flexor tendon' || s.group === 'extensor tendon' || s.group === 'nerve' || s.group === 'artery' || s.group === 'vein'), cut = CUT[s.group] || 'vec3(0.86, 0.83, 0.77) * (0.85 + 0.2 * cell)';
-  const foc = s.focus || [0, 0, 1e4, 1e4];
+  const foc = s.focus || [0, 0, 1e4, 1e4], uv = mus && !!s.uv, dti = mus && S.look === 'dti', M3 = C.meshes, ax3 = (v) => new THREE.Vector3(v[0], v[1], v[2]);
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uCover = T.uCover; sh.uniforms.uFocus = {value: new THREE.Vector4(foc[0], foc[1], foc[2], foc[3])};
+    sh.uniforms.uCover = T.uCover; sh.uniforms.uDim = T.uDim; sh.uniforms.uFocus = {value: new THREE.Vector4(foc[0], foc[1], foc[2], foc[3])}; if (dti) { sh.uniforms.uRad = {value: ax3(M3.radial)}; sh.uniforms.uPal = {value: ax3(M3.palmar)}; sh.uniforms.uDis = {value: ax3(M3.distal)}; }
     sh.vertexShader = (has ? 'attribute vec3 fdir;\nattribute float aux;\nattribute float ao;\n' : 'vec3 fdir = vec3(0.0);\nfloat aux = 0.0;\nfloat ao = 1.0;\n') +
-      (has && B >= 11 ? 'attribute float ao2;\n' : 'float ao2 = 1.0;\n') + (tube ? 'attribute vec3 tcs;\n' : 'vec3 tcs = vec3(0.0);\n') +
+      (has && B >= 11 ? 'attribute float ao2;\n' : 'float ao2 = 1.0;\n') + (tube ? 'attribute vec3 tcs;\n' : 'vec3 tcs = vec3(0.0);\n') + (uv ? 'attribute vec2 fuv;\nvarying vec2 vFuv;\n' : '') +
       'varying vec3 vB;\nvarying vec3 vFd;\nvarying vec3 vT;\nvarying float vAux;\nvarying float vAo;\nvarying float vAo2;\nvarying vec3 vObj;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        vFd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0); vAux = aux; vAo = ao; vAo2 = ao2; vObj = position; vT = tcs; vB = cross(objectNormal, vFd);`);
-    sh.fragmentShader = 'varying vec3 vB;\nuniform float uCover;\nuniform vec4 uFocus;\nvarying vec3 vFd;\nvarying vec3 vT;\nvarying float vAux;\nvarying float vAo;\nvarying float vAo2;\nvarying vec3 vObj;\n' +
+        vFd = length(fdir) > 0.1 ? normalize(fdir) : vec3(0.0, 0.0, 1.0); vAux = aux; vAo = ao; vAo2 = ao2; vObj = position; vT = tcs; vB = cross(objectNormal, vFd);${uv ? ' vFuv = fuv;' : ''}`);
+    sh.fragmentShader = (uv ? 'varying vec2 vFuv;\n' : '') + (dti ? 'uniform vec3 uRad;\nuniform vec3 uPal;\nuniform vec3 uDis;\n' : '') + 'varying vec3 vB;\nuniform float uCover;\nuniform float uDim;\nuniform vec4 uFocus;\nvarying vec3 vFd;\nvarying vec3 vT;\nvarying float vAux;\nvarying float vAo;\nvarying float vAo2;\nvarying vec3 vObj;\n' +
       'float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' +
       'float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }\n' +
       /* bump from a height field in millimetres (screen-space derivatives), for detail finer than the mesh */
@@ -165,13 +173,14 @@ T.material = function (C, s) {
           float hb = 0.0, td = 0.0, px = max(length(fwidth(vObj)), 1e-4), isCut = step(vAux, -0.004), cd = -vAux * 6.35;
           #define LOD(f) clamp(0.45 / ((f) * px) - 0.35, 0.0, 1.0)
           diffuseColor.rgb *= 0.95 + 0.1 * vnoise(vObj * 0.12) + 0.04 * vnoise(vObj * 0.5);                  /* soft painted variation */
-          ${mus ? `/* fibres: every fibre of the muscle points at one focus beyond its insertion, so a pattern that depends only on the direction
-               from that focus is constant along each fibre and converges with them */
-            vec3 w = normalize(vObj - uFocus.xyz) * uFocus.w; float f1 = vnoise(w * 0.3), f2 = vnoise(w * 0.9 + 3.1), f3 = vnoise(w * 2.1 + 1.7), f4 = vnoise(w * 4.6);
-            float fib = 0.5 + 0.16 * (f1 - 0.5) + 0.34 * (f2 - 0.5) * LOD(0.9) + 0.40 * (f3 - 0.5) * LOD(2.1) + 0.30 * (f4 - 0.5) * LOD(4.6);
+          ${mus ? `/* fibres: a pattern that is constant along each fibre and runs together where the fibres do. vFuv is the place of the fibre in the
+               middle of the muscle, followed along the measured direction; without it every fibre points at one focus beyond the insertion */
+            ${dti ? 'vec3 dd = abs(vec3(dot(vFd, uRad), dot(vFd, uPal), dot(vFd, uDis))); dd /= max(length(dd), 1e-3); diffuseColor.rgb = vec3(0.12) + 0.92 * dd * dd + 0.12 * dd;' : ''}
+            vec3 w = ${uv ? 'vec3(vFuv, 0.5)' : 'normalize(vObj - uFocus.xyz) * uFocus.w'}; float f1 = vnoise(w * 0.3), f2 = vnoise(w * 0.9 + 3.1), f3 = vnoise(w * 2.1 + 1.7), f4 = vnoise(w * 4.6);
+            float fib = 0.5 + 0.16 * (f1 - 0.5) + 0.34 * (f2 - 0.5) * LOD(0.9) + 0.44 * (f3 - 0.5) * LOD(2.1) + 0.40 * (f4 - 0.5) * LOD(4.6);
             td = smoothstep(0.35, 0.95, max(vAux, 0.0) + 0.6 * (f2 - 0.5) * smoothstep(0.05, 0.45, vAux));                 /* tendinous part, its edge drawn out along the fibres */
-            diffuseColor.rgb *= 0.62 + 0.76 * fib; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.58, 0.52), 0.18 * smoothstep(0.55, 0.78, fib));
-            hb = 0.05 * f2 * LOD(0.9) + 0.07 * f3 * LOD(2.1) + 0.035 * f4 * LOD(4.6);
+            diffuseColor.rgb *= 0.62 + 0.76 * fib; ${dti ? '' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.58, 0.52), 0.18 * smoothstep(0.55, 0.78, fib));'}
+            hb = 0.05 * f2 * LOD(0.9) + 0.09 * f3 * LOD(2.1) + 0.045 * f4 * LOD(4.6);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.83, 0.82) * (0.9 + 0.2 * f3), td * 0.75);` : ''}
           ${streak ? `/* fibres along tendons, nerves, ligaments and retinacula */
             vec3 q = ${tube ? 'vec3(normalize(vT.xy + 1e-5) * 2.4, vT.z * 0.1)' : '(uFocus.w > 3999.0 ? vec3(dot(vObj, normalize(vB + 1e-5)) * 1.4, dot(vObj, vFd) * 0.3, 0.0) : normalize(vObj - uFocus.xyz) * uFocus.w * 0.8)'}; float s1 = vnoise(q), s2 = vnoise(q * 2.9 + 1.3), s3 = vnoise(q * 7.0);${tube ? '' : ' float qa = uFocus.w > 3999.0 ? clamp(0.45 / max(length(fwidth(q.xy)), 1e-4) - 0.35, 0.0, 1.0) : 1.0; s1 = mix(0.5, s1, qa); s2 *= qa; s3 *= qa;   /* where a sheet curves the streak coordinate runs fast: fade it there, no hatch */'}
@@ -191,10 +200,11 @@ T.material = function (C, s) {
           outgoingLight += diffuseColor.rgb * ${v3(L.sss)} * (1.0 - smoothstep(-0.3, 0.8, nl));                 /* light scattered under the surface */
           outgoingLight *= mix(0.72, 1.0, smoothstep(0.0, 0.55, nv));                                        /* edges seen side-on darken, as drawn */
           ${skin ? 'diffuseColor.a = isCut > 0.5 ? 0.85 : mix(0.05, 0.5, pow(1.0 - nv, 2.5));' : ''}
+          outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.59, 0.11))) * 0.9, outgoingLight, 0.35 + 0.65 * uDim) * uDim;      /* steps back while another structure is selected */
           gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.extensions = {derivatives: true};
-  mat.customProgramCacheKey = () => 'look15|' + s.group + '|' + has + '|' + B;
+  mat.customProgramCacheKey = () => 'look17|' + s.group + '|' + has + '|' + B + '|' + uv + '|' + dti;
   return mat;
 };
 /* the point all fibres of a muscle aim at (least squares over its vertices and fibre directions); far away when they run parallel */
@@ -228,17 +238,19 @@ T.build = function (C) {
       const tube = B >= 9 && s.group !== 'muscle' && s.group !== 'skin' && s.group !== 'bone'; let tcs = null, ao2 = null;
       if (tube) { tcs = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { tcs[3 * i] = a[B * i + 5] / 127; tcs[3 * i + 1] = a[B * i + 6] / 127; tcs[3 * i + 2] = a[B * i + 8] * 0.75; } }
       if (B >= 11) { ao2 = new Float32Array(nv); for (let i = 0; i < nv; i++) ao2[i] = a[B * i + 9] / 127; }
-      if (window.Relief && S.look === 'anat' && B < 11 && (s.group === 'bone' || s.group === 'ligament')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes (the others carry their relief from the shape builder) */
+      let uv = null; if (s.group === 'muscle' && B >= 11 && m.look && m.look.muscle_uv) { uv = new Float32Array(nv * 2); const q = new Int16Array(1), z = new Int8Array(q.buffer); for (let i = 0; i < nv; i++) for (let d = 0; d < 2; d++) { z[0] = a[B * i + 5 + 2 * d]; z[1] = a[B * i + 6 + 2 * d]; uv[2 * i + d] = q[0] * 0.01; } }
+      if (window.Relief && S.look !== 'plain' && B < 11 && (s.group === 'bone' || s.group === 'ligament')) P = window.Relief.smooth(P, I, s.group === 'bone' ? 6 : 8);   /* smooth, drawn shapes (the others carry their relief from the shape builder) */
       if (window.Relief && (s.group === 'muscle' || s.group === 'skin')) {      /* relief built into the mesh: fascicles, veins and wrinkles */
         let PH = null;                                                      /* fibre phase from the shape builder (9-byte attributes) */
-        if (B >= 9 && s.group === 'muscle') { PH = {c: new Float32Array(nv), s: new Float32Array(nv), k: new Float32Array(nv), v: new Float32Array(nv)}; for (let i = 0; i < nv; i++) { PH.c[i] = a[B * i + 5]; PH.s[i] = a[B * i + 6]; PH.k[i] = a[B * i + 7]; PH.v[i] = a[B * i + 8] * 0.75; } if (!PH.k.some((x) => x > 0)) PH = null; }
-        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? (B >= 11 ? 1 : 2) : 1, PH, ao2); P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O; ao2 = r.O2 || null;
+        if (B >= 9 && s.group === 'muscle' && !uv) { PH = {c: new Float32Array(nv), s: new Float32Array(nv), k: new Float32Array(nv), v: new Float32Array(nv)}; for (let i = 0; i < nv; i++) { PH.c[i] = a[B * i + 5]; PH.s[i] = a[B * i + 6]; PH.k[i] = a[B * i + 7]; PH.v[i] = a[B * i + 8] * 0.75; } if (!PH.k.some((x) => x > 0)) PH = null; }
+        const r = window.Relief.build(s.group, P, I, fd, ax, ao, m.distal, s.group === 'skin' ? (B >= 11 ? 1 : 2) : 1, PH, ao2, uv); uv = r.UV || null; P = r.P; I = r.I; fd = r.F; ax = r.X; ao = r.O; ao2 = r.O2 || null;
         if (r.C) { g.setAttribute('fc', new THREE.BufferAttribute(r.C, 1)); g.setAttribute('fs', new THREE.BufferAttribute(r.S, 1)); g.setAttribute('fv', new THREE.BufferAttribute(r.V, 1)); g.setAttribute('fw', new THREE.BufferAttribute(r.W, 1)); }
       }
       g.setAttribute('fdir', new THREE.BufferAttribute(fd, 3)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 1)); g.setAttribute('ao', new THREE.BufferAttribute(ao, 1));
       if (tcs) g.setAttribute('tcs', new THREE.BufferAttribute(tcs, 3));
+      s.uv = !!uv; if (uv) g.setAttribute('fuv', new THREE.BufferAttribute(uv, 2));
       if (B >= 11) g.setAttribute('ao2', new THREE.BufferAttribute(ao2 && ao2.length === ax.length ? ao2 : new Float32Array(ax.length).fill(1), 1));
-      if (s.group === 'muscle' || s.group === 'retinaculum or fascia' || s.group === 'ligament') s.focus = T.focus(P, fd);
+      if ((s.group === 'muscle' && !uv) || s.group === 'retinaculum or fascia' || s.group === 'ligament') s.focus = T.focus(P, fd);
     }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1));
     if (s.nrm) { const q = new Int8Array(A.b64(s.nrm).buffer), nm = new Float32Array(q.length); for (let i = 0; i < q.length; i++) nm[i] = q[i] / 127; g.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); }   /* pieces of one branching surface share their normals: no seam where the name changes */
@@ -336,13 +348,19 @@ T.visibility = function () {
     if (S.tractOnly && u.group === 'nerve' && (u.kind === 'surface' || u.kind === 'tube') && T.lineNames.has(u.sname)) v = false;     /* preset: a nerve with streamlines is drawn as tractography only */
     if (u.kind === 'tube') { const both = fib && S.nerve3d === 'both', an = S.nerve3d === 'anat'; o.material.opacity = both ? 0.3 : an ? 1 : 0.92; o.material.transparent = !an; o.material.depthWrite = !both; o.material.needsUpdate = true; const ca = o.geometry.getAttribute('color'); ca.array.set(an ? u.cols.anat : u.cols.fa); ca.needsUpdate = true;
       const pa = o.geometry.getAttribute('position'), pw = an ? u.pos.anat : u.pos.fa; if (pa.array !== pw) { o.geometry.setAttribute('position', new window.THREE.BufferAttribute(pw, 3)); o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } }
-    if (u.sname === S.sel && u.kind === 'surface') v = true;
+    if (u.sname === S.sel && u.kind === 'surface' && !S.hidden3d.has(u.sname)) v = true;      /* the selected structure is seen, unless the reader hid it */
     if (u.shape && u.shape !== (S.thenar3d === 'label' ? 'label' : 'idealised')) v = false;     /* a muscle drawn in two shapes: only the chosen one */
     o.visible = v;
   }
   if (T.uCover) T.uCover.value = S.hiddenGroups.has('muscle') ? 0 : 1;
   T.render();
 };
+/* one structure alone in 3D (null: everything again) */
+T.only = function (name) {
+  S.hidden3d.clear(); S.hiddenGroups = new Set(name ? [] : A.BETWEEN); S.preset = name ? '' : 'all'; if (name) for (const o of T.objs) if (o.userData.sname !== name) S.hidden3d.add(o.userData.sname);
+  T.visibility(); T.select();
+};
+T.alone = (name) => !!name && !S.hidden3d.has(name) && T.objs.length > 1 && T.objs.every((o) => o.userData.sname === name || S.hidden3d.has(o.userData.sname));
 T.hit = function (e) {
   if (!T.r || !T.objs.length) return null; const r = T.canvas.getBoundingClientRect();
   T.ray.setFromCamera(new window.THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), T.cam);
@@ -350,60 +368,75 @@ T.hit = function (e) {
   return hs.find((h) => SOFT.indexOf(h.object.userData.group) < 0 && !(h.object.material.opacity < 0.5)) || hs[0] || null;
 };
 T.view = function (k) {
-  const C = T.built; if (!C) return; const m = C.meshes, v = k === 'radial' ? m.radial : k === 'dorsal' ? m.palmar.map((x) => -x) : m.palmar, c = T.centre, asp = T.cam.aspect || 1;
+  if (k !== 'cut' && S.cut3d && T.built) k = 'cut';      /* while the model is cut, the view stays on the cut */
+  const C = T.built; if (!C) return; const m = C.meshes, v = k === 'radial' ? m.radial : k === 'dorsal' ? m.palmar.map((x) => -x) : k === 'cut' ? m.palmar.map((x, i) => 0.70 * x + 0.71 * m.distal[i]) : m.palmar, asp = T.cam.aspect || 1; let c = T.centre;
   /* far enough to see the whole reconstruction: its length along the hand sets the height, its width the breadth */
-  const d = Math.max(T.extent[0] * 0.51, T.extent[1] * (asp < 0.75 ? 0.5 : 0.53) / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * (asp < 0.75 ? 0.3 : 0.5);      /* a tall, narrow panel: less margin at the sides */
+  const d = Math.max(T.extent[0] * 0.51, T.extent[1] * (asp < 0.75 ? 0.5 : 0.53) / asp) / Math.tan(16 * Math.PI / 180) + T.extent[1] * (asp < 0.75 ? 0.3 : asp > 1 ? 0.16 : 0.4);      /* a tall, narrow panel: less margin at the sides */
+  if (k === 'cut') {      /* centred a little below the cut, close enough for the slice to fill the view; the palm is at the top, as on the images */
+    const f = C.meta.fit, im = T.image(), p = im.C.toScene((f[0] + f[2]) / 2, (f[1] + f[3]) / 2, im.n), w = (f[2] - f[0]) * C.meta.grid.vx, dd = Math.max(w * 0.56 / asp, w * 0.44) / Math.tan(16 * Math.PI / 180) + w * 0.2;
+    c = new window.THREE.Vector3(p[0] - m.distal[0] * 14, p[1] - m.distal[1] * 14, p[2] - m.distal[2] * 14);
+    T.cam.up.set(m.palmar[0], m.palmar[1], m.palmar[2]); T.cam.position.set(c.x + v[0] * dd, c.y + v[1] * dd, c.z + v[2] * dd); T.ctl.target.copy(c); T.ctl.update(); T.render(); return;
+  }
   T.lastView = k; T.cam.up.set(m.distal[0], m.distal[1], m.distal[2]); T.cam.position.set(c.x + v[0] * d, c.y + v[1] * d, c.z + v[2] * d); T.ctl.target.copy(c); T.ctl.update(); T.render();
 };
 /* move the plane to the current slice and paint the slice on it */
 T.setSlice = function () {
-  const C = T.built, P = T.plane; if (!C || !P) return; const [x0, y0, x1, y1] = P.box, n = S.n;
-  const pts = [C.toScene(x0, y0, n), C.toScene(x1, y0, n), C.toScene(x1, y1, n), C.toScene(x0, y1, n)];
+  if (!T.built || !T.plane) return; const P = T.plane, {C, n} = T.image(), [x0, y0, x1, y1] = P.box;
+  const pts = [C.toScene(x0, y0, n), C.toScene(x1, y0, n), C.toScene(x1, y1, n), C.toScene(x0, y1, n)]; T.at = C.id + n;
   for (const g of [P.mesh.geometry, P.frame.geometry]) { const a = g.attributes.position; pts.forEach((p, i) => a.setXYZ(i, p[0], p[1], p[2])); a.needsUpdate = true; g.computeBoundingSphere(); }
-  T.planeChanged();
+  T.planeChanged(); if (S.cut3d && !T.moved) T.view('cut');
 };
 T.planeChanged = function () {
-  const C = T.built, P = T.plane; if (!C || !P) return;
-  P.frame.visible = S.plane3d !== 'off'; let ok = false;
-  if (S.plane3d === 'image' && !A.secret()) {
-    const key = T.planeKey(C), tc = C.tileCanvas(key, S.n), mask = C.bodyMask(S.n);
+  if (!T.built || !T.plane) return; const P = T.plane, {C, n, key} = T.image(); if (T.at !== C.id + n) return T.setSlice();
+  P.frame.visible = S.plane3d !== 'off' && !S.cut3d; let ok = false;
+  if ((S.plane3d === 'image' || S.cut3d) && !A.secret()) {
+    const tc = C.tileCanvas(key, n), mask = C.bodyMask(n);
     if (tc && mask) {
-      const g = P.cv.getContext('2d', {willReadFrequently: true}); g.clearRect(0, 0, P.cv.width, P.cv.height); g.drawImage(tc, 0, 0);
+      const g = P.cv.getContext('2d', {willReadFrequently: true}); g.clearRect(0, 0, P.cv.width, P.cv.height); g.drawImage(tc, ...(tc.at || [0, 0, P.cv.width, P.cv.height]));
       const d = g.getImageData(0, 0, P.cv.width, P.cv.height), p = d.data; for (let i = 0; i < mask.length; i++) p[4 * i + 3] = mask[i] ? 255 : 0;
       g.putImageData(d, 0, 0); P.tex.needsUpdate = true; ok = true;
     }
   }
-  P.mesh.visible = ok; T.render();
+  P.mesh.visible = ok; T.cut(true); T.render();
 };
 T.setCursor = function () {
   const C = T.built; if (!C || !T.cursor) return; const c = S.cursor;
   if (c && c.src !== '3d' && c.side === 'A') { const p = c.P || C.toScene(c.x, c.y, S.n); T.cursor.position.set(p[0], p[1], p[2]); T.cursor.visible = true; } else T.cursor.visible = false;
   T.render();
 };
-/* the selected structure: a bright copy that shows through whatever covers it */
+/* the selected structure: in the colour of its tissue and shaded, seen through whatever covers it, while everything else steps back */
 T.select = function () {
   const THREE = window.THREE, C = T.built; if (!C || !T.hl) return;
   while (T.hl.children.length) { const o = T.hl.children.pop(); o.material.dispose(); }
-  const name = A.secret() ? null : S.sel;
+  const name = A.secret() || S.hidden3d.has(S.sel) ? null : S.sel; let any = false;
   if (name) for (const o of T.objs) {
-    if (o.userData.sname !== name || (o.userData.shape && !o.visible)) continue;
-    if (o.userData.kind === 'tube' && C.meshes.fibres && S.nerve3d === 'fib') continue;
-    if (o.userData.kind === 'fib' && S.nerve3d === 'tube') continue;
-    const c = o.isMesh ? new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.34, depthTest: false, depthWrite: false, side: THREE.DoubleSide}))
-                       : new THREE.LineSegments(o.geometry, new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false}));
-    c.renderOrder = 20; T.hl.add(c);
+    if (o.userData.sname !== name || (o.userData.shape && o.userData.shape !== (S.thenar3d === 'label' ? 'label' : 'idealised'))) continue;
+    if (o.userData.kind === 'tube' && (C.meshes.fibres && S.nerve3d === 'fib' || S.nerve3d === 'anat' && T.objs.some((q) => q.userData.kind === 'trunk'))) continue;
+    if (o.userData.kind === 'trunk' && S.nerve3d !== 'anat') continue;
+    if ((o.userData.kind === 'fib' || o.userData.kind === 'line') && (S.nerve3d === 'tube' || S.nerve3d === 'anat')) continue;
+    const col = new THREE.Color(A.TISSUE[A.groupOf(C, name)] || '#ffffff').convertSRGBToLinear().lerp(new THREE.Color(0xffffff), 0.12); let m;
+    if (o.isMesh) { const hc = new THREE.Color(A.TISSUE[A.groupOf(C, name)] || '#ffffff').lerp(new THREE.Color(0xf2efe6), 0.3); m = new THREE.MeshPhongMaterial({color: hc, emissive: hc.clone().multiplyScalar(0.14), shininess: 30, specular: new THREE.Color(0.18, 0.18, 0.18), side: THREE.DoubleSide, depthTest: true, transparent: true}); }
+    else m = new THREE.LineBasicMaterial({color: col, transparent: true, opacity: 0.9, depthTest: false});
+    const c = o.isMesh ? new THREE.Mesh(o.geometry, m) : new THREE.LineSegments(o.geometry, m); c.renderOrder = 20;
+    /* its own depth on a cleared depth buffer: correct shading, never hidden */
+    if (o.isMesh && !any) c.onBeforeRender = (r) => { r.clearDepth(); };
+    T.hl.add(c); any = true;
   }
-  T.visibility();
+  if (T.uDim) T.uDim.value = any ? 0.42 : 1; T.dim = any;
+  T.visibility(); T.cut();
 };
 A.on('meshes', (C) => { if (C === S.cur && T.host) T.mount(T.host); });
-A.on('slice', () => T.setSlice());
+A.on('slice', () => T.setSlice()); A.on('pos', () => T.setSlice());
 A.on('cursor', () => T.setCursor());
 A.on('select', () => T.select());
 A.on('labels', (C) => { if (C === S.cur) T.planeChanged(); });
 A.on('draw', () => { if (T.host && T.plane && S.plane3d === 'image') T.planeLazy(); });
 /* repaint the plane when the window of the image changed */
 let lastKey = '';
-T.planeLazy = function () { const C = T.built; if (!C) return; const key = T.planeKey(C), wl = A.wl(key), sig = C.id + key + S.n + '|' + wl.c + '|' + wl.w + '|' + wl.inv + (A.secret() ? 's' : '') + (C.img[key] ? 1 : 0); if (sig !== lastKey) { lastKey = sig; T.planeChanged(); } };
-/* the sequence painted on the plane: that of the active viewport, else the first sequence on screen */
-T.planeKey = function (C) { const a = S.vps[S.active]; if (A.isSeq(a) && C.has(a) && A.visibleVps().includes(S.active)) return a; return S.vps.find((k, i) => A.visibleVps().includes(i) && A.isSeq(k) && C.has(k)) || 'T1'; };
+T.planeLazy = function () { if (!T.built) return; const {C, n, key} = T.image(), wl = A.wl(key), sig = C.id + key + n + '|' + wl.c + '|' + wl.w + '|' + wl.inv + (A.secret() ? 's' : '') + (T.built.img[key] ? 1 : 0); if (sig !== lastKey) { lastKey = sig; T.planeChanged(); } };
+/* the image painted on the plane: that of the viewport scrolled last, else of the active one, else the first sequence on screen; the plane lies where that image lies, at a slice or at a plane of 0.5 mm */
+T.image = function () {
+  const B = T.built, vis = A.visibleVps(), i = [S.mover, S.active].concat(vis).find((j) => vis.includes(j) && A.isSeq(S.vps[j]) && B.has(S.vps[j]) && S.sides[j] === 'A'), key = i === undefined ? 'T1' : S.vps[i], C = A.fineOn(B, key) ? B.fine() : B;
+  return {C: C, n: A.vpN(C), key: key};
+};
 })();

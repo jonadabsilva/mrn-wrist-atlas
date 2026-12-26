@@ -17,6 +17,7 @@ A.fmt = (v, d) => (v === null || v === undefined || v === '' || isNaN(v)) ? '–
 A.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 A.signed = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 1 : d);
 A.PACK = window.ATLAS_PACK || null;
+const NERVE = 'median nerve (outlines)';
 
 /* ------------------------------------------------------------------ state */
 /* the hanging protocol: four sequences side by side; the anatomy map and 3D follow (the opening layout puts 3D in a tall panel on the right) */
@@ -26,10 +27,16 @@ const S = A.S = {
   layout: '2x2', vps: A.HANG.slice(), sides: ['A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'], enlarged: -1, active: 0,
   /* sync on: one slice (S.n) and one view (S.view) for all viewports; off: each viewport has its own (vpn, vpv),
      and S.n is the slice of the active viewport */
-  sync: true, vpn: [0, 0, 0, 0, 0, 0], vpv: [], view: {z: 1, dx: 0, dy: 0}, wl: {},
-  labels: 'off', lastLabels: 'fill', opacity: 0.45, names: true, nerveOutline: false, tool: 'window',
+  sync: true, vpn: [0, 0, 0, 0, 0, 0, 0, 0], vpv: [], view: {z: 1, dx: 0, dy: 0}, wl: {},
+  /* off: how far the position lies from slice S.n, in planes of 0.5 mm (always 0 where only slices are shown); vpo: the same for each viewport with sync off */
+  off: 0, vpo: [0, 0, 0, 0, 0, 0, 0, 0],
+  /* labels: outlines ('line') or areas ('fill') on the images; tags: names on the images, with lines to the margin;
+     colourBy: one colour per tissue, or one per structure; hidden2d: tissues without labels on the images; peek: labels hidden while a key is held;
+     track: structure kept in the centre while the slices move, or null */
+  labels: 'off', lastLabels: 'line', tags: false, colourBy: 'tissue', hidden2d: new Set(), peek: false, track: null, near: 'hand', loupe: false,
+  opacity: 0.45, names: true, nerveOutline: false, tool: 'window',
   mode: 'explore', sel: null, hover: null, cursor: null, revealed: new Set(),
-  hidden3d: new Set(), hiddenGroups: new Set(), tractOnly: false, preset: 'all', nerve3d: 'anat', plane3d: 'image', thenar3d: 'ideal',
+  hidden3d: new Set(), hiddenGroups: new Set(['joint and sheath', 'connective tissue']), tractOnly: false, preset: 'all', nerve3d: 'anat', plane3d: 'image', thenar3d: 'ideal',
   rulers: [], ruler: null, cine: 0,
   quiz: null, tour: null, panel: 'structure'
 };
@@ -43,11 +50,22 @@ A.WL_PRESETS = {default: {c: 127.5, w: 255}, narrow: {c: 90, w: 140}, wide: {c: 
 A.struct = (name) => (S.content.structures || {})[name] || null;
 A.label = (name) => { const s = A.struct(name); return s ? s.label : name.charAt(0).toUpperCase() + name.slice(1); };
 A.short = (name) => { const s = A.struct(name); return s ? s.short : ''; };
-/* an examination made after carpal tunnel release shows the flexor retinaculum divided: its name says so */
-A.released = (C, name) => !!(C && C.meta && C.meta.postop && name === 'flexor retinaculum (transverse carpal ligament)');
-A.labelIn = (C, name) => A.label(name) + (A.released(C, name) ? (S.content.release_tip || '') : '');
+/* how the flexor retinaculum is seen after carpal tunnel release, in this examination: {tip, note, legend}, or null */
+A.release = (C, name) => {
+  const R = S.content.release, e = R && C && name === 'flexor retinaculum (transverse carpal ligament)' && R.exams[C.id]; if (!e) return null;
+  const t = R[e[0]], f = (x) => x.replace('{slices}', e[1] || ''); return {tip: t.tip, note: f(t.note), legend: f(t.legend)};
+};
+A.labelIn = (C, name) => { const r = A.release(C, name); return A.label(name) + (r ? r.tip : ''); };
 A.groupOf = (C, name) => { const s = A.struct(name); if (s && s.group) return s.group; const id = C && C.byName[name]; return (id && C.meta.labels.groups[id]) || 'other'; };
-A.colour = (C, name) => { const s = A.struct(name); if (s && s.colour) return s.colour; const id = C && C.byName[name]; return (id && C.meta.labels.colours[id]) || '#c8c8c8'; };
+/* one colour for each tissue, told apart also with red-green colour blindness, the same on the images, on the map and in 3D; or the own colour of each structure */
+A.TISSUE = {nerve: '#FFD23F', artery: '#FF5247', vein: '#6EA8FF', 'flexor tendon': '#5FD9B0', 'extensor tendon': '#5FD9B0', muscle: '#EE9A86', bone: '#E9E0C9', ligament: '#DE6BB5', 'retinaculum or fascia': '#DE6BB5', 'joint and sheath': '#8DB9CC', 'connective tissue': '#9aa3ad', fat: '#5b574a', skin: '#7a6a5e', other: '#a9a69c'};
+A.ownColour = (C, name) => { const s = A.struct(name); if (s && s.colour) return s.colour; const id = C && C.byName[name]; return (id && C.meta.labels.colours[id]) || '#c8c8c8'; };
+A.colour = (C, name) => S.colourBy === 'tissue' ? A.TISSUE[A.groupOf(C, name)] || A.TISSUE.other : A.ownColour(C, name);
+/* what the reader switches on and off on the images: tissues, with the groups that belong to them */
+A.TISSUES = [['nerve', 'Nerves', ['nerve']], ['artery', 'Arteries', ['artery']], ['vein', 'Veins', ['vein']], ['tendon', 'Tendons', ['flexor tendon', 'extensor tendon']], ['muscle', 'Muscles', ['muscle']], ['bone', 'Bones', ['bone']], ['ligament', 'Ligaments', ['ligament', 'retinaculum or fascia']]];
+/* the tissue between the structures: not drawn in 3D until it is asked for */
+A.BETWEEN = ['joint and sheath', 'connective tissue'];
+A.tissueOf = (C, name) => { const g = A.groupOf(C, name), t = A.TISSUES.find((x) => x[2].indexOf(g) >= 0); return t ? t[0] : ''; };
 A.groupName = (g) => (S.content.groups || {})[g] || (g.charAt(0).toUpperCase() + g.slice(1));
 A.seq = (key) => (S.content.sequences || {})[key] || {name: key};
 A.kindName = (k) => k === 'map' ? 'Anatomy map' : k === '3d' ? '3D reconstruction' : A.seq(k).name;
@@ -273,10 +291,10 @@ Case.prototype.labels = function () {
     this.labState = 1;
     A.fetchData(this.id + '/labels', 'png').then(grayPNG).then((img) => {
       const out = img.data, cv = {width: img.width, height: img.height};
-      const t = this.t, areas = {}, W = cv.width; let bad = 0;
-      for (let y = 0, i = 0; y < cv.height; y++) { const row = Math.floor(y / t.h) * t.cols; for (let x = 0; x < W; x++, i++) { const id = out[i]; if (!id) continue; if (!this.names[id]) { bad++; out[i] = 0; continue; } (areas[id] || (areas[id] = new Float32Array(this.nz)))[row + Math.floor(x / t.w)]++; } }
+      const t = this.t, areas = {}, sums = {}, W = cv.width; let bad = 0;
+      for (let y = 0, i = 0; y < cv.height; y++) { const row = Math.floor(y / t.h) * t.cols; for (let x = 0; x < W; x++, i++) { const id = out[i]; if (!id) continue; if (!this.names[id]) { bad++; out[i] = 0; continue; } const k = row + Math.floor(x / t.w); (areas[id] || (areas[id] = new Float32Array(this.nz)))[k]++; const m = sums[id] || (sums[id] = new Float64Array(2 * this.nz)); m[2 * k] += x % t.w; m[2 * k + 1] += y % t.h; } }
       if (bad) console.warn('Label image: ' + bad + ' pixels without a known structure were ignored.');
-      this.lab = {w: W, h: cv.height, d: out}; this.areas = areas; this.labState = 2;
+      this.lab = {w: W, h: cv.height, d: out}; this.areas = areas; this.sums = sums; this.labState = 2;
       A.emit('labels', this); A.redraw();
     }).catch((e) => { this.labState = 3; A.fail(e); });
   }
@@ -284,7 +302,7 @@ Case.prototype.labels = function () {
 };
 /* label map of one sequence (round 7): fitted to that sequence, finer than the images (factor f), smooth borders; same ids.
    Sequences without their own map (b800, FA, MD) are drawn with the map of T2-FS-TSE. null: use the common map. */
-const LABKEY = {T1: 'T1', T2FS: 'T2FS', PD: 'PD', STIR: 'STIR', PSIF: 'PSIF', b800: 'T2FS', FA: 'T2FS', MD: 'T2FS'};
+const LABKEY = {T1: 'T1', T2FS: 'T2FS', PD: 'PD', STIR: 'STIR', PSIF: 'PSIF', b800: 'T2FS', FA: 'T2FS', MD: 'T2FS', DEC: 'T2FS'};
 Case.prototype.seqLabels = function (key) {
   const per = this.meta.labels.per_sequence || {}, k = LABKEY[key];
   if (!k || !per[k]) return null;
@@ -299,8 +317,24 @@ Case.prototype.seqLabels = function (key) {
   }
   return null;
 };
+/* the area of a structure on a slice as the atlas states it: for the median nerve on a measured level the measured area, else the area of the label */
+Case.prototype.statedArea = function (name, n) { const L = name === NERVE && this.levelBySlice[n]; return L && L.area ? L.area : this.area(name, n); };
+/* where the outline drawn on T2-FS-TSE and the measured one differ by more than 5% in area, the panels say so */
+Case.prototype.outlineNote = function (n) {
+  const L = this.levelBySlice[n], I = L && L.area && this.sliceInfo(n, 'T2FS'), s = I && I.byName[NERVE]; if (!s || Math.abs(s.area / L.area - 1) <= 0.05) return '';
+  return 'The outline drawn on T2-FS-TSE covers ' + s.area.toFixed(1) + ' mm² here: at this level it does not match the measured one, which “Nerve outline” shows.';
+};
 /* area in mm2 of a structure on a slice (needs the label sheet) */
 Case.prototype.area = function (name, n) { const id = this.byName[name]; if (!this.areas || !id || !this.areas[id]) return 0; return this.areas[id][n] * this.meta.grid.vx * this.meta.grid.vx; };
+/* centre of a structure on every slice (tile pixels), smoothed along the hand; slices without it follow the nearest ones. names: one, or several taken together */
+Case.prototype.course = function (names) {
+  if (!this.sums) return null; names = [].concat(names); const ck = names.join('|'); this.courses = this.courses || {}; if (this.courses[ck]) return this.courses[ck];
+  const raw = []; for (let k = 0; k < this.nz; k++) { let n = 0, x = 0, y = 0; for (const nm of names) { const id = this.byName[nm], m = this.sums[id], a = this.areas[id]; if (!m || !a[k]) continue; n += a[k]; x += m[2 * k]; y += m[2 * k + 1]; } raw.push(n ? [x / n + 0.5, y / n + 0.5] : null); }
+  const on = raw.map((p, k) => p ? k : -1).filter((k) => k >= 0); if (!on.length) return null;
+  const full = raw.map((p, k) => { if (p) return p; let a = -1, b = -1; for (const q of on) { if (q < k) a = q; else if (q > k && b < 0) b = q; } if (a < 0) return raw[b]; if (b < 0) return raw[a]; const t = (k - a) / (b - a); return [raw[a][0] + (raw[b][0] - raw[a][0]) * t, raw[a][1] + (raw[b][1] - raw[a][1]) * t]; });
+  const sm = full.map((p, k) => { const a = full[Math.max(0, k - 1)], b = full[Math.min(this.nz - 1, k + 1)]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
+  return (this.courses[ck] = sm);
+};
 /* nearest slice to n on which the structure has at least min mm2 */
 Case.prototype.nearestSlice = function (name, n, min) {
   let best = -1, bd = 1e9;
@@ -312,11 +346,17 @@ Case.prototype.sliceInfo = function (n, key) {
   if (!this.lab) { this.labels(); return null; }
   const R = (key && this.seqLabels(key)) || this.lab, f = R.f || 1, ck = (R.key || '') + '|' + n;
   let I = this.info.get(ck); if (I) return I;
-  const t = this.t, w = t.w * f, h = t.h * f, sx = (n % t.cols) * w, sy = Math.floor(n / t.cols) * h, L = R, ids = new Uint8Array(w * h), st = {};
+  const t = this.t, w = t.w * f, h = t.h * f, sx = (n % t.cols) * w, sy = Math.floor(n / t.cols) * h, L = R, ids = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) ids.set(L.d.subarray((sy + y) * L.w + sx, (sy + y) * L.w + sx + w), y * w);
+  return this.keep(ck, A.regions(this, n, ids, w, h, [1 / f, 0, 1 / f, 0]));
+};
+Case.prototype.keep = function (ck, I) { this.info.set(ck, I); if (this.info.size > 60) this.info.delete(this.info.keys().next().value); return I; };
+/* the structures of a label image of w x h pixels; m = [kx, x0, ky, y0]: label pixel (u, v) lies at x = x0 + kx * u, y = y0 + ky * v of the picture */
+A.regions = function (C, n, ids, w, h, m) {
+  const st = {}, [kx, X0, ky, Y0] = m;
   for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
     const id = ids[i]; if (!id) continue; let s = st[id];
-    if (!s) s = st[id] = {id: id, name: this.names[id], n: 0, x0: x, y0: y, x1: x, y1: y, r: 0, ax: x + 0.5, ay: y + 0.5, sx: 0, sy: 0};
+    if (!s) s = st[id] = {id: id, name: C.names[id], n: 0, x0: x, y0: y, x1: x, y1: y, r: 0, ax: x + 0.5, ay: y + 0.5, sx: 0, sy: 0};
     s.n++; s.sx += x; s.sy += y; if (x < s.x0) s.x0 = x; if (x > s.x1) s.x1 = x; if (y > s.y1) s.y1 = y;
   }
   /* distance of each pixel to the border of its structure (chamfer 3-4), to find a point well inside */
@@ -338,19 +378,18 @@ Case.prototype.sliceInfo = function (n, key) {
     D[i] = d; const s = st[id]; if (d > s.r) { s.r = d; s.ax = x + 0.5; s.ay = y + 0.5; }
   }
   /* outlines: smooth closed loops shared by neighbours (A.contours) */
-  const loops = A.contours(ids, w, h), px = this.meta.grid.vx * this.meta.grid.vx / (f * f), items = [], toTile = f > 1 ? new DOMMatrix().scale(1 / f) : null;
+  const loops = A.contours(ids, w, h), px = C.meta.grid.vx * C.meta.grid.vx * kx * ky, items = [], toTile = kx !== 1 || X0 || Y0 ? new DOMMatrix([kx, 0, 0, ky, X0, Y0]) : null;
   for (const k in st) {
     const s = st[k]; let path = new Path2D();
     for (const L of loops.get(s.id) || []) A.loopPath(path, L);
     if (toTile) { const p2 = new Path2D(); p2.addPath(path, toTile); path = p2; }      /* fine map: outlines back to image pixels */
-    s.r = s.r / 3 / f; s.area = s.n * px; s.cx = (s.sx / s.n + 0.5) / f; s.cy = (s.sy / s.n + 0.5) / f; s.path = path;
-    if (f > 1) { s.x0 = s.x0 / f; s.y0 = s.y0 / f; s.x1 = (s.x1 + 1) / f - 1; s.y1 = (s.y1 + 1) / f - 1; s.ax = s.ax / f; s.ay = s.ay / f; }
+    s.r = s.r / 3 * kx; s.area = s.n * px; s.cx = X0 + (s.sx / s.n + 0.5) * kx; s.cy = Y0 + (s.sy / s.n + 0.5) * ky; s.path = path;
+    s.x0 = X0 + s.x0 * kx; s.y0 = Y0 + s.y0 * ky; s.x1 = X0 + (s.x1 + 1) * kx - 1; s.y1 = Y0 + (s.y1 + 1) * ky - 1; s.ax = X0 + s.ax * kx; s.ay = Y0 + s.ay * ky;
     items.push(s);
   }
   items.sort((a, b) => b.area - a.area);
-  I = {n: n, f: f, w: w, ids: ids, items: items, byId: st, byName: {}};
+  const I = {n: n, m: m, w: w, h: h, ids: ids, items: items, byId: st, byName: {}};
   for (const s of items) I.byName[s.name] = s;
-  this.info.set(ck, I); if (this.info.size > 60) this.info.delete(this.info.keys().next().value);
   return I;
 };
 /* id of the structure at a point of a slice (tile pixels): the pixel decides, and near a border the smooth
@@ -359,7 +398,7 @@ let hitG = null;
 Case.prototype.idAt = function (n, x, y, key) {
   const I = this.sliceInfo(n, key);
   if (!I || !(x >= 0 && y >= 0 && x < this.t.w && y < this.t.h)) return 0;
-  const f = I.f, w = this.t.w * f, h = this.t.h * f, xi = Math.floor(x * f), yi = Math.floor(y * f), own = I.ids[yi * w + xi], cand = [own];
+  const w = I.w, h = I.h, xi = Math.floor((x - I.m[1]) / I.m[0]), yi = Math.floor((y - I.m[3]) / I.m[2]), own = xi < 0 || yi < 0 || xi >= w || yi >= h ? 0 : I.ids[yi * w + xi], cand = [own];
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
     const xx = xi + i, yy = yi + j, v = xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : I.ids[yy * w + xx];
     if (cand.indexOf(v) < 0) cand.push(v);
@@ -369,6 +408,12 @@ Case.prototype.idAt = function (n, x, y, key) {
   for (const v of cand) if (v && I.byId[v] && hitG.isPointInPath(I.byId[v].path, x, y, 'evenodd')) return v;
   return 0;
 };
+/* grey value on the screen for each grey value of the images, with a window and level (and a gain: see vol.js) */
+A.lut = function (wl, gain) {
+  const lut = new Uint8ClampedArray(256), lo = wl.c - wl.w / 2;
+  for (let v = 0; v < 256; v++) { const o = A.clamp((Math.min(255, v * (gain || 1)) - lo) / wl.w * 255, 0, 255); lut[v] = wl.inv ? 255 - o : o; }
+  return lut;
+};
 /* one slice of a sequence with the window applied, as a small canvas; null while the sheet loads */
 Case.prototype.tileCanvas = function (key, n) {
   const im = this.image(key); if (!im) return null;
@@ -377,8 +422,7 @@ Case.prototype.tileCanvas = function (key, n) {
   const g = c.getContext('2d', {willReadFrequently: true});
   g.drawImage(im, (n % t.cols) * t.w, Math.floor(n / t.cols) * t.h, t.w, t.h, 0, 0, t.w, t.h);
   if (!(wl.c === 127.5 && wl.w === 255 && !wl.inv)) {
-    const d = g.getImageData(0, 0, t.w, t.h), p = d.data, lut = new Uint8ClampedArray(256), lo = wl.c - wl.w / 2;
-    for (let v = 0; v < 256; v++) { const o = A.clamp((v - lo) / wl.w * 255, 0, 255); lut[v] = wl.inv ? 255 - o : o; }
+    const d = g.getImageData(0, 0, t.w, t.h), p = d.data, lut = A.lut(wl);
     for (let i = 0; i < p.length; i += 4) { p[i] = lut[p[i]]; p[i + 1] = lut[p[i + 1]]; p[i + 2] = lut[p[i + 2]]; }
     g.putImageData(d, 0, 0);
   }
@@ -387,13 +431,15 @@ Case.prototype.tileCanvas = function (key, n) {
 };
 /* 1 where the pixel lies inside the limb (labelled tissue and the gaps it encloses) */
 Case.prototype.bodyMask = function (n) {
-  const I = this.sliceInfo(n); if (!I) return null; if (I.mask) return I.mask;
-  const w = this.t.w, h = this.t.h, ids = I.ids, m = new Uint8Array(w * h).fill(1), stack = [];
+  const I = this.sliceInfo(n); if (!I) return null; return I.mask || (I.mask = A.inside(I.ids, this.t.w, this.t.h));
+};
+A.inside = function (ids, w, h) {
+  const m = new Uint8Array(w * h).fill(1), stack = [];
   const push = (i) => { if (m[i] && !ids[i]) { m[i] = 0; stack.push(i); } };
   for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
   for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
   while (stack.length) { const i = stack.pop(), x = i % w; if (x > 0) push(i - 1); if (x < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < w * (h - 1)) push(i + w); }
-  return (I.mask = m);
+  return m;
 };
 /* position in the 3D scene (mm) of a point of a slice (tile pixels, slice index) */
 Case.prototype.toScene = function (x, y, n) {
@@ -423,23 +469,30 @@ A.fail = function (e) { console.error(e); const b = $('fail'); if (b) { b.textCo
 A.caseOf = (side) => side === 'B' && S.cmp ? S.cmp : S.cur;
 /* slice and view of viewport i (all the same when the viewports are synchronized) */
 A.vpSlice = (i) => S.sync || i === undefined || i === null ? S.n : S.vpn[i];
+/* planes of 0.5 mm from one acquired slice to the next, and the position of viewport i in slices: a slice, or a plane between two slices */
+A.per = () => { for (const C of [S.cur, S.cmp]) if (C && C.meta.vol) return C.meta.vol.per_slice; return 7; };
+A.vpPos = (i) => A.vpSlice(i) + (S.sync || i === undefined || i === null ? S.off : S.vpo[i]) / A.per();
 A.viewOf = (i) => S.sync || i === undefined || i === null || !S.vpv[i] ? S.view : S.vpv[i];
-/* slice of examination C in viewport i; the comparison examination is shown at the same distance from the pisiform */
-A.sliceOf = (C, i) => { const n = A.vpSlice(i); return C === S.cmp && S.cur ? A.clamp(C.meta.landmarks.pisiform + (n - S.cur.meta.landmarks.pisiform), 0, C.nz - 1) : n; };
+/* slice of examination C in viewport i; the comparison examination is shown at the same level: by the registration of the two examinations, else by the distance from the pisiform */
+A.pairShift = () => { const a = S.cur, b = S.cmp, p = a.meta.pair && a.meta.pair[b.id]; return p !== undefined && p !== null ? p : b.meta.landmarks.pisiform - a.meta.landmarks.pisiform; };
+A.posOf = (C, i) => { const p = A.vpPos(i); return C === S.cmp && S.cur ? A.clamp(p + A.pairShift(), 0, C.nz - 1) : p; };
+A.sliceOf = (C, i) => Math.round(A.posOf(C, i));
 /* go to slice n: in every viewport, or with sync off in viewport i (the active one by default) */
-A.setSlice = function (n, i) {
+A.setSlice = function (n, i) { A.setPos(Math.round(n), i); };
+/* go to a position in slices, rounded to 0.5 mm: S.n is the acquired slice nearest to it. 'slice' is told when that slice changes, 'pos' when only the distance from it does */
+A.setPos = function (p, i) {
   if (!S.cur) return;
-  n = A.clamp(Math.round(n), 0, S.cur.nz - 1);
-  if (!S.sync && i !== undefined && i !== S.active) { if (S.vpn[i] !== n) { S.vpn[i] = n; S.cursor = null; A.redraw(); } return; }
-  if (!S.sync) S.vpn[S.active] = n;
-  if (n === S.n) return;
-  S.n = n; S.cursor = null; A.emit('slice'); A.redraw();
+  const k = A.per(), q = Math.round(A.clamp(p, 0, S.cur.nz - 1) * k), n = Math.round(q / k), o = q - n * k;
+  if (!S.sync && i !== undefined && i !== S.active) { if (S.vpn[i] !== n || S.vpo[i] !== o) { S.vpn[i] = n; S.vpo[i] = o; S.cursor = null; A.redraw(); } return; }
+  if (!S.sync) { S.vpn[S.active] = n; S.vpo[S.active] = o; }
+  if (n === S.n && o === S.off) return;
+  const same = n === S.n; S.n = n; S.off = o; S.cursor = null; A.emit(same ? 'pos' : 'slice'); A.redraw();
 };
 /* link slice, zoom, pan and cursor across the viewports, or let each viewport go its own way */
 A.setSync = function (on) {
   on = !!on; if (on === S.sync) return;
   if (on) { const v = S.vpv[S.active]; S.view = {z: v.z, dx: v.dx, dy: v.dy}; }
-  else { S.vpn = S.vpn.map(() => S.n); S.vpv = S.vpv.map(() => ({z: S.view.z, dx: S.view.dx, dy: S.view.dy})); }
+  else { S.vpn = S.vpn.map(() => S.n); S.vpo = S.vpo.map(() => S.off); S.vpv = S.vpv.map(() => ({z: S.view.z, dx: S.view.dx, dy: S.view.dy})); }
   S.sync = on; S.cursor = null; A.emit('sync'); A.emit('slice'); A.redraw();
 };
 A.select = function (name, opt) {
@@ -455,20 +508,28 @@ A.loadIndex = async function () {
 };
 A.openCase = async function (id, opt) {
   opt = opt || {};
+  if (S.cmp && !opt.compare) A.endCompare();
   const entry = S.index.find((c) => c.id === id) || S.index[0];
   A.emit('loading', entry);
   const meta = await A.fetchData(entry.id + '/meta', 'json'), C = new Case(entry.id, meta);
   if (opt.compare) { S.cmp = C; C.labels(); A.emit('case', C); A.redraw(); return C; }
   S.cur = C; S.cmp = null; S.sel = opt.keepSelection ? S.sel : null; S.hover = null; S.cursor = null; S.revealed = new Set();
-  S.n = opt.slice !== undefined ? A.clamp(opt.slice, 0, C.nz - 1) : C.landmark('pisiform');
-  S.view = freshView(); S.vpn = S.vpn.map(() => S.n); S.vpv = S.vpv.map(freshView); S.rulers = []; S.ruler = null;
+  S.n = opt.slice !== undefined ? A.clamp(Math.round(opt.slice), 0, C.nz - 1) : C.landmark('pisiform'); S.off = 0;
+  S.view = freshView(); S.vpn = S.vpn.map(() => S.n); S.vpo = S.vpo.map(() => 0); S.vpv = S.vpv.map(freshView); S.rulers = []; S.ruler = null;
   for (let i = 0; i < S.sides.length; i++) S.sides[i] = 'A';
   C.labels();
   try { history.replaceState(null, '', '#' + C.id); } catch (e) { /* not essential */ }
-  A.emit('case', C); A.emit('slice'); A.emit('select', {}); A.redraw();
+  A.emit('case', C); A.emit('slice'); A.emit('select', {}); A.zoomTo(S.near || 'hand'); A.redraw();
   return C;
 };
 A.article = (role) => { const p = role === 'article2' ? 2 : 1, e = S.index.find((c) => c.article && c.article.patient === p); return e ? e.id : null; };
+/* the screen as the reader has set it up: taken before a tour, a test, the comparison or the three planes, and given back after them */
+A.snap = () => ({layout: S.layout, enlarged: S.enlarged, active: S.active, vps: S.vps.slice(), sides: S.sides.slice(), vplane: S.vplane.slice(), mpr: S.mpr, sync: S.sync, near: S.near, track: S.track, view: Object.assign({}, S.view), labels: S.labels, tags: S.tags, sel: S.sel});
+A.unsnap = function (k) {
+  if (!k) return; const C = S.cur; A.setSync(k.sync);
+  Object.assign(S, {layout: k.layout, enlarged: k.enlarged, vps: k.vps.map((v) => v === 'map' || v === '3d' || !C || C.has(v) ? v : 'T1'), sides: S.cmp ? k.sides : S.sides.map(() => 'A'), vplane: k.vplane.slice(), mpr: k.mpr, near: k.near, track: k.track, view: k.view, labels: k.labels, tags: k.tags});
+  A.layoutGrid(); if (A.visibleVps().includes(k.active)) A.setActive(k.active); A.select(k.sel && C && C.byName[k.sel] ? k.sel : null, {keep: true}); A.emit('toolbar'); A.redraw();
+};
 /* the other examinations of the same wrist */
 A.siblings = (id) => { const e = S.index.find((c) => c.id === id); return e ? S.index.filter((c) => c.patient === e.patient && c.side === e.side && c.id !== id) : []; };
 })();

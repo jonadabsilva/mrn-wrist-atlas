@@ -323,6 +323,7 @@ body.compact #disp{display:none}
 body.compact #strip ~ #stage #sliderwrap{position:relative; width:auto; height:auto; clip-path:none; overflow:visible}
 /* opening: the 3D wrist fills the window, the words keep to the empty left */
 body.opening #top, body.opening #bars, body.opening #strip, body.opening #side, body.opening #slicebar, body.opening .vp-bar, body.opening .vp-note{display:none !important}
+#op-wait{position:fixed; z-index:26; left:69%; top:50%; transform:translate(-50%,-50%); color:var(--dim); font-size:14px} #op-name{font:600 18px/1.3 var(--head); color:var(--accent); margin:0 0 16px}
 body.opening{background:#0d0d0c} body.opening #grid{background:none} body.opening .vp::after{border:0} body.opening .vp{outline:0}
 body.opening #main{position:absolute; inset:0 0 0 38%}
 #opening{position:absolute; z-index:25; left:clamp(32px, 6vw, 104px); top:50%; transform:translateY(-54%); width:min(480px, 40vw)}
@@ -337,3 +338,120 @@ body.opening #main{position:absolute; inset:0 0 0 38%}
 @media (max-width:1180px){ .ser .full{display:none} .ser .short{display:inline} #modes .btn, #b-ref, #b-help{padding:4px 8px} #strip{width:136px} }
 @media (max-width:860px){ #strip{display:none} #strip:not(.off) ~ #stage #sliderwrap{position:relative; width:auto; height:auto; clip-path:none; overflow:visible} body.opening #main{inset:0 0 46% 0} #opening{left:24px; right:24px; width:auto; top:auto; bottom:24px; transform:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+
+/* ---- round 31: reading layout, guide, search, tissue switches */
+body.reading #main{display:grid; grid-template-columns:168px minmax(0,1fr) clamp(392px, 34vw, 660px); grid-template-rows:minmax(0,50fr) minmax(0,8fr) minmax(0,42fr) auto; gap:0 2px; background:#1f1f1d}
+body.reading #stage, body.reading #grid{display:contents}
+body.reading #strip{grid-column:1; grid-row:1 / span 4; width:auto}
+body.reading #strip.off{display:none}
+body.reading .vp[data-i="0"]{grid-column:2; grid-row:1}
+body.reading .vp[data-i="1"]{grid-column:2; grid-row:2 / span 2; margin-top:2px}
+body.reading .vp[data-i="7"]{grid-column:3; grid-row:1 / span 2}
+body.reading #slicebar{grid-column:2; grid-row:4}
+body.reading #side{grid-column:3; grid-row:3 / span 2; width:auto; border-left:0; border-top:1px solid var(--line)}
+body.reading.noside .vp[data-i="7"]{grid-row:1 / span 4}
+body.reading.teaching #main{grid-template-rows:minmax(0,36fr) minmax(0,14fr) minmax(0,50fr) auto}
+body.reading.teaching .vp[data-i="0"]{grid-row:1 / span 2}
+body.reading.teaching .vp[data-i="1"]{grid-row:3}
+body.reading.teaching .vp[data-i="7"]{grid-row:1}
+body.reading.teaching #side{grid-row:2 / span 3}
+body.reading:has(#strip.off) #main{grid-template-columns:0 minmax(0,1fr) clamp(392px, 34vw, 660px)}
+body.reading:has(#strip.off) #sliderwrap{position:relative}
+.pane{scrollbar-width:thin; scrollbar-color:#4a4840 transparent}
+
+/* find a structure */
+#find{position:relative; flex:0 1 208px; min-width:128px}
+#findin{width:100%; height:32px; background:#121211; border:1px solid var(--rule); border-radius:4px; padding:0 8px; font-size:14px}
+#findin::placeholder{color:var(--dim)}
+#findlist{position:absolute; right:0; top:calc(100% + 4px); width:min(440px, calc(100vw - 24px)); z-index:45; background:var(--panel2); border:1px solid var(--rule); border-radius:4px; padding:4px; box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#findlist [role=option]{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:4px; cursor:pointer; font-size:14px}
+#findlist [role=option][aria-selected=true], #findlist [role=option]:hover{background:var(--on)}
+#findlist .swatch{margin:0} #findlist b{flex:0 0 52px; font-size:12.5px} #findlist span{flex:1; min-width:0} #findlist em{color:var(--dim); font-size:12px; white-space:nowrap}
+#findlist p{padding:4px 8px}
+#b-pair[aria-pressed="true"]{color:var(--ink)}
+
+/* the guide */
+ol.five{list-style:none; margin:8px 0 12px; padding:0; border-top:1px solid var(--line)}
+ol.five li{border-bottom:1px solid var(--line)}
+ol.five button{display:flex; gap:12px; width:100%; text-align:left; background:none; border:0; padding:8px 4px; cursor:pointer; color:var(--ink)}
+ol.five button:hover{background:#22221f}
+ol.five button > b{flex:0 0 16px; color:var(--accent); font:600 16px/1.3 var(--head)}
+ol.five button > span{min-width:0} ol.five strong{display:block; font-size:14px} ol.five span span{color:var(--dim); font-size:12.5px; line-height:1.4; display:block}
+ol.five button[aria-pressed="true"]{background:var(--on)}
+.back{background:none; border:0; padding:0; margin:0 0 8px; color:var(--dim); font-size:12.5px; cursor:pointer; text-decoration:underline; text-underline-offset:3px} .back:hover{color:var(--ink)}
+details.seqs{border-top:1px solid var(--line); margin-top:12px; padding-top:8px} details.seqs summary{cursor:pointer; font-size:13px; font-weight:700}
+
+/* slice bar and tissue switches */
+#slicebar{gap:8px; min-height:44px}
+#slicebar .step{font-size:20px; line-height:1; width:36px; padding:0 0 3px; text-align:center}
+#slicelabel{min-width:0; white-space:nowrap; flex:none} #slicelabel b{font-size:16px} #slicelabel span{color:var(--dim); margin-left:8px}
+#strip:not(.off) ~ #stage #slicelabel{flex:none}
+#tissues{display:flex; flex-wrap:nowrap; gap:0; margin-left:auto; min-width:0; overflow:hidden}
+#tissues[hidden]{display:none}
+#tissues button{background:none; border:0; border-bottom:3px solid var(--c); margin:0 3px; padding:4px 2px 2px; font-size:12px; color:var(--ink); cursor:pointer; white-space:nowrap}
+#tissues button:hover{background:var(--panel2)}
+#tissues button[aria-pressed="false"]{color:var(--dim); border-bottom-color:transparent; text-decoration:line-through; text-decoration-color:var(--dim)}
+
+/* 3D: one row of controls and a menu */
+.vp.is3d .vp-bar{flex-wrap:nowrap; position:relative; z-index:6}
+.vp-extra{position:relative; flex:1; align-items:center; flex-wrap:nowrap}
+.seg3d{display:inline-flex} .seg3d .mini{border-radius:0; margin-left:-1px} .seg3d .mini:first-child{border-radius:4px 0 0 4px; margin-left:0} .seg3d .mini:last-child{border-radius:0 4px 4px 0}
+.mini[aria-pressed="true"]{border-color:var(--accent); background:var(--on); position:relative; z-index:1}
+[data-menu]{margin-left:auto}
+.menu3d{position:absolute; right:0; top:calc(100% + 4px); z-index:8; background:var(--panel2); border:1px solid var(--rule); border-radius:4px; padding:12px; display:grid; gap:8px; width:264px; box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.menu3d[hidden]{display:none}
+.menu3d label{display:grid; grid-template-columns:104px 1fr; align-items:center; gap:8px; font-size:12.5px; color:var(--dim)}
+.menu3d select{background:#121211; border:1px solid var(--line); border-radius:4px; padding:4px 6px; min-width:0; font-size:12.5px}
+
+/* controls that a mouse has anyway go first when the row gets short */
+@media (max-width:1460px){ body:not(.compact) [data-tool="pan"], body:not(.compact) [data-tool="zoom"]{display:none} #b-side{padding:4px 8px} }
+@media (max-width:1330px){ body:not(.compact) [data-tool="scroll"]{display:none} .brand .sub{display:none} .brand h1{font-size:17px} #find{flex-basis:150px} body.reading #main{grid-template-columns:136px minmax(0,1fr) clamp(372px, 34vw, 660px)} #tissues button{margin:0 2px; padding:4px 1px 2px} #slicelabel span{margin-left:4px} #slicebar{padding:8px 12px} }
+@media (max-width:1180px){ .brand h1{max-width:170px; white-space:normal; font-size:15px} }
+@media (max-width:1400px){ #b-pair .long{display:none} #top{gap:8px} }
+/* narrow windows: whatever does not fit goes to a second row, never off the screen */
+@media (max-width:1180px){ #top{flex-wrap:wrap} body:not(.compact) #bars{flex-wrap:wrap; gap:8px 0} body:not(.compact) #toolbar{flex:1 1 640px; flex-wrap:wrap; padding-left:0} #slicebar{flex-wrap:wrap} }
+
+/* phone */
+body.compact #slicebar .step{width:44px; min-height:40px}
+body.compact #find{flex:1; min-width:0} body.compact #findin{height:40px; font-size:16px} body.compact #findlist{position:static; width:auto; box-shadow:none; margin-top:4px}
+body.compact #tissues{flex-wrap:wrap; margin:0} body.compact #tissues button{min-height:44px; min-width:44px; margin:0 6px; font-size:13px}
+body.compact #near .btn{min-height:36px}
+body.compact .menu3d{right:auto; left:0; width:min(280px, 92vw)}
+body.compact .menu3d select{min-height:36px; font-size:16px}
+body.compact ol.five button{padding:12px 4px; min-height:48px}
+.vp.is3d .vp-note{margin:0 8px 6px; pointer-events:auto} .vp.is3d .vp-note summary{cursor:pointer; color:var(--dim)} .vp.is3d .vp-note details[open]{max-height:9em; overflow:auto}
+
+/* ---- round 31, second part: repairs after the review of usability */
+/* case button and the list under it */
+#casewrap{position:relative; flex:none} #top .btn.case{max-width:none; overflow:visible}
+#caselist{position:absolute; left:0; top:calc(100% + 4px); z-index:45; width:max-content; max-width:calc(100vw - 32px); max-height:calc(100vh - 80px); overflow:auto; background:var(--panel2); border:1px solid var(--rule); border-radius:4px; padding:4px 12px; box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#caselist .cw{display:flex; align-items:center; gap:4px; border-top:1px solid var(--line); padding:3px 0} #caselist .cw:first-child{border-top:0}
+#caselist .cw > span{width:112px; color:var(--dim); font-size:13px}
+#caselist button{background:none; border:0; border-radius:4px; padding:6px 8px; font-size:13px; cursor:pointer; text-align:left} #caselist button:hover{background:var(--on)} #caselist button[aria-current="true"]{background:var(--on); box-shadow:inset 0 -2px 0 var(--accent)}
+/* what dragging does, shown by the pointer */
+body[data-pointer="measure"] .vp:not(.is3d) canvas, body[data-pointer="area"] .vp:not(.is3d) canvas{cursor:crosshair} body[data-pointer="scroll"] .vp:not(.is3d) canvas{cursor:ns-resize} body[data-pointer="pan"] .vp:not(.is3d) canvas{cursor:move} body[data-pointer="zoom"] .vp:not(.is3d) canvas{cursor:zoom-in}
+/* the way from one of the five features to the next */
+#readnav{padding:8px 16px; border-bottom:1px solid var(--line); font-size:12.5px; line-height:1.4; background:var(--panel2)} #readnav > span{color:var(--dim)} #readnav b{color:var(--ink); font-size:14px; margin-right:4px} #readnav .row{margin:8px 0 0}
+/* test: question, verdict and answers fit a low screen; the answers keep their full contrast after the verdict */
+#teach{max-height:calc(100% - 44px)} .q-head{display:flex; align-items:flex-start; gap:8px 12px; margin:8px 0} .q-head > :first-child{flex:1; margin:4px 0} details.q-set summary{cursor:pointer; color:var(--dim); font-size:12.5px} details.q-set summary:hover{color:var(--ink)}
+.q-opts .btn:disabled{opacity:1}
+/* 3D views and groups, folded, so that the list begins with the structures */
+.vp-extra .mini{white-space:nowrap}
+@media (max-width:1330px){ body:not(.compact) .vp-extra .mini{font-size:12px; padding:2px 4px} }
+details.v3d{margin:4px 0 8px} details.v3d summary{cursor:pointer; font-size:12.5px; color:var(--dim)} details.v3d summary:hover{color:var(--ink)}
+table.t.two{margin:4px 0; font-size:12.5px} table.t.two td:first-child{font-weight:400; color:var(--dim); white-space:normal} table.t.two td, table.t.two th{padding:4px 8px 4px 0} table.t.two th{white-space:normal; color:var(--ink)}
+/* a landmark reached with the Tab key: a filled label, not another line across the strip */
+#stripmarks button:focus-visible{outline:none; background:var(--accent); color:#141412; text-shadow:none; border-bottom-color:transparent} #stripcv:focus-visible{outline:none; box-shadow:inset 0 0 0 2px var(--accent)}
+#finetog{display:inline-flex; align-items:center; gap:8px}
+/* phone: 44 pixels for every finger */
+body.compact .btn, body.compact #toolbar .btn, body.compact #toolbar select.btn, body.compact #slicebar .btn, body.compact #slicebar .step, body.compact #near .btn, body.compact #wlbar .btn, body.compact .tab, body.compact .mini, body.compact .back, body.compact summary, body.compact #find input{min-height:44px; min-width:44px}
+body.compact #toolbar{flex-wrap:nowrap; gap:3px; padding:3px 4px} body.compact #toolbar .btn{padding:2px 4px; font-size:12.5px} body.compact #toolbar select.btn{max-width:70px}
+body.compact #seriesbar{padding:2px 4px; overflow-x:auto; scrollbar-width:none} body.compact #seriesbar::-webkit-scrollbar{display:none} body.compact #series{flex-wrap:nowrap; width:auto; min-width:100%; gap:2px}
+body.compact .ser{min-width:44px; min-height:44px; flex:1 0 auto; padding:2px 8px 5px; font-size:12.5px}
+body.compact .vp-kind, body.compact .vp-plane{min-height:44px; min-width:44px; padding-top:0; padding-bottom:22px; font-size:12px} body.compact .vp-kindw::after{top:11px} body.compact .vp-bar{align-items:flex-start}
+body.compact .vp.is3d .vp-kind{padding-bottom:0} body.compact .vp.is3d .vp-kindw::after{top:50%}
+body.compact #sliderwrap{display:contents} body.compact #slider{flex:1; min-width:90px; height:44px} body.compact #slicebar{flex-wrap:wrap; gap:3px 5px}
+body.compact #marks.row{position:static; display:flex; justify-content:space-around; height:44px; font-size:13px} body.compact #marks.row button{position:static; transform:none; min-width:44px; min-height:44px; padding:0 10px; border:0; font-size:13px} body.compact #marks.row button.on{color:var(--ink); box-shadow:inset 0 -2px 0 var(--accent)}
+@media (orientation:portrait){ body.compact #marks.row{order:-1; flex:1 0 100%} }
+body.compact #more label.tog{min-height:44px; padding:0 4px} body.compact #more input[type=range]{height:44px}
+body.compact .item{min-height:44px} body.compact .eye{min-height:44px; min-width:44px} body.compact .case-r{min-height:44px} body.compact #caselist{display:none}

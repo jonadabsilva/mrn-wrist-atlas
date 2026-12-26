@@ -23,6 +23,9 @@ radiologist.
   MD map), the anatomy map of the slice or the 3D reconstruction into the active viewport (yellow frame) with one
   click or tap; on a computer a series can also be dragged onto a viewport. Layouts 1×1, 1×2, 1×3, 2×2, 2×3 and 2×4
   (on an upright phone the columns become rows); double click or double tap enlarges a viewport, and back.
+- **Every acquired slice.** PD-FS, STIR and 3D DW-PSIF were acquired as volumes and scroll in steps of 0.5 mm; T1-TSE
+  and T2-FS-TSE were acquired every 3.5 mm and follow to the nearest slice. The 3D series can also be shown as means over
+  2.5 mm, the slice thickness of the 2D series, which have less noise.
 - **Synchronized, or not.** With Sync on (the default) every viewport shows the same slice (by level), zoom and pan,
   with a linked cursor; with Sync off each viewport scrolls, zooms and pans on its own. Cine plays through the slices.
 - **Window and level as on any workstation.** With the W/L tool, dragging left and right changes the contrast
@@ -32,6 +35,9 @@ radiologist.
 - **Overlay text in each viewport.** Series at the top left, examination at the top right, image number and distance
   from the level of the pisiform at the bottom left, window, level and zoom at the bottom right, orientation on the
   edges (palmar, dorsal, radial, ulnar; P, D, R, U on a phone). A measuring tool gives distances in mm.
+- **A guide to the wrist on screen.** Five questions, after the Five Keys of the article: one click sets the level, the
+  sequences and the zoom. A search box finds a structure by name or abbreviation, each tissue has its own
+  switch, two examinations of one wrist open side by side, and a link leads back to the present view.
 - **Labels three ways.** Overlaid on any image (filled, with an opacity slider, or as outlines), beside the image as
   the anatomy map, or hidden until asked. Their borders are drawn as smooth curves, not pixel steps (see below). Pointing names a structure; clicking selects it in every viewport and in
   3D and opens its description (what it is, how it looks on each sequence).
@@ -40,7 +46,7 @@ radiologist.
   in memory only. Four guided tours: the sequences, the carpal tunnel level by level, the Five Keys, and the pitfalls.
 - **Coronal and sagittal reformats, as on a PACS.** Each viewport can show its sequence in the axial, coronal or
   sagittal plane (the plane menu beside its name); MPR (X) puts the active sequence in the three planes side by side.
-  The reformats are made from the 3D sequences (0.5 mm voxels, slices 1 mm apart) with the 3D label map drawn on them;
+  The planes are cut from the volumes of the 3D sequences (0.5 mm voxels) with the 3D label map drawn on them;
   T1-TSE and T2-FS-TSE are 2D slices 3.5 mm apart, so their reformats look stepped. Reference lines show where the other
   planes on screen cut a slice (K); a click moves the other planes to that point.
 - **3D reconstruction.** Structures by group, the tractography of the nerves, the plane of the current slice, and a
@@ -79,9 +85,17 @@ images and closes again.
 - 18 MR neurography examinations of 10 wrists of 8 patients with carpal tunnel syndrome, acquired at 3 T with the
   protocol of Table 1 of the article. Several patients were examined more than once. **There is no examination of a
   healthy wrist.**
-- Per examination: eight tiled images (one per sequence, all resampled on one grid of 40 axial slices 3.5 mm apart),
-  one image of structure labels, the outline and the measurements of the median nerve at each level, and the
-  surfaces and streamlines of the 3D reconstruction.
+- Per examination: eight tiled images (one per sequence or map, all on one grid of 40 axial slices 3.5 mm apart), a ninth
+  with the direction of the muscle fibres in the 16 examinations with diffusion directions, the volumes
+  of the three 3D sequences (one axial plane every 0.5 mm), the structure labels for each sequence and for the volumes,
+  the outline and the measurements of the median nerve at each level, and the surfaces and streamlines of the 3D
+  reconstruction.
+- Each structure has one outline per slice, drawn from all sequences together. It is carried over to each sequence with
+  the small displacement between the sequences, which differ in distortion and in the position of the hand.
+  Between the slices it follows the tissue in the 0.5-mm images of the three 3D sequences and is laid onto the edges
+  that they show in the axial, coronal and sagittal directions (moved by at most 0.9 mm).
+- Borders between two muscles without a visible plane follow the change of fibre direction in the diffusion series, and
+  the two examinations of a wrist are read together; where the fibres run alike the border is an estimate.
 - The labels come from a semi-automated reconstruction and have not been verified structure by structure by a
   radiologist. The viewer draws their borders as smooth curves: in the browser, the borders between pixel centres
   are placed where a slightly smoothed copy of the label image changes from one structure to the next, and drawn as
@@ -172,7 +186,7 @@ The site is served by GitHub Pages from the folder `/docs` of the branch `main` 
 <https://github.com/jonadabsilva/mrn-wrist-atlas>. The files needed to rebuild the data (`tools/private_build.json`, `tools/private_case_map.json` and the
 internal source folder) are not in the repository (`.gitignore`).
 
-The site is about 110 MB (the largest file is under 4 MB), within the limits of GitHub and GitHub Pages. Every
+The site is about 290 MB (the largest file is under 8 MB), within the limits of GitHub and GitHub Pages. Every
 rebuild that changes the data adds to the history of the repository; do not use Git LFS, because GitHub Pages does
 not serve LFS files.
 

@@ -11,9 +11,10 @@ MR neurography examinations of the wrist at 3 T (protocol: Table 1 of the articl
 8 patients with carpal tunnel syndrome. There is no examination of a healthy wrist.
 All patients are women, aged 43 to 75 years at the first examination (median 50).
 
-For each examination the atlas holds eight image series resampled on one slice grid, a label image, the outline and
-measurements of the median nerve, and a 3D reconstruction. The images show the distal forearm, the wrist and the
-hand to the proximal phalanges. The 3D reconstruction includes the skin surface of that region.
+For each examination the atlas holds eight image series on one slice grid (a ninth, the direction of the muscle
+fibres, in the 16 examinations with diffusion directions), the volumes of the three 3D sequences, label images, the
+outline and measurements of the median nerve, and a 3D reconstruction. The images show the distal forearm, the
+wrist and the hand to the proximal phalanges. The 3D reconstruction includes the skin surface of that region.
 
 ## What was removed
 
@@ -34,7 +35,8 @@ build ends with a search of all public files for internal codes, participant cod
   numbered in an order that carries no information.
 - The side of the wrist, the number of the examination, and the whole months since the first examination of that
   patient. This lets a reader compare two examinations of the same wrist.
-- Nothing else: no age, no sex per patient, no clinical findings, no treatment.
+- Whether an examination was made before or after carpal tunnel release.
+- Nothing else: no age, no sex per patient, no clinical findings, no other treatment.
 
 ## Remaining risk
 

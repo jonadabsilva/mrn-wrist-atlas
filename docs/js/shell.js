@@ -38,12 +38,13 @@ function build() {
   const cr = course(C); if (!cr) { box.classList.add('off'); return false; }
   box.classList.remove('off');
   if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; sig = ''; }
-  const seqs = C.meta.mpr.sequences; if (!seqs.includes(key)) key = seqs[0];
+  const seqs = C.planeSeqs(); if (!seqs.includes(key)) key = seqs[0];
   if (sel.dataset.c !== C.id) { sel.dataset.c = C.id; sel.innerHTML = seqs.map((k) => '<option value="' + k + '">' + A.esc(A.seq(k).short || k) + '</option>').join(''); }
   sel.value = key;
-  const P = C.plane('cor'), im = P.image(key), now = [C.id, key, cv.width, cv.height, !!im].join();
+  /* where the examination has volumes, the strip waits for that of its series until the images on screen are there */
+  const P = C.plane('cor'), busy = !C.lab || A.visibleVps().some((i) => A.isSeq(S.vps[i]) && C.has(S.vps[i]) && !C.img[S.vps[i]]), im = !(busy && C.hasVol(key)) && P.source(key, 0), now = [C.id, key, cv.width, cv.height, !!im, im && im[3]].join();
   if (now === sig) return true; sig = now;
-  const M = C.meta.mpr, pl = M.planes.cor, px = M.px_mm, at = (n, x, y) => P.fromScene(C.toScene(x, y, n));
+  const pl = {w: P.t.w, h: P.t.h, n: P.nz}, px = P.meta.grid.vx, at = (n, x, y) => P.fromScene(C.toScene(x, y, n));
   const top = at(C.nz - 1, cr[C.nz - 1].x0, cr[C.nz - 1].y)[1], bot = at(0, cr[0].x0, cr[0].y)[1], y0 = Math.max(0, Math.min(top, bot) - 3), y1 = Math.min(pl.h, Math.max(top, bot) + 3), s = h / (y1 - y0);
   const pts = cr.map((r) => { const a = at(r.n, r.x0, r.y), b = at(r.n, r.x1, r.y); return {n: r.n, y: (a[1] + b[1]) / 2, a: Math.min(a[0], b[0]), b: Math.max(a[0], b[0]), d: (a[2] + b[2]) / 2, seen: r.seen, area: r.area}; }).sort((p, q) => p.y - q.y);
   /* the strip follows a straight line fitted to the nerve, so that the bends of the nerve itself stay visible */
@@ -54,7 +55,7 @@ function build() {
   base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; const b = base.getContext('2d'); b.scale(d, d); b.fillStyle = '#000'; b.fillRect(0, 0, w, h); b.imageSmoothingQuality = 'high';
   if (im) for (let y = Math.floor(y0); y < y1; y++) {
     const z = lerp(y + 0.5, 'd'), z0 = Math.max(0, Math.min(pl.n - 1, Math.floor(z))), z1 = Math.min(pl.n - 1, z0 + 1), f = Math.max(0, Math.min(1, z - z0)), X = lx(y + 0.5);
-    for (const [zz, al] of [[z0, 1], [z1, f]]) { if (!al) continue; b.globalAlpha = al; b.drawImage(im, (zz % M.cols) * pl.w + Math.max(0, X), Math.floor(zz / M.cols) * pl.h + y, w / s, 1, Math.max(0, -X) * s, (y - y0) * s, w, s + 0.6); }
+    for (const [zz, al] of [[z0, 1], [z1, f]]) { if (!al) continue; b.globalAlpha = al; const [src, sx, sy] = P.source(key, zz); b.drawImage(src, sx + Math.max(0, X), sy + y, w / s, 1, Math.max(0, -X) * s, (y - y0) * s, w, s + 0.6); }
   }
   b.globalAlpha = 1;
   /* the outline of the nerve, where it was drawn */
@@ -72,15 +73,16 @@ function build() {
   return true;
 }
 function draw() {
-  if (!build() || !base) return; const C = S.cur, G = geo, p = G.pts.find((q) => q.n === S.n); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0);
-  if (!p) return; const y = (p.y - G.y0) * G.s, d = G.d; g.setTransform(d, 0, 0, d, 0, 0);
+  const there = build(); if (!live) for (const e of [$('slider'), ...$('marks').children]) e.tabIndex = box.classList.contains('off') || A.compact() ? 0 : -1;      /* the slider that the strip replaces is not reached with the Tab key */
+  if (!there || !base) return; const C = S.cur, G = geo, p = G.pts.find((q) => q.n === S.n), p2 = S.off && G.pts.find((q) => q.n === S.n + Math.sign(S.off)); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0);
+  if (!p) return; const y = (p.y + (p2 ? (p2.y - p.y) * Math.abs(S.off) / A.per() : 0) - G.y0) * G.s, d = G.d;      /* between two slices: at the plane of 0.5 mm */ g.setTransform(d, 0, 0, d, 0, 0);
   g.fillStyle = NERVE; g.fillRect(0, y - 1, G.w, 2);
   const v = C.levelBySlice && C.levelBySlice[S.n], t = v && v.area ? A.fmt(v.area, 1) + ' mm²' : 'Slice ' + (S.n + 1);
-  g.font = 'bold 12px Arial, Helvetica, sans-serif'; const tw = g.measureText(t).width + 12, up = y > 26; g.fillRect(G.w - tw, up ? y - 20 : y + 1, tw, 19); g.fillStyle = '#141412'; g.fillText(t, G.w - tw + 6, up ? y - 6 : y + 15);
+  g.font = 'bold 12px Arial, Helvetica, sans-serif'; const tw = g.measureText(t).width + 12, busy = (a, b) => [...$('stripmarks').children].some((m) => { const v = parseFloat(m.style.top); return v > a && v - 16 < b && g.measureText(m.textContent).width + 12 + tw > G.w; }), up = y > 26 && (!busy(y - 20, y - 1) || busy(y + 1, y + 20)); g.fillRect(G.w - tw, up ? y - 20 : y + 1, tw, 19); g.fillStyle = '#141412'; g.fillText(t, G.w - tw + 6, up ? y - 6 : y + 15);
   cv.setAttribute('aria-valuenow', S.n + 1); cv.setAttribute('aria-valuemax', C.nz); cv.setAttribute('aria-valuetext', 'Slice ' + (S.n + 1) + ' of ' + C.nz + ', ' + t);
   $('stripmarks').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Math.abs(parseFloat(b.style.top) - y) < 1));
 }
-const pick = (e) => { if (!geo) return; const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / geo.s + geo.y0; let q = geo.pts[0]; for (const p of geo.pts) if (Math.abs(p.y - y) < Math.abs(q.y - y)) q = p; if (q.n !== S.n) A.setSlice(q.n); };
+const pick = (e) => { if (!geo) return; const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / geo.s + geo.y0; let q = geo.pts[0]; for (const p of geo.pts) if (Math.abs(p.y - y) < Math.abs(q.y - y)) q = p; A.setSlice(q.n); };
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pick(e); }); cv.addEventListener('pointermove', (e) => { if (e.buttons) pick(e); });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (e.deltaY) A.setSlice(S.n + (e.deltaY > 0 ? -1 : 1)); }, {passive: false});
 sel.addEventListener('change', () => { key = sel.value; sig = ''; draw(); });
@@ -97,7 +99,7 @@ const PEEL = [
 let timer = 0, raf = 0, before = null, step = 0;
 function peel(i, byHand) {
   if (byHand) clearInterval(timer);
-  step = i; S.hiddenGroups.clear(); for (const x of PEEL[i].hide) S.hiddenGroups.add(x); if (A.T3) A.T3.visibility();
+  step = i; S.hiddenGroups = new Set(A.BETWEEN); for (const x of PEEL[i].hide) S.hiddenGroups.add(x); if (A.T3) A.T3.visibility();
   $('peel').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
 }
 function leave() {
@@ -113,14 +115,15 @@ function turn(t0) {
 A.opening = function (go) {
   const vp = S.vps.indexOf('3d'), W = S.content.welcome; if (vp < 0 || A.compact() || !A.T3 || A.T3.failed) return false;
   live = true; before = {groups: new Set(S.hiddenGroups), plane: S.plane3d}; S.plane3d = 'off'; document.body.classList.add('opening'); $('opening').hidden = false;
-  $('op-title').textContent = W.headline; $('op-lead').textContent = W.lead; $('op-note').textContent = W.note;
+  $('op-name').textContent = S.content.title; $('op-title').textContent = W.headline; $('op-lead').textContent = W.lead; $('op-note').textContent = W.note;
   $('peel').innerHTML = PEEL.map((p) => '<button type="button" aria-pressed="false">' + p.t + '</button>').join('');
   $('peel').querySelectorAll('button').forEach((b, j) => b.addEventListener('click', () => peel(j, true)));
   S.enlarged = vp; A.layoutGrid(); peel(0);
-  const start = () => { if (!live) return; A.T3.visibility(); A.T3.planeChanged(); if (calm) { peel(4); return; } timer = setInterval(() => { if (step < 4) peel(step + 1); else clearInterval(timer); }, 1500); turn(performance.now()); };
-  if (A.T3.built === S.cur && S.cur.meshes) start(); else A.on('meshes', function once(C) { if (C === S.cur && !timer) setTimeout(start, 200); });
+  const wait = $('op-wait'), start = () => { if (!live) return; wait.hidden = true; A.T3.visibility(); A.T3.planeChanged(); if (calm) { peel(4); return; } timer = setInterval(() => { if (step < 4) peel(step + 1); else clearInterval(timer); }, 1500); turn(performance.now()); };
+  wait.hidden = false; wait.textContent = 'Loading the 3D reconstruction (about 9 MB)…';
+  if (A.T3.built === S.cur && S.cur.meshes) start(); else A.on('meshes', function once(C) { if (C === S.cur && S.cur.meshState === 3) wait.textContent = 'The 3D reconstruction could not be loaded. The images are ready.'; else if (C === S.cur && !timer) setTimeout(start, 200); });
   $('op-start').onclick = leave; $('op-tour').onclick = () => { leave(); go.tour(); }; $('op-made').onclick = () => { leave(); go.made(); };
-  document.addEventListener('keydown', function esc(e) { if (!live) { document.removeEventListener('keydown', esc); return; } if (e.key === 'Escape' || e.key === 'Enter' && document.activeElement === document.body) leave(); });
+  document.addEventListener('keydown', function esc(e) { if (!live) { document.removeEventListener('keydown', esc); return; } if (e.key === 'Escape' || e.key === 'Enter' && document.activeElement === document.body) { e.stopPropagation(); leave(); } });      /* (the key must not reach the images as well) */
   return true;
 };
 })();

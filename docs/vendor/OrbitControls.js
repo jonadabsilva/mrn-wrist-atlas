@@ -141,12 +141,17 @@
 
 				const offset = new THREE.Vector3(); // so camera.up is the orbit axis
 
-				const quat = new THREE.Quaternion().setFromUnitVectors( object.up, new THREE.Vector3( 0, 1, 0 ) );
-				const quatInverse = quat.clone().invert();
+				const quat = new THREE.Quaternion(), yAxis = new THREE.Vector3( 0, 1, 0 );
+				const quatInverse = new THREE.Quaternion();
 				const lastPosition = new THREE.Vector3();
 				const lastQuaternion = new THREE.Quaternion();
 				const twoPI = 2 * Math.PI;
 				return function update() {
+
+					// atlas: the orbit axis follows camera.up at every update (three.js r128 read it once, when the controls were made,
+					// but the atlas sets it later, to the direction of the fingers)
+					quat.setFromUnitVectors( object.up, yAxis );
+					quatInverse.copy( quat ).invert();
 
 					const position = scope.object.position;
 					offset.copy( position ).sub( scope.target ); // rotate offset to "y-axis-is-up" space
